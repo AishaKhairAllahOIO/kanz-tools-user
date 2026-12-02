@@ -1,0 +1,47 @@
+.address-form { display: grid; gap: 1.5rem; }
+
+.address-section { display: grid; gap: .85rem; }
+.address-section__title {
+  display: flex; align-items: center; gap: .6rem;
+  font-size: 1rem; font-weight: 700; margin: 0;
+}
+.address-step {
+  display: inline-grid; place-items: center;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: #c2410c; color: #fff; font-size: .8rem;
+}
+.address-row { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+.address-summary {
+  display: grid; gap: .5rem; padding: .9rem 1rem;
+  border: 1px dashed var(--border, #d1d5db); border-radius: 12px;
+  background: var(--surface-muted, #f8fafc);
+}
+.address-summary__hint { margin: 0; color: #64748b; font-size: .9rem; }
+.address-summary__label { font-size: .75rem; color: #64748b; }
+.address-summary__text { margin: 0; font-weight: 600; }
+.address-skeleton {
+  height: 1.2rem; width: 60%; border-radius: 6px;
+  background: linear-gradient(90deg, #e2e8f0, #f1f5f9, #e2e8f0);
+  background-size: 200% 100%; animation: address-shimmer 1.2s infinite;
+}
+@keyframes address-shimmer { to { background-position: -200% 0; } }
+
+.address-card {
+  display: grid; gap: 0; overflow: hidden;
+  border: 1px solid var(--border, #e5e7eb); border-radius: 14px; background: #fff;
+}
+.address-card + .address-card { margin-top: 1rem; }
+.address-card__body { display: grid; gap: .4rem; padding: 1rem; }
+.address-card__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.address-card__head h3 { margin: 0; font-size: 1.05rem; }
+.address-badge {
+  padding: .15rem .6rem; border-radius: 999px; font-size: .75rem;
+  background: #dcfce7; color: #166534;
+}
+.address-card__line { margin: 0; font-weight: 600; }
+.address-card__meta, .address-card__note { margin: 0; color: #64748b; font-size: .9rem; }
+.address-card__actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+  margin-top: .5rem; padding-top: .75rem; border-top: 1px solid var(--border, #e5e7eb);
+}

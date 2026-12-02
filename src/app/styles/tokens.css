@@ -1,0 +1,25 @@
+:root {
+  --color-primary-base: #ffb020;
+  --color-primary-text: #9c4a00;
+  --color-primary-deep: #c45a00;
+  --color-primary-foreground: #17313c;
+
+  --color-secondary-base: #17313c;
+
+  --color-accent-base: #267a5a;
+
+  --color-surface-base: #e4ecee;
+  --color-surface-page: #f7faf9;
+
+  --color-muted-base: #8da6c4;
+  --color-error-base: #dc2626;
+  --color-success-base: #16803c;
+  --color-white-base: #f7f7ff;
+  --color-border-base: #d7e3ee;
+  --color-primary-soft: #fff0d8;
+  --color-header-base: #414066;
+  --color-focus-base: #17313c;
+  --color-focus-halo: #f7f7ff;
+
+  --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+}

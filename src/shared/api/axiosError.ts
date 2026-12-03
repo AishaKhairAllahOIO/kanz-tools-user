@@ -74,52 +74,14 @@ export class ApiError extends Error {
   }
 }
 
-const MESSAGES = {
-  network: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت.',
-  timeout: 'انتهت مهلة الطلب. حاول مرة أخرى.',
-  validation: 'البيانات المدخلة غير صحيحة.',
-  unauthorized: 'انتهت الجلسة. سجّل الدخول من جديد.',
-  forbidden: 'ليس لديك صلاحية لهذا الإجراء.',
-  notFound: 'العنصر المطلوب غير موجود.',
-  conflict: 'تعذّر تنفيذ العملية بسبب تعارض مع الحالة الحالية.',
-  tooMany: 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.',
-  server: 'حدث خطأ في الخادم. حاول لاحقاً.',
-  unknown: 'حدث خطأ غير متوقع.',
-} as const;
-
-const CODE_MESSAGES: Record<string, string> = {
-  [API_ERROR_CODES.INVALID_CREDENTIALS]: 'رقم الهاتف أو كلمة المرور غير صحيحة.',
-  [API_ERROR_CODES.PHONE_NOT_VERIFIED]: 'يجب تأكيد رقم الهاتف أولاً.',
-  [API_ERROR_CODES.ACCOUNT_DISABLED]: 'الحساب موقوف.',
-  [API_ERROR_CODES.RESET_TOKEN_INVALID]: 'رمز إعادة تعيين كلمة المرور غير صالح أو منتهي.',
-  [API_ERROR_CODES.PASSWORD_MISMATCH]: 'تأكيد كلمة المرور غير مطابق.',
-  [API_ERROR_CODES.REFRESH_TOKEN_INVALID]: 'انتهت الجلسة. سجّل الدخول من جديد.',
-  [API_ERROR_CODES.REFRESH_TOKEN_EXPIRED]: 'انتهت الجلسة. سجّل الدخول من جديد.',
-  [API_ERROR_CODES.REFRESH_TOKEN_REUSE]: 'انتهت الجلسة لحمايتها. سجّل الدخول من جديد.',
-  [API_ERROR_CODES.TOKEN_EXPIRED]: 'انتهت صلاحية الجلسة. سجّل الدخول من جديد.',
-  [API_ERROR_CODES.TOKEN_INVALID]: 'رمز الجلسة غير صالح. سجّل الدخول من جديد.',
-  [API_ERROR_CODES.TOKEN_REUSED]: 'انتهت الجلسة لحمايتها. سجّل الدخول من جديد.',
-  [API_ERROR_CODES.PHONE_ALREADY_REGISTERED]: 'رقم الهاتف مسجّل مسبقاً.',
-  [API_ERROR_CODES.OTP_INVALID]: 'رمز التحقق غير صحيح.',
-  [API_ERROR_CODES.OTP_EXPIRED]: 'انتهت صلاحية رمز التحقق.',
-  [API_ERROR_CODES.OTP_ALREADY_USED]: 'تم استخدام رمز التحقق مسبقاً.',
-  [API_ERROR_CODES.OTP_ATTEMPTS_EXCEEDED]: 'تجاوزت عدد محاولات التحقق. انتظر قبل المحاولة مجدداً.',
-  [API_ERROR_CODES.IDEMPOTENCY_KEY_REUSED]: 'تم استخدام مفتاح العملية لبيانات مختلفة.',
-  [API_ERROR_CODES.QUOTE_EXPIRED]: 'انتهت صلاحية عرض السعر. اطلب عرضاً جديداً.',
-  [API_ERROR_CODES.ITEM_UNAVAILABLE]: 'إحدى الوحدات لم تعد متاحة للفترة المحددة.',
-  [API_ERROR_CODES.INVALID_STATE_TRANSITION]: 'لا يمكن تنفيذ الإجراء في الحالة الحالية.',
-  [API_ERROR_CODES.INTERNAL_ERROR]: MESSAGES.server,
-};
-
-function messageForStatus(status: number): string | null {
-  if (status === 400 || status === 422) return MESSAGES.validation;
-  if (status === 401) return MESSAGES.unauthorized;
-  if (status === 403) return MESSAGES.forbidden;
-  if (status === 404) return MESSAGES.notFound;
-  if (status === 409) return MESSAGES.conflict;
-  if (status === 429) return MESSAGES.tooMany;
-  if (status >= 500) return MESSAGES.server;
-  return null;
+function getFieldErrorDetails(details: unknown): ApiFieldError[] {
+  if (!Array.isArray(details)) return [];
+  return details.filter((detail): detail is ApiFieldError => {
+    if (typeof detail === "string") return true;
+    if (!detail || typeof detail !== "object") return false;
+    const candidate = detail as Record<string, unknown>;
+    return typeof candidate.field === "string" && typeof candidate.message === "string";
+  });
 }
 
 export function isApiError(error: unknown): error is ApiError {
@@ -162,11 +124,10 @@ export function toApiError(error: unknown): ApiError {
       status,
       code: body?.code ?? `HTTP_${status}`,
       message: body?.message ?? error.message,
-      details: body?.code === 'VALIDATION_ERROR' && Array.isArray(body.details)
-        ? body.details
+      details: body?.code === 'VALIDATION_ERROR'
+        ? getFieldErrorDetails(body.details)
         : [],
-      context: body?.context,
-      requestId: body?.requestId ?? (typeof requestIdHeader === 'string' ? requestIdHeader : undefined),
+      requestId: typeof requestIdHeader === 'string' ? requestIdHeader : undefined,
       retryAfterSeconds: Number.isInteger(retryAfterValue) && retryAfterValue >= 0
         ? retryAfterValue
         : undefined,
@@ -182,24 +143,6 @@ export function toApiError(error: unknown): ApiError {
   });
 }
 
-
-export function getErrorMessage(error: unknown, fallback?: string): string {
-  const apiError = toApiError(error);
-
-  const byCode = CODE_MESSAGES[apiError.code];
-  if (byCode) return byCode;
-
-  if (apiError.kind === 'network') return MESSAGES.network;
-  if (apiError.kind === 'timeout') return MESSAGES.timeout;
-
-  if (apiError.kind === 'http' && apiError.status !== null) {
-    const byStatus = messageForStatus(apiError.status);
-    if (byStatus) return byStatus;
-  }
-
-  return fallback ?? MESSAGES.unknown;
-}
-
 export function getFieldErrors(error: unknown): Record<string, string> {
   const result: Record<string, string> = {};
   for (const detail of toApiError(error).details) {
@@ -213,13 +156,4 @@ export function getFieldErrors(error: unknown): Record<string, string> {
     }
   }
   return result;
-}
-
-export function hasErrorCode(error: unknown, code: string): boolean {
-  return toApiError(error).code === code;
-}
-
-export function hasErrorStatus(error: unknown, ...statuses: number[]): boolean {
-  const { status } = toApiError(error);
-  return status !== null && statuses.includes(status);
 }

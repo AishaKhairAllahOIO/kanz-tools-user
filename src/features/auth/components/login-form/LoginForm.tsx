@@ -1,99 +1,67 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router";
-import { authFieldDefinitions, forgotPasswordSchema, loginSchema, type LoginFormValues } from "../../schemas/auth.schema";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import {
+  authFieldDefinitions,
+  loginSchema,
+  toInternationalPhone,
+  type LoginFormValues,
+} from "../../schemas/auth.schema";
 import { useLogin } from "../../hooks/useLogin";
-import { useForgotPassword } from "../../hooks/useForgotPassword";
-import { getFieldErrors, isApiError } from "../../../../shared/api/axiosError";
+import { authApi } from "../../api/auth.api";
+import { applyServerErrors, goToOtp, useResetOnEdit } from "../../lib/authFlow";
+import { toApiError } from "../../../../shared/api/axiosError";
 import { Button } from "../../../../shared/ui/Button";
+import { AuthApiError } from "../AuthApiError";
 import { AuthPasswordInput } from "../AuthPasswordInput";
-import { AUTH_CONSTANTS } from "../../types/auth.types";
-import { AUTH_PATHS } from "../../.routes/auth.paths";
-import { LANDING_PATHS } from "../../../landing/.routes/landing.paths";
 import { AuthPhoneInput } from "../AuthPhoneInput";
-import { toInternationalPhone } from "../../schemas/auth.schema";
+import { AUTH_PATHS } from "../../.routes/auth.paths";
+import { AUTH_CONSTANTS } from "../../types/auth.types";
+import { LANDING_PATHS } from "../../../landing/.routes/landing.paths";
+
+const FIELDS = ["phone", "password"] as const;
+
+function safeRedirect(value: string | null): string {
+  return value?.startsWith("/") && !value.startsWith("//") ? value : LANDING_PATHS.home;
+}
 
 export function LoginForm() {
   const { t } = useTranslation("auth");
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const loginMutation = useLogin();
-  const forgotMutation = useForgotPassword();
-  const {
-    register,
-    handleSubmit,
-    setError,
-    trigger,
-    getValues,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
-  });
+  const { register, handleSubmit, setError, getValues, watch, formState: { errors, isSubmitting } } =
+    useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) });
+
+  useResetOnEdit(watch, loginMutation.reset);
 
   const onSubmit = handleSubmit(async (values) => {
     const phone = toInternationalPhone(values.phone);
     try {
       await loginMutation.mutateAsync({ ...values, phone });
-      const redirect = searchParams.get("redirect");
-      const destination = redirect?.startsWith("/") && !redirect.startsWith("//")
-        ? redirect
-        : LANDING_PATHS.home;
-      navigate(destination, { replace: true });
-    } catch (error) {
-      if (isApiError(error)) {
-        const fieldErrors = getFieldErrors(error);
-        for (const field of Object.keys(fieldErrors)) {
-          if (field === "phone" || field === "password") {
-            setError(field, {
-              type: "server",
-              message: "validation.field",
-            });
-          }
+      navigate(safeRedirect(searchParams.get("redirect")), { replace: true });
+    } catch (caught) {
+      const error = toApiError(caught);
+      applyServerErrors(error, setError, { fields: FIELDS, byCode: { INVALID_CREDENTIALS: "password" } });
+      if (error.code === "PHONE_NOT_VERIFIED") {
+        let resendAvailableIn: number | undefined;
+        try {
+          resendAvailableIn = (
+            await authApi.resendOtp({ phone, purpose: AUTH_CONSTANTS.purposes.register })
+          ).resendAvailableIn;
+        } catch {
+          // The OTP screen offers a resend button once the cooldown ends.
         }
-        if (error.code === "PHONE_NOT_VERIFIED") {
-          navigate(AUTH_PATHS.verifyOtp, {
-            state: {
-              [AUTH_CONSTANTS.navigationStateKeys.phone]: phone,
-              [AUTH_CONSTANTS.navigationStateKeys.purpose]: AUTH_CONSTANTS.purposes.register,
-              [AUTH_CONSTANTS.navigationStateKeys.resendAvailableIn]: AUTH_CONSTANTS.resendCooldownSeconds,
-            },
-          });
-        }
+        goToOtp(navigate, { phone, purpose: AUTH_CONSTANTS.purposes.register, resendAvailableIn });
       }
     }
   });
 
-  const forgotPassword = async () => {
-    const valid = await trigger("phone");
-    if (!valid) return;
-
-    const localPhone = getValues("phone");
-    const parsed = forgotPasswordSchema.safeParse({ phone: localPhone });
-    if (!parsed.success) return;
-    const phone = toInternationalPhone(localPhone);
-
-    try {
-      const result = await forgotMutation.mutateAsync({ phone });
-      navigate(AUTH_PATHS.verifyOtp, {
-        state: {
-          [AUTH_CONSTANTS.navigationStateKeys.phone]: phone,
-          [AUTH_CONSTANTS.navigationStateKeys.purpose]: AUTH_CONSTANTS.purposes.passwordReset,
-          [AUTH_CONSTANTS.navigationStateKeys.resendAvailableIn]: result.resendAvailableIn,
-        },
-      });
-    } catch (error) {
-      if (isApiError(error) && error.details.length) {
-        setError("phone", { type: "server", message: "validation.field" });
-      }
-    }
-  };
-
-  const errorText = (key: string | undefined) => key ? t(key) : undefined;
-  const mutationError = loginMutation.error ?? forgotMutation.error;
+  const errorText = (key: string | undefined) => (key ? t(key) : undefined);
 
   return (
-    <form className="auth-form auth-card" onSubmit={onSubmit} noValidate>
+    <form className="auth-form" onSubmit={onSubmit} noValidate>
       <AuthPhoneInput
         label={t("fields.phone")}
         inputMode="tel"
@@ -108,17 +76,16 @@ export function LoginForm() {
         error={errorText(errors.password?.message)}
         {...register("password")}
       />
-      <button type="button" className="auth-forgot-link" onClick={forgotPassword} disabled={forgotMutation.isPending}>
+      {/* No request here: the forgot screen collects the phone (prefilled) and sends the code. */}
+      <Link
+        className="auth-forgot-link-anchor"
+        to={AUTH_PATHS.forgotPassword}
+        state={{ phone: (getValues("phone") ?? "").trim() }}
+      >
         {t("login.forgotPassword")}
-      </button>
-      {mutationError && isApiError(mutationError) && (
-        <p className="auth-api-error" role="alert">
-          {t(`errors.${mutationError.code}`, { defaultValue: t("errors.UNKNOWN_ERROR") })}
-        </p>
-      )}
-      <Button type="submit" loading={isSubmitting || loginMutation.isPending}>
-        {t("login.submit")}
-      </Button>
+      </Link>
+      <AuthApiError error={loginMutation.error} hideCodes={["INVALID_CREDENTIALS", "PHONE_NOT_VERIFIED"]} />
+      <Button type="submit" loading={isSubmitting || loginMutation.isPending}>{t("login.submit")}</Button>
     </form>
   );
 }

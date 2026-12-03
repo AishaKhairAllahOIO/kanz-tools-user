@@ -1,17 +1,8 @@
-import { createElement } from "react";
 import type { RouteObject } from "react-router";
-import { CheckoutPage } from "../pages/CheckoutPage";
-import { CheckoutSuccessPage } from "../pages/CheckoutSuccessPage";
-import { ProtectedRoute } from "../../../../app/router/guard/ProtectedRoute";
+import { lazyPage } from "../../../../app/router/lazyRoute";
 import { CHECKOUT_PATHS } from "./checkout.paths";
 
 export const checkoutRoutes: RouteObject[] = [
-  {
-    path: CHECKOUT_PATHS.checkout,
-    element: createElement(ProtectedRoute, null, createElement(CheckoutPage)),
-  },
-  {
-    path: CHECKOUT_PATHS.success,
-    element: createElement(ProtectedRoute, null, createElement(CheckoutSuccessPage)),
-  },
+  { path: CHECKOUT_PATHS.checkout, ...lazyPage(() => import("../pages/CheckoutPage"), "CheckoutPage", { protectedRoute: true }) },
+  { path: CHECKOUT_PATHS.success, ...lazyPage(() => import("../pages/CheckoutSuccessPage"), "CheckoutSuccessPage", { protectedRoute: true }) },
 ];

@@ -1,0 +1,383 @@
+/*
+ * Hero — Figma "Desktop - 6" (14:8412), 1440 × 717, placed at y = 2.
+ * The fixed 80px header covers the top 78px of that frame, so the visible
+ * section is 639px tall and the 717px canvas is pulled up by 78px.
+ * All coordinates below are the Figma coordinates inside the canvas.
+ */
+.kt-hero {
+  position: relative;
+  width: 100%;
+  height: 639px;
+  overflow: hidden;
+  /* Studio backdrop (Figma hero, 1440 × 639 visible): full-bleed on wide screens. */
+  background: var(--kt-navy-900) url("../../../../assets/landing/hero/hero-background.webp") center / cover no-repeat;
+}
+
+.kt-hero__canvas {
+  position: absolute;
+  top: -36px; /* "landing page 7": the 639px hero sits directly under the 89px header */
+  left: 50%;
+  width: var(--kt-canvas-width);
+  height: 717px;
+  margin-left: calc(var(--kt-canvas-width) / -2);
+  overflow: hidden;
+}
+
+/* Floor shadows */
+.kt-hero__shadow {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kt-hero__shadow-tilt {
+  flex: none;
+}
+
+.kt-hero__shadow-box {
+  position: relative;
+  height: 37.473px;
+}
+
+.kt-hero__shadow-art {
+  position: absolute;
+  inset: -10.67% -1.24%;
+}
+
+.kt-hero__shadow-art img {
+  width: 100%;
+  height: 100%;
+}
+
+.kt-hero__shadow--wide {
+  top: 507.76px;
+  left: 479.3px;
+  width: 173.519px;
+  height: 62.441px;
+}
+
+.kt-hero__shadow--wide .kt-hero__shadow-tilt {
+  transform: rotate(8.6deg) scaleY(-1);
+}
+
+.kt-hero__shadow--wide .kt-hero__shadow-box {
+  width: 169.826px;
+}
+
+.kt-hero__shadow--wide .kt-hero__shadow-art {
+  inset: -10.67% -2.36%;
+}
+
+.kt-hero__shadow--long-back,
+.kt-hero__shadow--long-front {
+  width: 324.093px;
+  height: 60.59px;
+}
+
+.kt-hero__shadow--long-back {
+  top: 544.53px;
+  left: 128px;
+}
+
+.kt-hero__shadow--long-front {
+  top: 478px;
+  left: 138.63px;
+}
+
+.kt-hero__shadow--long-back .kt-hero__shadow-tilt,
+.kt-hero__shadow--long-front .kt-hero__shadow-tilt {
+  transform: rotate(4.13deg) scaleY(-1);
+}
+
+.kt-hero__shadow--long-back .kt-hero__shadow-box,
+.kt-hero__shadow--long-front .kt-hero__shadow-box {
+  width: 322.23px;
+}
+
+/* Tools photo (mirrored horizontally in Figma: rotate-180 + -scale-y-100) */
+.kt-hero__tools {
+  position: absolute;
+  top: 181px;
+  left: 143px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 591px;
+  height: 394px;
+}
+
+.kt-hero__tools-flip {
+  flex: none;
+  width: 591px;
+  height: 394px;
+  transform: rotate(180deg) scaleY(-1);
+}
+
+.kt-hero__tools-flip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Copy block */
+.kt-hero__content {
+  position: absolute;
+  top: 259px;
+  left: 133px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+  width: 1194px;
+}
+
+.kt-hero__title {
+  width: min-content;
+  min-width: 100%;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 0;
+  color: var(--kt-white-solid);
+  text-align: right;
+}
+
+.kt-hero__title-line {
+  display: block;
+  line-height: 52px; /* Figma title box is 104px for two lines */
+}
+
+.kt-hero__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.kt-hero__offer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 176px;
+  height: 40px;
+  padding: 16px;
+  border: var(--kt-stroke-1) solid var(--kt-white-solid);
+  border-radius: var(--kt-radius-8);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: normal;
+  color: var(--kt-white-solid);
+  white-space: nowrap;
+}
+
+.kt-hero__cta-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  padding: 10px;
+}
+
+.kt-hero__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 40px;
+  padding: 16px;
+  border-radius: var(--kt-radius-8);
+  background: var(--kt-prime);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: normal;
+  color: var(--kt-sec-100);
+  white-space: nowrap;
+}
+
+/* Floating glass badges */
+.kt-badge {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--kt-on-glass);
+}
+
+.kt-badge__label {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--kt-white-solid);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.kt-badge__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.kt-badge__icon--price {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.963px;
+  border-radius: 4.444px;
+  background: var(--kt-red);
+}
+
+.kt-badge__icon--price img {
+  flex: none;
+  width: 9.481px;
+  height: 9.288px;
+}
+
+.kt-hero__badge-slot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* "أسعار واضحة" — slot is relative to the copy block */
+.kt-hero__badge-slot--price {
+  top: -16px;
+  left: 7px;
+  width: 155.239px;
+  height: 61.756px;
+}
+
+.kt-badge--tilt-price {
+  flex: none;
+  transform: rotate(8.45deg);
+}
+
+/* "معدات موثوقة" — not rotated, relative to the copy block */
+.kt-hero__badge-trusted {
+  position: absolute;
+  top: 141px;
+  left: 266px;
+}
+
+/* "دعم فني" — slot is relative to the canvas */
+.kt-hero__badge-slot--support {
+  top: 160px;
+  left: 630px;
+  width: 117.775px;
+  height: 52.567px;
+}
+
+.kt-badge--tilt-support {
+  flex: none;
+  transform: rotate(6.46deg);
+}
+
+/* ---------- Hero motion ----------
+ * CSS-only, compositor properties only (opacity + individual translate/rotate/scale), so it
+ * composes with the existing transforms and never shifts layout.
+ * 1) copy block staggers in with a springy settle, 2) the tools drop in with a bounce,
+ * 3) everything keeps gently alive: tools hover and tilt, badges bob out of phase,
+ *    shadows breathe, the CTA pulses softly. */
+.kt-hero__title-line,
+.kt-hero__offer,
+.kt-hero__cta-slot,
+.kt-hero__badge-slot,
+.kt-hero__badge-trusted {
+  animation: kt-hero-in 760ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+}
+
+.kt-hero__title-line:nth-child(1) { animation-delay: 80ms; }
+.kt-hero__title-line:nth-child(2) { animation-delay: 200ms; }
+.kt-hero__title-line:nth-child(3) { animation-delay: 320ms; }
+.kt-hero__offer { animation-delay: 440ms; }
+.kt-hero__cta-slot {
+  animation: kt-hero-in 760ms cubic-bezier(0.34, 1.4, 0.64, 1) 540ms backwards,
+    kt-cta-pulse 2.6s ease-in-out 1.6s infinite;
+}
+
+.kt-hero__badge-slot--price {
+  animation: kt-pop-in 700ms cubic-bezier(0.34, 1.7, 0.64, 1) 900ms backwards,
+    kt-bob 3.8s ease-in-out 1.6s infinite alternate;
+}
+.kt-hero__badge-slot--support {
+  animation: kt-pop-in 700ms cubic-bezier(0.34, 1.7, 0.64, 1) 1000ms backwards,
+    kt-bob 4.6s ease-in-out 1.9s infinite alternate-reverse;
+}
+.kt-hero__badge-trusted {
+  animation: kt-pop-in 700ms cubic-bezier(0.34, 1.7, 0.64, 1) 1100ms backwards,
+    kt-bob 4.2s ease-in-out 2.1s infinite alternate;
+}
+
+@keyframes kt-hero-in {
+  from { opacity: 0; translate: 0 28px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes kt-pop-in {
+  from { opacity: 0; scale: 0.4; translate: 0 14px; }
+  to { opacity: 1; scale: 1; translate: 0 0; }
+}
+
+@keyframes kt-bob {
+  from { translate: 0 -5px; }
+  to { translate: 0 7px; }
+}
+
+@keyframes kt-cta-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.045; }
+}
+
+/* Tools: drop in from the upper left with a bounce, then hover and tilt. */
+.kt-hero__tools-flip img {
+  animation: kt-tools-in 1300ms cubic-bezier(0.34, 1.45, 0.64, 1) 120ms backwards;
+}
+
+.kt-hero__tools {
+  animation: kt-tools-float 4.8s ease-in-out 1.5s infinite alternate;
+  will-change: translate, rotate;
+}
+
+@keyframes kt-tools-in {
+  from { opacity: 0; translate: -140px -90px; rotate: -14deg; scale: 0.8; }
+  60% { opacity: 1; }
+  to { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+}
+
+@keyframes kt-tools-float {
+  0% { translate: 0 4px; rotate: -1.6deg; }
+  100% { translate: 8px -26px; rotate: 1.8deg; }
+}
+
+/* Shadows shrink and fade as the tools rise, and grow back as they settle. */
+.kt-hero__shadow-art {
+  animation: kt-shadow-in 900ms ease-out 300ms backwards,
+    kt-shadow-breathe 4.8s ease-in-out 1.5s infinite alternate;
+}
+
+@keyframes kt-shadow-in {
+  from { opacity: 0; scale: 0.5; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes kt-shadow-breathe {
+  from { scale: 1.05; opacity: 1; }
+  to { scale: 0.78; opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-hero__title-line,
+  .kt-hero__offer,
+  .kt-hero__cta-slot,
+  .kt-hero__badge-slot,
+  .kt-hero__badge-trusted,
+  .kt-hero__tools,
+  .kt-hero__tools-flip img,
+  .kt-hero__shadow-art { animation: none; will-change: auto; }
+}

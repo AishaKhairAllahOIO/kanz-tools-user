@@ -1,30 +1,33 @@
-import { useLayoutEffect, useRef } from "react";
-import { Link, Outlet, useLocation } from "react-router";
-import { useTranslation } from "react-i18next";
-import { AUTH_PATHS } from "../../../features/auth/.routes/auth.paths";
-import { CART_PATHS } from "../../../features/booking/cart/.routes/cart.paths";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
+import { useCartDragStore } from "../../../features/booking/cart/dnd/cartDrag.store";
+import { Outlet, useLocation } from "react-router";
 import { LANDING_PATHS } from "../../../features/landing/.routes/landing.paths";
-import { ORDER_PATHS } from "../../../features/orders/.routes/orders.paths";
-import { PACKAGE_PATHS } from "../../../features/core/packages/.routes/packages.paths";
-import { PRODUCT_PATHS } from "../../../features/products/.routes/products.paths";
-import { PROFILE_PATHS } from "../../../features/profile/.routes/profile.paths";
 import { AppHeader } from "./AppHeader";
-import { FloatingCartLink } from "./FloatingCartLink";
+import { SiteFooter } from "./SiteFooter";
+import { useHashScroll } from "./sectionScroll";
+import { Toaster } from "../../../shared/toast/Toaster";
+
+const loadDropZone = () => import("../../../features/booking/cart/dnd/CartDropZone");
+const CartDropZone = lazy(loadDropZone);
 
 const mainScrollPositions = new Map<string, number>();
 
 export function MainLayout() {
-  const { t } = useTranslation("auth");
   const location = useLocation();
   const mainRef = useRef<HTMLDivElement>(null);
-  const year = new Date().getFullYear();
+  const lastPathname = useRef<string | null>(null);
+  const dragging = useCartDragStore((state) => state.item !== null);
+  const isLanding = location.pathname === LANDING_PATHS.home;
 
   useLayoutEffect(() => {
     const main = mainRef.current;
     if (!main) return;
 
     const locationKey = location.key;
-    main.scrollTop = mainScrollPositions.get(locationKey) ?? 0;
+    // A "/#section" link scrolls to its section itself; only reset when we arrive from another page.
+    const samePage = lastPathname.current === location.pathname;
+    lastPathname.current = location.pathname;
+    if (!(location.hash && samePage)) main.scrollTop = location.hash ? 0 : (mainScrollPositions.get(locationKey) ?? 0);
 
     const saveScrollPosition = () => {
       mainScrollPositions.set(locationKey, main.scrollTop);
@@ -39,76 +42,28 @@ export function MainLayout() {
       saveScrollPosition();
       main.removeEventListener("scroll", saveScrollPosition);
     };
-  }, [location.key]);
+  }, [location.key, location.pathname, location.hash]);
 
-  const footerGroups = [
-    {
-      title: "footer.help",
-      links: [
-        { label: "footer.login", to: AUTH_PATHS.login },
-        { label: "footer.register", to: AUTH_PATHS.register },
-        { label: "footer.forgotPassword", to: AUTH_PATHS.forgotPassword },
-      ],
-    },
-    {
-      title: "footer.account",
-      links: [
-        { label: "footer.profile", to: PROFILE_PATHS.account },
-        { label: "footer.orders", to: ORDER_PATHS.list },
-      ],
-    },
-    {
-      title: "footer.services",
-      links: [
-        { label: "footer.products", to: PRODUCT_PATHS.list },
-        { label: "footer.packages", to: PACKAGE_PATHS.list },
-        { label: "footer.cart", to: CART_PATHS.cart },
-      ],
-    },
-    {
-      title: "footer.quickLinks",
-      links: [
-        { label: "footer.home", to: LANDING_PATHS.home },
-        { label: "footer.products", to: PRODUCT_PATHS.list },
-        { label: "footer.packages", to: PACKAGE_PATHS.list },
-      ],
-    },
-  ];
+  useHashScroll(location.pathname, location.hash, location.key);
+
+  // Fetch the drop-zone chunk up front so it appears the instant a drag starts.
+  useEffect(() => {
+    void loadDropZone();
+  }, []);
 
   return (
-    <div className="app-layout">
+    <div className={isLanding ? "app-layout app-layout--landing" : "app-layout"}>
       <AppHeader />
+      <Toaster />
+      {dragging && (
+        <Suspense fallback={null}>
+          <CartDropZone />
+        </Suspense>
+      )}
       <div className="app-main" ref={mainRef}>
         <Outlet />
-        <footer className="app-footer">
-          <div className="app-footer-inner">
-            <div className="app-footer-main">
-              <section className="app-footer-brand">
-                <Link className="app-footer-brand-name" to={LANDING_PATHS.home}>
-                  {t("layout.brand")}
-                </Link>
-                <p>{t("landing.footerDescription")}</p>
-              </section>
-              {footerGroups.map(({ title, links }) => (
-                <nav className="app-footer-column" aria-label={t(title)} key={title}>
-                  <h2>{t(title)}</h2>
-                  <ul>
-                    {links.map(({ label, to }) => (
-                      <li key={`${label}-${to}`}>
-                        <Link to={to}>{t(label)}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              ))}
-            </div>
-            <div className="app-footer-bottom">
-              <p>{t("footer.copyright", { year })}</p>
-            </div>
-          </div>
-        </footer>
+        {!isLanding && <SiteFooter />}
       </div>
-      <FloatingCartLink />
     </div>
   );
 }

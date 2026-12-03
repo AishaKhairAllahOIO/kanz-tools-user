@@ -6,7 +6,7 @@ export const mockProfile: ProfileUser = {
   phone: "+963912345678",
   status: "ACTIVE",
   phoneVerifiedAt: "2026-01-01T00:00:00.000Z",
-  provider: { id: "22222222-2222-4222-8222-222222222222" },
+  provider: { userId: "22222222-2222-4222-8222-222222222222" },
 };
 
 export const mockAddresses: Address[] = [

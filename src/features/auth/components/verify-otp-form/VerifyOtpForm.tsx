@@ -4,15 +4,16 @@ import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { verifyOtpSchema, verifyResetOtpSchema, type VerifyOtpFormValues } from "../../schemas/auth.schema";
-import type { OtpPurpose } from "../../types/auth.types";
+import { AUTH_CONSTANTS, type OtpPurpose } from "../../types/auth.types";
 import { useVerifyOtp } from "../../hooks/useVerifyOtp";
 import { useVerifyResetOtp } from "../../hooks/useVerifyResetOtp";
 import { useResendOtp } from "../../hooks/useResendOtp";
-import { getFieldErrors, isApiError } from "../../../../shared/api/axiosError";
-import { OtpInput } from "../verify-otp-form/OtpInput";
+import { toApiError } from "../../../../shared/api/axiosError";
+import { OtpInput } from "./OtpInput";
+import { AuthApiError } from "../AuthApiError";
 import { Button } from "../../../../shared/ui/Button";
 import { useSessionStore } from "../../../core/session/session.store";
-import { AUTH_CONSTANTS } from "../../types/auth.types";
+import { formatCountdown, maskPhone } from "../../lib/phone";
 import { AUTH_PATHS } from "../../.routes/auth.paths";
 import { LANDING_PATHS } from "../../../landing/.routes/landing.paths";
 
@@ -25,86 +26,93 @@ interface VerifyOtpFormProps {
 export function VerifyOtpForm({ phone, purpose, initialResendAvailableIn }: VerifyOtpFormProps) {
   const { t } = useTranslation("auth");
   const navigate = useNavigate();
+  const isRegister = purpose === AUTH_CONSTANTS.purposes.register;
   const verifyRegistration = useVerifyOtp();
   const verifyReset = useVerifyResetOtp();
   const resendMutation = useResendOtp();
-  const [countdown, setCountdown] = useState(initialResendAvailableIn || AUTH_CONSTANTS.resendCooldownSeconds);
-  const [attemptLocked, setAttemptLocked] = useState(false);
-  const [lockSeconds, setLockSeconds] = useState(0);
-  const verificationMutation = purpose === AUTH_CONSTANTS.purposes.register
-    ? verifyRegistration
-    : verifyReset;
-  const schema = purpose === AUTH_CONSTANTS.purposes.register ? verifyOtpSchema : verifyResetOtpSchema;
+  const verification = isRegister ? verifyRegistration : verifyReset;
 
-  const {
-    control,
-    handleSubmit,
-    setError,
-    formState: { errors, isSubmitting },
-  } = useForm<VerifyOtpFormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: { phone, otp: "" },
-  });
+  const [countdown, setCountdown] = useState(initialResendAvailableIn || AUTH_CONSTANTS.resendCooldownSeconds);
+  // Too many wrong attempts: input and submit stay disabled until the server cooldown ends.
+  const [locked, setLocked] = useState(false);
+
+  const { control, handleSubmit, setError, setValue, setFocus, formState: { errors, isSubmitting } } =
+    useForm<VerifyOtpFormValues>({
+      resolver: zodResolver(isRegister ? verifyOtpSchema : verifyResetOtpSchema),
+      defaultValues: { phone, otp: "" },
+    });
 
   useEffect(() => {
-    if (countdown <= 0) return;
-    const timer = window.setInterval(() => {
-      setCountdown((value) => Math.max(0, value - 1));
-    }, 1000);
-    return () => window.clearInterval(timer);
+    if (countdown <= 0) {
+      setLocked(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setCountdown((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
   }, [countdown]);
 
-  useEffect(() => {
-    if (!attemptLocked) return;
-    const timer = window.setTimeout(() => {
-      setAttemptLocked(false);
-    }, lockSeconds * 1000);
-    return () => window.clearTimeout(timer);
-  }, [attemptLocked, lockSeconds]);
+  const startCooldown = (seconds: number | undefined, lock = false) => {
+    setCountdown(seconds ?? AUTH_CONSTANTS.resendCooldownSeconds);
+    if (lock) setLocked(true);
+  };
 
-  const onSubmit = handleSubmit(async (values) => {
-    if (attemptLocked) return;
+  const onSubmit = handleSubmit(async ({ otp }) => {
+    if (locked) return;
+    resendMutation.reset();
     try {
-      if (purpose === AUTH_CONSTANTS.purposes.register) {
-        await verifyRegistration.mutateAsync({ phone, otp: values.otp });
+      if (isRegister) {
+        await verifyRegistration.mutateAsync({ phone, otp });
         navigate(LANDING_PATHS.home, { replace: true });
       } else {
-        const result = await verifyReset.mutateAsync({ phone, otp: values.otp });
+        const result = await verifyReset.mutateAsync({ phone, otp });
         useSessionStore.getState().setResetToken(result.resetToken);
         navigate(AUTH_PATHS.resetPassword, { replace: true });
       }
-    } catch (error) {
-      if (isApiError(error)) {
-        if (error.code === "OTP_ATTEMPTS_EXCEEDED") {
-          const seconds = error.retryAfterSeconds ?? AUTH_CONSTANTS.resendCooldownSeconds;
-          setCountdown(seconds);
-          setLockSeconds(seconds);
-          setAttemptLocked(true);
-        }
-        if (getFieldErrors(error).otp) setError("otp", { type: "server", message: "validation.field" });
+    } catch (caught) {
+      const error = toApiError(caught);
+      if (error.code === "OTP_ATTEMPTS_EXCEEDED") {
+        startCooldown(error.retryAfterSeconds, true);
+      }
+      if (error.code === "OTP_INVALID" || error.code === "OTP_EXPIRED" || error.code === "OTP_ALREADY_USED") {
+        // Shown on the boxes themselves; clear them so the user can retype right away.
+        setError("otp", { type: "server", message: `errors.${error.code}` });
+        setValue("otp", "", { shouldValidate: false });
+        window.setTimeout(() => setFocus("otp"), 0);
       }
     }
   });
 
   const resend = async () => {
     if (countdown > 0 || resendMutation.isPending) return;
+    verification.reset();
     try {
       const result = await resendMutation.mutateAsync({ phone, purpose });
-      setCountdown(result.resendAvailableIn || AUTH_CONSTANTS.resendCooldownSeconds);
-    } catch (error) {
-      if (isApiError(error) && error.code === "OTP_ATTEMPTS_EXCEEDED") {
-        const seconds = error.retryAfterSeconds ?? AUTH_CONSTANTS.resendCooldownSeconds;
-        setCountdown(seconds);
-        setLockSeconds(seconds);
-      }
+      setValue("otp", "");
+      startCooldown(result.resendAvailableIn);
+    } catch (caught) {
+      const error = toApiError(caught);
+      if (error.retryAfterSeconds) startCooldown(error.retryAfterSeconds, error.code === "OTP_ATTEMPTS_EXCEEDED");
     }
   };
 
-  const errorText = (key: string | undefined) => key ? t(key) : undefined;
-  const mutationError = verificationMutation.error ?? resendMutation.error;
+  const inlineCodes = ["OTP_INVALID", "OTP_EXPIRED", "OTP_ALREADY_USED"];
 
   return (
-    <form className="auth-form auth-card" onSubmit={onSubmit} noValidate>
+    <form className="auth-form" onSubmit={onSubmit} noValidate>
+      <div className="auth-otp-meta">
+        <p className="auth-card-note">
+          {t("otp.sentTo")} <bdi className="auth-phone-mask">{maskPhone(phone)}</bdi>
+        </p>
+        <button
+          type="button"
+          className="auth-resend-button"
+          disabled={countdown > 0 || resendMutation.isPending}
+          aria-busy={resendMutation.isPending}
+          onClick={resend}
+        >
+          {countdown > 0 ? t("otp.resendCountdown", { time: formatCountdown(countdown) }) : t("otp.resend")}
+        </button>
+      </div>
       <Controller
         control={control}
         name="otp"
@@ -116,32 +124,16 @@ export function VerifyOtpForm({ phone, purpose, initialResendAvailableIn }: Veri
             onChange={field.onChange}
             onBlur={field.onBlur}
             label={t("fields.otp")}
-            disabled={attemptLocked || verificationMutation.isPending}
-            error={errorText(errors.otp?.message)}
+            disabled={locked || verification.isPending}
+            error={errors.otp?.message ? t(errors.otp.message) : undefined}
           />
         )}
       />
-      {attemptLocked && (
-        <p className="auth-attempt-lock" role="status">{t("otp.attemptLimit")}</p>
-      )}
-      {mutationError && isApiError(mutationError) && (
-        <p className="auth-api-error" role="alert">
-          {t(`errors.${mutationError.code}`, { defaultValue: t("errors.UNKNOWN_ERROR") })}
-        </p>
-      )}
-      <Button type="submit" loading={isSubmitting || verificationMutation.isPending} disabled={attemptLocked}>
+      {locked && <p className="auth-attempt-lock" role="status">{t("otp.attemptLimit")}</p>}
+      <AuthApiError error={verification.error ?? resendMutation.error} hideCodes={inlineCodes} />
+      <Button type="submit" loading={isSubmitting || verification.isPending} disabled={locked}>
         {t("otp.verify")}
       </Button>
-      <button
-        type="button"
-        className="auth-resend-button"
-        disabled={countdown > 0 || resendMutation.isPending}
-        onClick={resend}
-      >
-        {countdown > 0
-          ? t("otp.resendCountdown", { seconds: countdown })
-          : t("otp.resend")}
-      </button>
     </form>
   );
 }

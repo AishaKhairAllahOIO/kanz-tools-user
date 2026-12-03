@@ -1,0 +1,17 @@
+/* The Figma header is 80px tall; the shell was built for a 60px one. */
+.app-layout,
+.auth-layout {
+  padding-block-start: var(--kt-header-height);
+}
+
+.app-layout .app-main,
+.auth-layout .auth-layout-inner {
+  height: calc(100dvh - var(--kt-header-height));
+}
+
+
+/* Shared footer on inner pages: same 1440px canvas as the landing page. */
+.kt-site-footer { width: 100%; overflow: hidden; }
+.kt-site-footer__canvas { width: 1440px; margin-inline: auto; direction: ltr; }
+@media (max-width: 1439px) { .kt-site-footer__canvas { margin-inline: 0; } }
+@media (max-width: 1023px) { .kt-site-footer__canvas { width: 100%; } }

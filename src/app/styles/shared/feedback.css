@@ -1,0 +1,121 @@
+/* Toasts, confirm dialog, cart badge. Motion uses transform/opacity only. */
+.kt-toaster {
+  position: fixed;
+  /* Opposite corner to the cart drop zone (which sits at inline-end), so they never overlap. */
+  inset-block-end: 24px;
+  inset-inline-start: 24px;
+  z-index: 1000;
+  display: grid;
+  gap: 8px;
+  width: min(92vw, 420px);
+  pointer-events: none;
+}
+.kt-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--color-secondary-base);
+  color: var(--color-white-base);
+  box-shadow: 0 8px 24px rgb(23 49 60 / 0.25);
+  animation: kt-toast-in 220ms ease-out;
+}
+.kt-toast--error { background: var(--color-error-base); }
+.kt-toast--success { background: var(--color-success-base); }
+.kt-toast__close { color: inherit; font-size: 20px; line-height: 1; background: none; border: 0; cursor: pointer; }
+@keyframes kt-toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+.kt-dialog {
+  border: 0;
+  padding: 0;
+  border-radius: 16px;
+  width: min(92vw, 440px);
+  color: var(--color-secondary-base);
+  box-shadow: 0 24px 60px rgb(23 49 60 / 0.3);
+}
+.kt-dialog::backdrop { background: rgb(23 49 60 / 0.5); }
+.kt-dialog[open] { animation: kt-dialog-in 200ms ease-out; }
+.kt-dialog__body { display: grid; gap: 12px; padding: 24px; }
+.kt-dialog__title { margin: 0; font-size: 20px; }
+.kt-dialog__text { margin: 0; color: #4a5a63; }
+.kt-dialog__actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+@keyframes kt-dialog-in { from { opacity: 0; transform: scale(0.97); } }
+
+.kt-header__icon-slot { position: relative; }
+.kt-cart-badge {
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--color-primary-base);
+  color: var(--color-primary-foreground);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  pointer-events: none;
+}
+.kt-cart-badge--pop { animation: kt-cart-badge-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes kt-cart-badge-pop { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-toast, .kt-dialog[open], .kt-cart-badge--pop { animation: none; }
+}
+
+/* Drag to cart */
+.kt-card[draggable="true"] { cursor: grab; }
+.kt-card--dragging { opacity: 0.6; }
+.kt-card[draggable="true"]:active { cursor: grabbing; }
+/* Off-screen node the browser turns into the drag preview (the product photo only). */
+.kt-drag-ghost {
+  position: fixed;
+  top: -400px;
+  left: -400px;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgb(23 49 60 / 0.35);
+  pointer-events: none;
+}
+.kt-drag-ghost img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kt-dropzone {
+  position: fixed;
+  inset-block-end: 24px;
+  inset-inline-end: 24px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border: 2px dashed var(--color-primary-base);
+  border-radius: 16px;
+  background: var(--color-primary-soft);
+  color: var(--color-secondary-base);
+  font-weight: 600;
+  box-shadow: 0 12px 32px rgb(23 49 60 / 0.2);
+  min-width: 280px;
+  min-height: 72px;
+  animation: kt-dropzone-in 220ms ease-out;
+  transition: transform 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+.kt-dropzone--over {
+  transform: scale(1.06);
+  border-style: solid;
+  background: var(--color-primary-base);
+}
+@keyframes kt-dropzone-in { from { opacity: 0; transform: translateY(12px); } }
+@media (hover: none) { .kt-dropzone { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .kt-dropzone { animation: none; transition: none; }
+}
+
+.kt-dialog__summary { margin: 0; padding: 12px; border-radius: 12px; background: var(--color-surface-page); }
+
+.kt-route-fallback { display: grid; place-items: center; min-height: 40vh; color: #4a5a63; }

@@ -1,6 +1,21 @@
 
 import { axiosClient, unwrap } from "../../../shared/api/axiosClient";
 import type { ApiSuccess } from "../../../shared/api/api.types";
+import {
+  loginBodySchema,
+  logoutResultSchema,
+  logoutBodySchema,
+  otpIssuanceSchema,
+  otpSubmissionBodySchema,
+  phoneSubmissionBodySchema,
+  passwordResetResultSchema,
+  refreshBodySchema,
+  registerBodySchema,
+  resendBodySchema,
+  resetPasswordBodySchema,
+  resetGrantSchema,
+  sessionPairSchema,
+} from "../schemas/auth.schema";
 
 import { AUTH_ENDPOINTS } from "./auth.endpoints";
 
@@ -23,76 +38,76 @@ import type {
 
 export const authApiReal = {
   register: async (payload: RegisterRequest) =>
-    unwrap(
+    otpIssuanceSchema.parse(unwrap(
       await axiosClient.post<ApiSuccess<OtpSentResponse>>(
         AUTH_ENDPOINTS.REGISTER,
-        payload,
+        registerBodySchema.parse(payload),
       ),
-    ),
+    )),
 
   verifyOtp: async (payload: VerifyOtpRequest) =>
-    unwrap(
+    sessionPairSchema.parse(unwrap(
       await axiosClient.post<ApiSuccess<AuthSession>>(
         AUTH_ENDPOINTS.VERIFY_OTP,
-        payload,
+        otpSubmissionBodySchema.parse(payload),
       ),
-    ),
+    )),
 
   resendOtp: async (payload: ResendOtpRequest) =>
-    unwrap(
+    otpIssuanceSchema.parse(unwrap(
       await axiosClient.post<ApiSuccess<OtpSentResponse>>(
         AUTH_ENDPOINTS.RESEND_OTP,
-        payload,
+        resendBodySchema.parse(payload),
       ),
-    ),
+    )),
 
   login: async (payload: LoginRequest) =>
-    unwrap(
+    sessionPairSchema.parse(unwrap(
       await axiosClient.post<ApiSuccess<AuthSession>>(
         AUTH_ENDPOINTS.LOGIN,
-        payload,
+        loginBodySchema.parse(payload),
       ),
-    ),
+    )),
 
   forgotPassword: async (payload: ForgotPasswordRequest) =>
-    unwrap(
+    otpIssuanceSchema.parse(unwrap(
       await axiosClient.post<ApiSuccess<OtpSentResponse>>(
         AUTH_ENDPOINTS.FORGOT_PASSWORD,
-        payload,
+        phoneSubmissionBodySchema.parse(payload),
       ),
-    ),
+    )),
 
   verifyResetOtp: async (payload: ResetPasswordOtpRequest) =>
-    unwrap(
+    resetGrantSchema.parse(unwrap(
       await axiosClient.post<ApiSuccess<PasswordResetTokenResponse>>(
         AUTH_ENDPOINTS.VERIFY_RESET_OTP,
-        payload,
+        otpSubmissionBodySchema.parse(payload),
       ),
-    ),
+    )),
 
   resetPassword: async (payload: ResetPasswordRequest) =>
-    unwrap(
+    passwordResetResultSchema.parse(unwrap(
       await axiosClient.post<ApiSuccess<ResetPasswordResponse>>(
         AUTH_ENDPOINTS.RESET_PASSWORD,
-        payload,
+        resetPasswordBodySchema.parse(payload),
       ),
-    ),
+    )),
 
   refreshToken: async (payload: RefreshTokenRequest) =>
-    unwrap(
+    sessionPairSchema.parse(unwrap(
       await axiosClient.post<ApiSuccess<AuthSession>>(
         AUTH_ENDPOINTS.REFRESH_TOKEN,
-        payload,
+        refreshBodySchema.parse(payload),
       ),
-    ),
+    )),
 
   logout: async (payload: LogoutRequest) =>
-    unwrap(
+    logoutResultSchema.parse(unwrap(
       await axiosClient.post<ApiSuccess<LogoutResponse>>(
         AUTH_ENDPOINTS.LOGOUT,
-        payload,
+        logoutBodySchema.parse(payload),
       ),
-    ),
+    )),
 };
 
 import { USE_MOCK } from "../../../shared/config/env";

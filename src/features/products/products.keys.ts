@@ -4,6 +4,7 @@ export const productsKeys = {
   all: ["products"] as const,
   list: (params: ProductsParams) =>
     [...productsKeys.all, "list", params] as const,
+  units: () => [...productsKeys.all, "units"] as const,
   detail: (productId: string) =>
     [...productsKeys.all, "detail", productId] as const,
   variantUnits: (variantId: string) =>

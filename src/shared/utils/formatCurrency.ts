@@ -10,32 +10,6 @@ export function isMoney(value: unknown): value is Money {
   return typeof value === 'string' && MONEY_PATTERN.test(value);
 }
 
-function toHundredths(value: Money): bigint {
-  const [whole, fraction = ''] = value.split('.');
-  return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
-}
-
-function fromHundredths(value: bigint): Money {
-  const whole = value / 100n;
-  const fraction = (value % 100n).toString().padStart(2, '0');
-  return `${whole}.${fraction}`;
-}
-
-export function addMoney(a: Money, b: Money): Money {
-  return fromHundredths(toHundredths(a) + toHundredths(b));
-}
-
-export function sumMoney(values: Money[]): Money {
-  return fromHundredths(values.reduce((total, value) => total + toHundredths(value), 0n));
-}
-
-/** -1 if a < b, 0 if equal, 1 if a > b */
-export function compareMoney(a: Money, b: Money): -1 | 0 | 1 {
-  const x = toHundredths(a);
-  const y = toHundredths(b);
-  return x < y ? -1 : x > y ? 1 : 0;
-}
-
 export type MoneyDisplay = 'symbol' | 'code' | 'name' | 'none';
 
 export interface FormatMoneyOptions {

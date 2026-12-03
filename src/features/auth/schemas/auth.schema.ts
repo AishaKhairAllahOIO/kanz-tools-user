@@ -1,6 +1,7 @@
 
 import { z } from "zod";
 import { AUTH_CONSTANTS } from "../types/auth.types";
+import { authSessionSchema } from "../../../shared/api/authSession.schema";
 
 export { toInternationalPhone } from "../../../shared/utils/phone";
 
@@ -13,7 +14,7 @@ export const authFieldDefinitions = {
     autoComplete: "tel-national",
   },
   password: { minLength: 12, maxLength: 72, autoComplete: "new-password" },
-  loginPassword: { minLength: 12, maxLength: 72, autoComplete: "current-password" },
+  loginPassword: { minLength: 1, maxLength: 72, autoComplete: "current-password" },
   otp: { length: AUTH_CONSTANTS.otpLength, inputMode: "numeric", autoComplete: "one-time-code" },
 } as const;
 
@@ -37,9 +38,54 @@ const passwordConfirmationSchema = z
   .string()
   .min(12, "validation.passwordConfirmationRequired")
   .refine((value) => new TextEncoder().encode(value).length <= 72, "validation.passwordMax");
+const loginPasswordSchema = z
+  .string()
+  .min(1, "validation.passwordRequired")
+  .max(72, "validation.passwordMax");
 
 const resetTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{64}$/);
 const opaqueRefreshTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{64}$/);
+const internationalPhoneBodySchema = z.string().regex(/^\+[1-9]\d{7,14}$/);
+
+export const registerBodySchema = z.object({
+  phone: internationalPhoneBodySchema,
+  fullName: z.string().min(2).max(150),
+  password: passwordSchema,
+  passwordConfirmation: passwordConfirmationSchema,
+}).strict();
+
+export const loginBodySchema = z.object({
+  phone: internationalPhoneBodySchema,
+  password: loginPasswordSchema,
+}).strict();
+
+export const otpSubmissionBodySchema = z.object({
+  phone: internationalPhoneBodySchema,
+  otp: z.string().regex(/^\d{6}$/),
+}).strict();
+
+export const resendBodySchema = z.object({
+  phone: internationalPhoneBodySchema,
+  purpose: z.enum(["REGISTER", "PASSWORD_RESET"]),
+}).strict();
+
+export const phoneSubmissionBodySchema = z.object({
+  phone: internationalPhoneBodySchema,
+}).strict();
+
+export const resetPasswordBodySchema = z.object({
+  resetToken: resetTokenSchema,
+  password: passwordSchema,
+  passwordConfirmation: passwordConfirmationSchema,
+}).strict();
+
+export const refreshBodySchema = z.object({
+  refreshToken: opaqueRefreshTokenSchema,
+}).strict();
+
+export const logoutBodySchema = z.object({
+  refreshToken: opaqueRefreshTokenSchema.optional(),
+}).strict();
 
 export const registerSchema = z
   .object({
@@ -62,7 +108,7 @@ export const registerSchema = z
 
 export const loginSchema = z.object({
   phone: localPhoneSchema,
-  password: passwordSchema,
+  password: loginPasswordSchema,
 }).strict();
 
 export const verifyOtpSchema = z.object({
@@ -71,14 +117,6 @@ export const verifyOtpSchema = z.object({
     new RegExp(`^\\d{${AUTH_CONSTANTS.otpLength}}$`),
     "validation.otpDigits",
   ),
-}).strict();
-
-export const resendOtpSchema = z.object({
-  phone: internationalPhoneSchema,
-  purpose: z.enum([
-    AUTH_CONSTANTS.purposes.register,
-    AUTH_CONSTANTS.purposes.passwordReset,
-  ]),
 }).strict();
 
 export const forgotPasswordSchema = z.object({
@@ -91,14 +129,6 @@ export const verifyResetOtpSchema = z.object({
     new RegExp(`^\\d{${AUTH_CONSTANTS.otpLength}}$`),
     "validation.otpDigits",
   ),
-}).strict();
-
-export const refreshTokenSchema = z.object({
-  refreshToken: opaqueRefreshTokenSchema,
-}).strict();
-
-export const logoutSchema = z.object({
-  refreshToken: opaqueRefreshTokenSchema.optional(),
 }).strict();
 
 export const resetPasswordSchema = z
@@ -115,6 +145,27 @@ export const resetPasswordSchema = z
       message: "validation.passwordMismatch",
     },
   );
+
+export const otpIssuanceSchema = z.object({
+  message: z.string(),
+  expiresIn: z.number().int(),
+  resendAvailableIn: z.number().int(),
+}).strict();
+
+export const sessionPairSchema = authSessionSchema;
+
+export const resetGrantSchema = z.object({
+  resetToken: z.string(),
+  expiresIn: z.number().int(),
+}).strict();
+
+export const passwordResetResultSchema = z.object({
+  revokedSessions: z.number().int(),
+}).strict();
+
+export const logoutResultSchema = z.object({
+  loggedOut: z.boolean(),
+}).strict();
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;
 export type LoginFormValues = z.infer<typeof loginSchema>;

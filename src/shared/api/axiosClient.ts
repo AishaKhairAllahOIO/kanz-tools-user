@@ -6,17 +6,21 @@ import axios, {
 } from 'axios';
 import type {
   ApiErrorEnvelope,
-  ApiListSuccess,
   ApiSuccess,
-  CursorMeta,
-  PageMeta,
 } from './api.types';
+import { authSessionSchema } from './authSession.schema';
 import { toApiError } from './axiosError';
 
-const baseURL = import.meta.env.VITE_API_BASE_URL as string | undefined;
+const configuredBaseURL = import.meta.env.VITE_API_BASE_URL as string | undefined;
 
-if (!baseURL) {
+if (!configuredBaseURL) {
   throw new Error('VITE_API_BASE_URL is not set. Add it to your .env file.');
+}
+
+const API_BASE_PATH = "/api/v1";
+const baseURL = configuredBaseURL.replace(/\/+$/, "");
+if (!baseURL.endsWith(API_BASE_PATH)) {
+  throw new Error(`VITE_API_BASE_URL must end with ${API_BASE_PATH}.`);
 }
 
 const TIMEOUT_MS = 15_000;
@@ -50,15 +54,15 @@ const PUBLIC_PATHS = [
 function isPublicPath(url: string | undefined): boolean {
   if (!url) return false;
   const path = url.split('?')[0];
-  return PUBLIC_PATHS.includes(path) || path === '/categories' ||
-    path.startsWith('/categories/') || path === '/products' ||
-    path.startsWith('/products/') || path === '/packages' ||
+  return PUBLIC_PATHS.includes(path) || path === '/packages' ||
     path.startsWith('/packages/');
 }
 
 export interface AuthTokens {
   accessToken: string;
   refreshToken: string;
+  expiresIn: number;
+  refreshExpiresIn: number;
 }
 
 export interface AxiosAuthBridge {
@@ -82,7 +86,6 @@ axiosClient.interceptors.request.use((config) => {
   return config;
 });
 
-
 type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
 const AUTH_PATH = '/auth/';
@@ -92,9 +95,12 @@ const INVALID_REFRESH_CODES = new Set([
   'REFRESH_TOKEN_INVALID',
   'REFRESH_TOKEN_EXPIRED',
   'REFRESH_TOKEN_REUSE',
+  'ACCOUNT_DISABLED',
   'TOKEN_EXPIRED',
   'TOKEN_INVALID',
   'TOKEN_REUSED',
+  // A stored refresh token the server cannot even parse (stale/foreign session) can never work.
+  'VALIDATION_ERROR',
 ]);
 
 let refreshPromise: Promise<AuthTokens> | null = null;
@@ -103,9 +109,8 @@ async function requestNewTokens(): Promise<AuthTokens> {
   const refreshToken = bridge?.getRefreshToken();
   if (!refreshToken) throw new Error('No refresh token');
 
-  const response = await refreshClient.post<ApiSuccess<AuthTokens>>('/auth/refresh-token', { refreshToken });
-  const { accessToken, refreshToken: newRefreshToken } = response.data.data;
-  const tokens: AuthTokens = { accessToken, refreshToken: newRefreshToken };
+  const response = await refreshClient.post<ApiSuccess<unknown>>('/auth/refresh-token', { refreshToken });
+  const tokens = authSessionSchema.parse(response.data.data);
 
   bridge?.onTokensRefreshed(tokens);
   return tokens;
@@ -177,51 +182,6 @@ axiosClient.interceptors.response.use(
 
 export function unwrap<T>(response: AxiosResponse<ApiSuccess<T>>): T {
   return response.data.data;
-}
-
-export function unwrapList<T, M extends PageMeta | CursorMeta>(
-  response: AxiosResponse<ApiListSuccess<T, M>>,
-): { items: T[]; meta: M } {
-  const { data, meta } = response.data;
-  if (Array.isArray(data)) {
-    if (!meta || (!isPageMeta(meta) && !isCursorMeta(meta))) {
-      throw new Error('Paginated API response is missing valid metadata.');
-    }
-    return { items: data, meta: meta as M };
-  }
-
-  if (!isCursorListData<T>(data)) {
-    throw new Error('Paginated API response must contain items and a nextCursor.');
-  }
-
-  const cursorMeta = meta && isCursorMeta(meta)
-    ? meta
-    : { nextCursor: data.nextCursor, hasMore: data.nextCursor !== null };
-  return { items: data.items, meta: cursorMeta as M };
-}
-
-function isPageMeta(value: unknown): value is PageMeta {
-  if (!value || typeof value !== 'object') return false;
-  const meta = value as Partial<PageMeta>;
-  return typeof meta.page === 'number' && Number.isInteger(meta.page) && meta.page >= 1 &&
-    typeof meta.perPage === 'number' && Number.isInteger(meta.perPage) &&
-    meta.perPage >= 1 && meta.perPage <= 100 &&
-    typeof meta.total === 'number' && Number.isInteger(meta.total) && meta.total >= 0 &&
-    typeof meta.lastPage === 'number' && Number.isInteger(meta.lastPage) && meta.lastPage >= 1;
-}
-
-function isCursorMeta(value: unknown): value is CursorMeta {
-  if (!value || typeof value !== 'object') return false;
-  const meta = value as Partial<CursorMeta>;
-  return (typeof meta.nextCursor === 'string' || meta.nextCursor === null) &&
-    typeof meta.hasMore === 'boolean';
-}
-
-function isCursorListData<T>(value: unknown): value is { items: T[]; nextCursor: string | null } {
-  if (!value || typeof value !== 'object') return false;
-  const data = value as { items?: unknown; nextCursor?: unknown };
-  return Array.isArray(data.items) &&
-    (typeof data.nextCursor === 'string' || data.nextCursor === null);
 }
 
 export function createIdempotencyKey(): string {

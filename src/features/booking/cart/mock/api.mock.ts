@@ -1,4 +1,4 @@
-import type { Cart, CartItemUpdate, CartLineInput, CartLineItem } from "../types/cart.types";
+import type { Cart, CartItemUpdate, CartLineInput, CartLineItem, TechnicianRequest } from "../types/cart.types";
 import { mockCart } from "./data";
 import { mockCatalogUnitApprovalTimes, mockCatalogUnits } from "../../../products/details/mock/data";
 import { mockPackages } from "../../../core/packages/mock/data";
@@ -96,6 +96,13 @@ export const cartApiMock = {
       ...line,
       items: line.items?.map((item) => item.id === itemId ? { ...item, ...payload } : item),
     }));
+    return delay(copyCart());
+  },
+  setTechnician: async (request: TechnicianRequest): Promise<Cart> => {
+    cart.technicianRequested = request.requested;
+    cart.technicianStartAt = request.requested ? request.start ?? null : null;
+    cart.technicianEndAt = request.requested ? request.end ?? null : null;
+    cart.technicianFee = "25000.00";
     return delay(copyCart());
   },
   removeItem: async (itemId: string): Promise<void> => {

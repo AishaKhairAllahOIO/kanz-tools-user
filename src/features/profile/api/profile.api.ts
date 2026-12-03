@@ -1,6 +1,14 @@
 import { axiosClient, unwrap } from "../../../shared/api/axiosClient";
 import type { ApiSuccess } from "../../../shared/api/api.types";
+import { z } from "zod";
 import { PROFILE_ENDPOINTS } from "./profile.endpoints";
+import {
+  accountProfileSchema,
+  addressInputSchema,
+  addressPatchSchema,
+  addressRecordSchema,
+  updateProfileSchema,
+} from "../schemas/profile.schema";
 import type {
   Address,
   AddressInput,
@@ -11,19 +19,21 @@ import type {
 
 export const profileApiReal = {
   getMe: async (): Promise<ProfileUser> =>
-    unwrap(await axiosClient.get<ApiSuccess<ProfileUser>>(PROFILE_ENDPOINTS.ME)),
-
-  updateMe: async (payload: UpdateProfileRequest): Promise<ProfileUser> =>
-    unwrap(
-      await axiosClient.patch<ApiSuccess<ProfileUser>>(
-        PROFILE_ENDPOINTS.ME,
-        payload,
-      ),
+    accountProfileSchema.parse(
+      unwrap(await axiosClient.get<ApiSuccess<ProfileUser>>(PROFILE_ENDPOINTS.ME)),
     ),
 
+  updateMe: async (payload: UpdateProfileRequest): Promise<ProfileUser> =>
+    accountProfileSchema.parse(unwrap(
+      await axiosClient.patch<ApiSuccess<ProfileUser>>(
+        PROFILE_ENDPOINTS.ME,
+        updateProfileSchema.parse(payload),
+      ),
+    )),
+
   getAddresses: async (): Promise<Address[]> =>
-    unwrap(
-      await axiosClient.get<ApiSuccess<Address[]>>(PROFILE_ENDPOINTS.ADDRESSES),
+    z.array(addressRecordSchema).parse(
+      unwrap(await axiosClient.get<ApiSuccess<Address[]>>(PROFILE_ENDPOINTS.ADDRESSES)),
     ),
 
   getAddress: async (addressId: string): Promise<Address> =>
@@ -34,12 +44,12 @@ export const profileApiReal = {
     })(),
 
   createAddress: async (payload: AddressInput): Promise<Address> =>
-    unwrap(
+    addressRecordSchema.parse(unwrap(
       await axiosClient.post<ApiSuccess<Address>>(
         PROFILE_ENDPOINTS.ADDRESSES,
-        payload,
+        addressInputSchema.parse(payload),
       ),
-    ),
+    )),
 
   updateAddress: async ({
     addressId,
@@ -48,15 +58,19 @@ export const profileApiReal = {
     addressId: string;
     payload: AddressUpdate;
   }): Promise<Address> =>
-    unwrap(
+    addressRecordSchema.parse(unwrap(
       await axiosClient.patch<ApiSuccess<Address>>(
-        PROFILE_ENDPOINTS.ADDRESS(addressId),
-        payload,
+        PROFILE_ENDPOINTS.ADDRESS(z.string().guid().parse(addressId)),
+        addressPatchSchema.parse(payload),
       ),
-    ),
+    )),
 
   deleteAddress: async (addressId: string): Promise<void> => {
-    await axiosClient.delete(PROFILE_ENDPOINTS.ADDRESS(addressId));
+    z.null().parse(
+      unwrap(await axiosClient.delete<ApiSuccess<null>>(
+        PROFILE_ENDPOINTS.ADDRESS(z.string().guid().parse(addressId)),
+      )),
+    );
   },
 };
 import { USE_MOCK } from "../../../shared/config/env";

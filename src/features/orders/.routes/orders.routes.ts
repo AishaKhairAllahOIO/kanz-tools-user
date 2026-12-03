@@ -1,17 +1,8 @@
-import { createElement } from "react";
 import type { RouteObject } from "react-router";
-import { OrdersPage } from "../pages/OrdersPage";
-import { OrderDetailsPage } from "../pages/OrderDetailsPage";
-import { ProtectedRoute } from "../../../app/router/guard/ProtectedRoute";
-import { ORDER_PATHS } from "./orders.paths";
+import { lazyPage } from "../../../app/router/lazyRoute";
+import { ORDERS_PATHS } from "./orders.paths";
 
-export const orderRoutes: RouteObject[] = [
-  {
-    path: ORDER_PATHS.list,
-    element: createElement(ProtectedRoute, null, createElement(OrdersPage)),
-  },
-  {
-    path: ORDER_PATHS.details,
-    element: createElement(ProtectedRoute, null, createElement(OrderDetailsPage)),
-  },
+export const ordersRoutes: RouteObject[] = [
+  { path: ORDERS_PATHS.list, ...lazyPage(() => import("../pages/OrdersPage"), "OrdersPage", { protectedRoute: true }) },
+  { path: ORDERS_PATHS.details, ...lazyPage(() => import("../pages/OrderDetailPage"), "OrderDetailPage", { protectedRoute: true }) },
 ];

@@ -1,0 +1,163 @@
+/* FAQ — Figma "Frame 1686554910" (14:8517), x 128 · y 4207 · 1183 × 346 */
+.kt-faq {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 32px;
+  width: 1183px;
+  margin-top: 80px;
+}
+
+.kt-faq__title-slot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.kt-faq__title {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--kt-sec-100);
+  white-space: nowrap;
+}
+
+.kt-faq__list {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 15px;
+  width: 100%;
+}
+
+.kt-faq__item {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 100%;
+  border-radius: 16px;
+  background: var(--kt-white-100);
+}
+
+/* The whole header row is the toggle; the answer panel opens below it. */
+.kt-faq__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  transition: padding 0.3s ease;
+}
+
+.kt-faq__trigger:focus-visible {
+  outline: 2px solid var(--kt-focus);
+  outline-offset: -2px;
+}
+
+/* Smooth height: the grid row animates between 0fr and 1fr. */
+.kt-faq__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s ease;
+}
+
+.kt-faq__panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.kt-faq__answer {
+  margin: 0;
+  padding: 30px 11px 58px 27px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--kt-azure-36);
+  text-align: right;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.3s ease, transform 0.35s ease;
+}
+
+.kt-faq__item--open .kt-faq__panel {
+  grid-template-rows: 1fr;
+}
+
+.kt-faq__item--open .kt-faq__answer {
+  opacity: 1;
+  transform: none;
+}
+
+/* Open: the header row tightens to 52px and the answer starts 30px below it (card 164px tall). */
+.kt-faq__item--open .kt-faq__trigger {
+  padding-block: 0 0;
+  padding-inline: 16px 6px;
+}
+
+.kt-faq__chevron-turn {
+  transition: transform 0.3s ease;
+}
+
+.kt-faq__item--open .kt-faq__chevron-turn {
+  transform: rotate(90deg);
+}
+
+.kt-faq__chevron-slot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 10px;
+}
+
+.kt-faq__chevron-box {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+}
+
+.kt-faq__chevron-turn {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  transform: rotate(-90deg);
+}
+
+.kt-faq__question-slot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.kt-faq__question {
+  font-size: 24px;
+  line-height: 1;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.kt-faq__item--1 .kt-faq__question {
+  color: var(--kt-azure-11);
+}
+
+.kt-faq__item--2 .kt-faq__question {
+  color: var(--kt-azure-23);
+  white-space: pre;
+}
+
+.kt-faq__item--3 .kt-faq__question {
+  color: var(--kt-sec-100);
+}

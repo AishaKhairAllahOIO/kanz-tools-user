@@ -1,0 +1,1792 @@
+openapi: 3.1.0
+info:
+  title: Kanz Tools - User Endpoints
+  description: Filtered subset of Kanz-Tools-Frontend-Swagger v1.1.0 (auth, account, addresses, units, packages, cart, quotes/payments).
+  version: 1.1.0
+servers: []
+tags: []
+paths:
+  /api/v1/auth/register:
+    post:
+      operationId: AuthController_register_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterBody'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OtpIssuance'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '409':
+          description: PHONE_ALREADY_REGISTERED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '422':
+          description: PASSWORD_MISMATCH
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '503':
+          description: AUTH_RATE_LIMIT_UNAVAILABLE, OTP_DELIVERY_FAILED or SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      tags:
+      - Authentication
+      summary: Create an unverified Client account, then submit its registration OTP.
+      security: []
+  /api/v1/auth/verify-otp:
+    post:
+      operationId: AuthController_verifyOtp_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpSubmission'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SessionPair'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '422':
+          description: OTP_INVALID, OTP_EXPIRED or OTP_ATTEMPTS_EXCEEDED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '503':
+          description: AUTH_RATE_LIMIT_UNAVAILABLE or SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      tags:
+      - Authentication
+      summary: Consume a registration OTP for an active account and start a session.
+      security: []
+  /api/v1/auth/resend-otp:
+    post:
+      operationId: AuthController_resendOtp_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResendBody'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OtpIssuance'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '503':
+          description: AUTH_RATE_LIMIT_UNAVAILABLE, OTP_DELIVERY_FAILED or SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      tags:
+      - Authentication
+      summary: Request another registration or password-recovery OTP. Cooldown may suppress delivery.
+      security: []
+  /api/v1/auth/login:
+    post:
+      operationId: AuthController_login_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginBody'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SessionPair'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '401':
+          description: INVALID_CREDENTIALS
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '403':
+          description: PHONE_NOT_VERIFIED or ACCOUNT_DISABLED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '503':
+          description: AUTH_RATE_LIMIT_UNAVAILABLE or SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      tags:
+      - Authentication
+      summary: Authenticate an active account with a verified phone and the current password.
+      security: []
+  /api/v1/auth/forgot-password:
+    post:
+      operationId: AuthController_forgotPassword_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhoneSubmission'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/OtpIssuance'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '503':
+          description: AUTH_RATE_LIMIT_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      tags:
+      - Authentication
+      summary: Request a recovery OTP. The generic response does not confirm account eligibility or delivery.
+      security: []
+  /api/v1/auth/forgot-password/verify-otp:
+    post:
+      operationId: AuthController_verifyPasswordResetOtp_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpSubmission'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ResetGrant'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '422':
+          description: OTP_INVALID, OTP_EXPIRED or OTP_ATTEMPTS_EXCEEDED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '503':
+          description: AUTH_RATE_LIMIT_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      tags:
+      - Authentication
+      summary: Consume a recovery OTP for an active account and issue an expiring reset grant.
+      security: []
+  /api/v1/auth/reset-password:
+    post:
+      operationId: AuthController_resetPassword_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordBody'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/PasswordResetResult'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '422':
+          description: PASSWORD_MISMATCH or RESET_TOKEN_INVALID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '429':
+          description: RATE_LIMITED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '503':
+          description: AUTH_RATE_LIMIT_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      tags:
+      - Authentication
+      summary: Consume a live reset grant, change the password, and revoke refresh sessions.
+      security: []
+  /api/v1/auth/refresh-token:
+    post:
+      operationId: AuthController_refresh_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshBody'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SessionPair'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '401':
+          description: REFRESH_TOKEN_INVALID, REFRESH_TOKEN_EXPIRED, REFRESH_TOKEN_REUSE or ACCOUNT_DISABLED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '503':
+          description: SERVICE_UNAVAILABLE
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      tags:
+      - Authentication
+      summary: Rotate an opaque refresh token. Reuse of an unexpired revoked token revokes its family.
+      security: []
+  /api/v1/auth/logout:
+    post:
+      operationId: AuthController_logout_v1
+      parameters: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutBody'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/LogoutResult'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      security:
+      - bearer: []
+      tags:
+      - Authentication
+      summary: Revoke the refresh family selected by an owned live credential. An omitted or ineligible credential is a no-op.
+  /api/v1/account/me:
+    get:
+      operationId: AccountController_me_v1
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AccountProfile'
+                required:
+                - data
+                additionalProperties: false
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      security:
+      - bearer: []
+      tags:
+      - Account
+      summary: Read the authenticated account and any linked Provider ID.
+    patch:
+      operationId: AccountController_updateProfile_v1
+      parameters: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfilePatch'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AccountProfile'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      security:
+      - bearer: []
+      tags:
+      - Account
+      summary: Update the current account name. Omitted or null fullName leaves the name unchanged.
+  /api/v1/account/addresses:
+    get:
+      operationId: AccountController_listAddresses_v1
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AddressRecord'
+                required:
+                - data
+                additionalProperties: false
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      security:
+      - bearer: []
+      tags:
+      - Addresses
+      summary: Return all addresses owned by the authenticated account.
+    post:
+      operationId: AccountController_createAddress_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressCreate'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AddressRecord'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      security:
+      - bearer: []
+      tags:
+      - Addresses
+      summary: Create an address owned by the current account. Setting isDefault clears its previous default.
+  /api/v1/account/addresses/{addressId}:
+    patch:
+      operationId: AccountController_updateAddress_v1
+      parameters:
+      - in: path
+        name: addressId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressPatch'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AddressRecord'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      security:
+      - bearer: []
+      tags:
+      - Addresses
+      summary: Patch an owned address. An unknown or foreign UUID returns 403.
+    delete:
+      operationId: AccountController_deleteAddress_v1
+      parameters:
+      - in: path
+        name: addressId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: 'null'
+                required:
+                - data
+                additionalProperties: false
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '500':
+          description: INTERNAL_ERROR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      security:
+      - bearer: []
+      tags:
+      - Addresses
+      summary: Delete an owned address without selecting a replacement default.
+  /api/v1/units:
+    get:
+      operationId: UnitsController_listAvailable_v1
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      security:
+      - bearer: []
+      tags:
+      - Units
+  /api/v1/units/{unitId}:
+    get:
+      operationId: UnitsController_getById_v1
+      parameters:
+      - name: unitId
+        required: true
+        in: path
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: ''
+        '400':
+          description: VALIDATION_ERROR or BAD_REQUEST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '401':
+          description: UNAUTHORIZED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '403':
+          description: FORBIDDEN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+        '404':
+          description: Requested resource not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkingApiError'
+      security:
+      - bearer: []
+      tags:
+      - Units
+  /api/v1/packages:
+    get:
+      operationId: PackagesController_list_v1
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+      - Packages
+  /api/v1/packages/{packageId}:
+    get:
+      operationId: PackagesController_get_v1
+      parameters:
+      - name: packageId
+        required: true
+        in: path
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+      - Packages
+  /api/v1/cart:
+    get:
+      operationId: CartController_get_v1
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      security:
+      - bearer: []
+      summary: Get the current client cart
+      tags:
+      - Cart
+    patch:
+      description: The schema stores at most one technician request per cart. It is kept on the earliest cart line.
+      operationId: CartController_update_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCartDto'
+      responses:
+        '200':
+          description: ''
+      security:
+      - bearer: []
+      summary: Update the cart technician request
+      tags:
+      - Cart
+  /api/v1/cart/packages:
+    post:
+      description: The client selects one eligible physical unit for every quantity of each package item. The server prices
+        the selected units and does not book them.
+      operationId: CartController_addPackage_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddCartPackageDto'
+      responses:
+        '201':
+          description: ''
+      security:
+      - bearer: []
+      summary: Add a package to the cart
+      tags:
+      - Cart
+  /api/v1/cart/items:
+    post:
+      description: The client selects the unit and rental period. Prices and quantity are calculated by the server. Adding
+        an item does not book the unit.
+      operationId: CartController_addItem_v1
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddCartItemDto'
+      responses:
+        '201':
+          description: ''
+      security:
+      - bearer: []
+      summary: Add a physical unit to the cart
+      tags:
+      - Cart
+  /api/v1/cart/items/{itemId}:
+    patch:
+      operationId: CartController_updateItem_v1
+      parameters:
+      - name: itemId
+        required: true
+        in: path
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCartItemDto'
+      responses:
+        '200':
+          description: ''
+      security:
+      - bearer: []
+      summary: Update a cart item rental period or delivery address
+      tags:
+      - Cart
+    delete:
+      operationId: CartController_removeItem_v1
+      parameters:
+      - name: itemId
+        required: true
+        in: path
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+      security:
+      - bearer: []
+      summary: Remove a cart item
+      tags:
+      - Cart
+  /api/v1/quotes:
+    post:
+      description: Snapshots server-side rental, insurance, delivery, and technician amounts for the selected units. It does
+        not create an order, payment, or booking.
+      operationId: QuotesController_create_v1
+      parameters: []
+      responses:
+        '201':
+          description: Quote valid for 30 minutes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      cartId:
+                        type: string
+                        format: uuid
+                      status:
+                        type: string
+                        enum:
+                        - PENDING
+                        - CONFIRMED
+                        - EXPIRED
+                        - CANCELLED
+                      currency:
+                        type: string
+                        enum:
+                        - SYP
+                      expiresAt:
+                        type:
+                        - string
+                        - 'null'
+                        format: date-time
+                      rentalTotal:
+                        type: string
+                        description: SYP decimal amount
+                      insuranceTotal:
+                        type: string
+                        description: SYP decimal amount
+                      deliveryZoneId:
+                        type: string
+                        format: uuid
+                      deliveryFee:
+                        type: string
+                        description: SYP decimal amount
+                      totalAmount:
+                        type: string
+                        description: SYP decimal amount
+                      technician:
+                        type: object
+                        properties:
+                          requested:
+                            type: boolean
+                          start:
+                            type:
+                            - string
+                            - 'null'
+                            format: date-time
+                          end:
+                            type:
+                            - string
+                            - 'null'
+                            format: date-time
+                          fee:
+                            type: string
+                            description: SYP decimal amount
+                      items:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                            cartLineId:
+                              type: string
+                              format: uuid
+                            unitId:
+                              type: string
+                              format: uuid
+                            variantId:
+                              type: string
+                              format: uuid
+                            ownerUserId:
+                              type:
+                              - string
+                              - 'null'
+                              format: uuid
+                            rentalStart:
+                              type:
+                              - string
+                              - 'null'
+                              format: date-time
+                            rentalEnd:
+                              type:
+                              - string
+                              - 'null'
+                              format: date-time
+                            deliveryAddress:
+                              anyOf:
+                              - type: object
+                                properties:
+                                  id:
+                                    type: string
+                                    format: uuid
+                                  label:
+                                    type:
+                                    - string
+                                    - 'null'
+                                  recipientName:
+                                    type:
+                                    - string
+                                    - 'null'
+                                  recipientPhone:
+                                    type:
+                                    - string
+                                    - 'null'
+                                  country:
+                                    type:
+                                    - string
+                                    - 'null'
+                                  city:
+                                    type: string
+                                  area:
+                                    type: string
+                                  street:
+                                    type:
+                                    - string
+                                    - 'null'
+                                  building:
+                                    type:
+                                    - string
+                                    - 'null'
+                                  floor:
+                                    type:
+                                    - string
+                                    - 'null'
+                                  apartment:
+                                    type:
+                                    - string
+                                    - 'null'
+                                  latitude:
+                                    type:
+                                    - string
+                                    - 'null'
+                                  longitude:
+                                    type:
+                                    - string
+                                    - 'null'
+                                  additionalDirections:
+                                    type:
+                                    - string
+                                    - 'null'
+                                required:
+                                - id
+                                - label
+                                - recipientName
+                                - recipientPhone
+                                - country
+                                - city
+                                - area
+                                - street
+                                - building
+                                - floor
+                                - apartment
+                                - latitude
+                                - longitude
+                                - additionalDirections
+                              - type: 'null'
+                            rentalAmount:
+                              type: string
+                              description: SYP decimal amount
+                            insuranceAmount:
+                              type: string
+                              description: SYP decimal amount
+                            commissionRate:
+                              type: string
+                            platformCommission:
+                              type: string
+                              description: SYP decimal amount
+                            ownerAmount:
+                              type: string
+                              description: SYP decimal amount
+      security:
+      - bearer: []
+      summary: Create a rental quote from the current cart
+      tags:
+      - Quotes
+  /api/v1/quotes/{quoteId}/confirm:
+    post:
+      operationId: CheckoutController_confirm_v1
+      parameters:
+      - name: quoteId
+        required: true
+        in: path
+        schema:
+          type: string
+      - name: idempotency-key
+        required: true
+        in: header
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          maxLength: 255
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmCheckoutDto'
+      responses:
+        '201':
+          description: Created or replayed order with its pending payment
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - orderId
+                    - orderNumber
+                    - status
+                    - quoteId
+                    - payment
+                    properties:
+                      orderId:
+                        type: string
+                        format: uuid
+                      quoteId:
+                        type: string
+                        format: uuid
+                      orderNumber:
+                        type: string
+                      status:
+                        type: string
+                        enum:
+                        - PENDING
+                      payment:
+                        type: object
+                        required:
+                        - id
+                        - method
+                        - amount
+                        - currency
+                        - status
+                        properties:
+                          id:
+                            type: string
+                            format: uuid
+                          method:
+                            type: string
+                            enum:
+                            - CASH
+                            - ONLINE_MOCK
+                          amount:
+                            type: string
+                          currency:
+                            type: string
+                            enum:
+                            - SYP
+                          status:
+                            type: string
+                            enum:
+                            - PENDING
+        '400':
+          description: Malformed quote identifier, payment method or idempotency key
+        '404':
+          description: Quote missing or outside caller scope
+        '409':
+          description: Quote expired, consumed, unavailable or idempotency conflict
+      security:
+      - bearer: []
+      summary: Confirm an owned quote and atomically create the order, booking, tasks and pending payment
+      tags:
+      - Checkout
+  /api/v1/payments/{paymentId}/online-mock/confirm:
+    post:
+      operationId: PaymentsController_confirmOnlineMock_v1
+      parameters:
+      - name: paymentId
+        required: true
+        in: path
+        schema:
+          type: string
+      - name: idempotency-key
+        required: true
+        in: header
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        description: Replay the same confirmation with the same key.
+        required: true
+        schema:
+          type: string
+          maxLength: 255
+      responses:
+        '200':
+          description: Payment confirmed or replayed
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                    - id
+                    - orderId
+                    - amount
+                    - currency
+                    - paymentMethod
+                    - status
+                    - transactionReference
+                    - paidAt
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      orderId:
+                        type: string
+                        format: uuid
+                      amount:
+                        type: string
+                      currency:
+                        type: string
+                        enum:
+                        - SYP
+                      paymentMethod:
+                        type: string
+                        enum:
+                        - ONLINE_MOCK
+                      status:
+                        type: string
+                        enum:
+                        - PAID
+                      transactionReference:
+                        type:
+                        - string
+                        - 'null'
+                      paidAt:
+                        type:
+                        - string
+                        - 'null'
+                        format: date-time
+        '400':
+          description: Invalid or missing idempotency key
+        '401':
+          description: Authentication required
+        '403':
+          description: CLIENT role required
+        '404':
+          description: Payment missing or owned by another customer
+        '409':
+          description: Idempotency conflict or payment cannot be confirmed
+        '422':
+          description: Payment method or linked order is ineligible
+      security:
+      - bearer: []
+      summary: Confirm an owned ONLINE_MOCK payment
+      tags:
+      - Payments
+components:
+  securitySchemes:
+    bearer:
+      scheme: bearer
+      bearerFormat: JWT
+      type: http
+  schemas:
+    UpdateCartDto:
+      type: object
+      properties: {}
+      description: 'NOTE: The source spec does not define fields for this body. Confirm with the backend team.'
+    AddCartPackageDto:
+      type: object
+      properties: {}
+      description: 'NOTE: The source spec does not define fields for this body. Confirm with the backend team.'
+    AddCartItemDto:
+      type: object
+      properties: {}
+      description: 'NOTE: The source spec does not define any fields for this body (properties are empty). The rental period
+        field name is not documented. Confirm the exact field names with the backend team before sending.'
+    UpdateCartItemDto:
+      type: object
+      properties: {}
+      description: 'NOTE: The source spec does not define any fields for this body (properties are empty). The rental period
+        field name is not documented. Confirm the exact field names with the backend team before sending.'
+    ConfirmCheckoutDto:
+      type: object
+      properties:
+        paymentMethod:
+          type: string
+          enum:
+          - CASH
+          - ONLINE_MOCK
+      required:
+      - paymentMethod
+    WorkingApiError:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details: {}
+          required:
+          - code
+          - message
+          - details
+          additionalProperties: false
+      required:
+      - error
+      additionalProperties: false
+    OtpSubmission:
+      type: object
+      properties:
+        phone:
+          type: string
+          pattern: ^\+[1-9]\d{7,14}$
+          description: Trimmed before validation.
+        otp:
+          type: string
+          pattern: ^\d{6}$
+          writeOnly: true
+      required:
+      - phone
+      - otp
+      additionalProperties: false
+    PhoneSubmission:
+      type: object
+      properties:
+        phone:
+          type: string
+          pattern: ^\+[1-9]\d{7,14}$
+          description: Trimmed before validation.
+      required:
+      - phone
+      additionalProperties: false
+    RegisterBody:
+      type: object
+      properties:
+        phone:
+          type: string
+          pattern: ^\+[1-9]\d{7,14}$
+          description: Trimmed before validation.
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 150
+        password:
+          type: string
+          minLength: 12
+          maxLength: 72
+          writeOnly: true
+          description: At most 72 UTF-8 bytes.
+        passwordConfirmation:
+          type: string
+          minLength: 12
+          maxLength: 72
+          writeOnly: true
+          description: At most 72 UTF-8 bytes.
+      required:
+      - phone
+      - fullName
+      - password
+      - passwordConfirmation
+      additionalProperties: false
+    LoginBody:
+      type: object
+      properties:
+        phone:
+          type: string
+          pattern: ^\+[1-9]\d{7,14}$
+          description: Trimmed before validation.
+        password:
+          type: string
+          minLength: 1
+          maxLength: 72
+          writeOnly: true
+      required:
+      - phone
+      - password
+      additionalProperties: false
+    ResendBody:
+      type: object
+      properties:
+        phone:
+          type: string
+          pattern: ^\+[1-9]\d{7,14}$
+          description: Trimmed before validation.
+        purpose:
+          type: string
+          enum:
+          - REGISTER
+          - PASSWORD_RESET
+      required:
+      - phone
+      - purpose
+      additionalProperties: false
+    RefreshBody:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{64}$
+          writeOnly: true
+      required:
+      - refreshToken
+      additionalProperties: false
+    ResetPasswordBody:
+      type: object
+      properties:
+        resetToken:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{64}$
+          writeOnly: true
+        password:
+          type: string
+          minLength: 12
+          maxLength: 72
+          writeOnly: true
+          description: At most 72 UTF-8 bytes.
+        passwordConfirmation:
+          type: string
+          minLength: 12
+          maxLength: 72
+          writeOnly: true
+          description: At most 72 UTF-8 bytes.
+      required:
+      - resetToken
+      - password
+      - passwordConfirmation
+      additionalProperties: false
+    LogoutBody:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{64}$
+          writeOnly: true
+      additionalProperties: false
+    ProfilePatch:
+      type: object
+      properties:
+        fullName:
+          anyOf:
+          - type: string
+            minLength: 2
+            maxLength: 150
+          - type: 'null'
+      additionalProperties: false
+    AddressCreate:
+      type: object
+      properties:
+        addressType:
+          type: string
+          enum:
+          - HOME
+          - WORK
+          - OTHER
+          default: OTHER
+        label:
+          anyOf:
+          - type: string
+          - type: 'null'
+          maxLength: 100
+        city:
+          type: string
+          minLength: 2
+          maxLength: 100
+        area:
+          type: string
+          minLength: 2
+          maxLength: 150
+        street:
+          anyOf:
+          - type: string
+          - type: 'null'
+          maxLength: 200
+        isDefault:
+          type: boolean
+          default: false
+      required:
+      - city
+      - area
+      additionalProperties: false
+    AddressPatch:
+      type: object
+      properties:
+        addressType:
+          type: string
+          enum:
+          - HOME
+          - WORK
+          - OTHER
+        label:
+          anyOf:
+          - type: string
+          - type: 'null'
+          maxLength: 100
+        city:
+          type: string
+          minLength: 2
+          maxLength: 100
+        area:
+          type: string
+          minLength: 2
+          maxLength: 150
+        street:
+          anyOf:
+          - type: string
+          - type: 'null'
+          maxLength: 200
+        isDefault:
+          type: boolean
+      additionalProperties: false
+    OtpIssuance:
+      type: object
+      properties:
+        message:
+          type: string
+        expiresIn:
+          type: integer
+        resendAvailableIn:
+          type: integer
+      required:
+      - message
+      - expiresIn
+      - resendAvailableIn
+      additionalProperties: false
+    SessionPair:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+        refreshExpiresIn:
+          type: integer
+      required:
+      - accessToken
+      - refreshToken
+      - expiresIn
+      - refreshExpiresIn
+      additionalProperties: false
+    ResetGrant:
+      type: object
+      properties:
+        resetToken:
+          type: string
+        expiresIn:
+          type: integer
+      required:
+      - resetToken
+      - expiresIn
+      additionalProperties: false
+    PasswordResetResult:
+      type: object
+      properties:
+        revokedSessions:
+          type: integer
+      required:
+      - revokedSessions
+      additionalProperties: false
+    LogoutResult:
+      type: object
+      properties:
+        loggedOut:
+          type: boolean
+      required:
+      - loggedOut
+      additionalProperties: false
+    AccountProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+        phone:
+          type: string
+          pattern: ^\+[1-9]\d{7,14}$
+          description: Trimmed before validation.
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+          - DELETED
+        phoneVerifiedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        provider:
+          anyOf:
+          - type: object
+            properties:
+              userId:
+                type: string
+                format: uuid
+            required:
+            - userId
+            additionalProperties: false
+          - type: 'null'
+      required:
+      - id
+      - fullName
+      - phone
+      - status
+      - phoneVerifiedAt
+      - provider
+      additionalProperties: false
+    AddressRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        addressType:
+          type: string
+          enum:
+          - HOME
+          - WORK
+          - OTHER
+        label:
+          anyOf:
+          - type: string
+          - type: 'null'
+          maxLength: 100
+        city:
+          type: string
+          minLength: 2
+          maxLength: 100
+        area:
+          type: string
+          minLength: 2
+          maxLength: 150
+        street:
+          anyOf:
+          - type: string
+          - type: 'null'
+          maxLength: 200
+        isDefault:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        recipientName:
+          anyOf:
+          - type: string
+          - type: 'null'
+        recipientPhone:
+          anyOf:
+          - type: string
+          - type: 'null'
+        country:
+          anyOf:
+          - type: string
+          - type: 'null'
+        building:
+          anyOf:
+          - type: string
+          - type: 'null'
+        floor:
+          anyOf:
+          - type: string
+          - type: 'null'
+        apartment:
+          anyOf:
+          - type: string
+          - type: 'null'
+        latitude:
+          anyOf:
+          - type: string
+          - type: 'null'
+        longitude:
+          anyOf:
+          - type: string
+          - type: 'null'
+        additionalDirections:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - id
+      - userId
+      - addressType
+      - label
+      - city
+      - area
+      - street
+      - isDefault
+      - createdAt
+      - recipientName
+      - recipientPhone
+      - country
+      - building
+      - floor
+      - apartment
+      - latitude
+      - longitude
+      - additionalDirections
+      additionalProperties: false

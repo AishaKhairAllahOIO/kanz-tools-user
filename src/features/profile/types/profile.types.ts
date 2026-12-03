@@ -4,11 +4,11 @@ export interface ProfileUser {
   phone: string;
   status: "ACTIVE" | "SUSPENDED" | "DELETED";
   phoneVerifiedAt: string | null;
-  provider: { id: string } | null;
+  provider: { userId: string } | null;
 }
 
 export interface UpdateProfileRequest {
-  fullName?: string;
+  fullName?: string | null;
 }
 
 export type AddressType = "HOME" | "WORK" | "OTHER";

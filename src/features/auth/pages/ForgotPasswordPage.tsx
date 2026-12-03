@@ -1,24 +1,18 @@
-import { useNavigate } from "react-router";
-import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate } from "react-router";
 import { ForgotPasswordForm } from "../components/forgot-password-form/ForgotPasswordForm";
-import { useDocumentTitle } from "../../../shared/hooks/useDocumentTitle";
+import { goToOtp } from "../lib/authFlow";
+import { AUTH_CONSTANTS } from "../types/auth.types";
 
 export function ForgotPasswordPage() {
-  const { t } = useTranslation("auth");
   const navigate = useNavigate();
-  useDocumentTitle(t("login.forgotPassword"));
+  const initialPhone = (useLocation().state as { phone?: string } | null)?.phone;
 
   return (
-    <div className="auth-screen">
-      <ForgotPasswordForm onSuccess={(phone, resendAvailableIn) => {
-        navigate("/verify-otp", {
-          state: {
-            phone,
-            purpose: "PASSWORD_RESET",
-            resendAvailableIn,
-          },
-        });
-      }} />
-    </div>
+    <ForgotPasswordForm
+      initialPhone={initialPhone}
+      onSuccess={(phone, resendAvailableIn) =>
+        goToOtp(navigate, { phone, purpose: AUTH_CONSTANTS.purposes.passwordReset, resendAvailableIn })
+      }
+    />
   );
 }

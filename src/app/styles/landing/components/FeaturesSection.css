@@ -1,0 +1,105 @@
+/* Feature strip — Figma "Frame 1686554794" (14:8474), x 0 · y 4633 · 1441 × 151 */
+.kt-features {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 1441px;
+  margin-top: 80px;
+  padding: 16px 128px;
+}
+
+.kt-features__card {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  width: 379px;
+  padding: 32px 16px;
+  border-radius: 16px;
+  background: var(--kt-navy-900);
+}
+
+.kt-features__card--support {
+  gap: 16px;
+}
+
+.kt-features__card--trusted {
+  gap: 8px;
+}
+
+.kt-features__price-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.kt-features__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  line-height: 0;
+  text-align: right;
+}
+
+.kt-features__text--support {
+  width: 210px;
+}
+
+.kt-features__text--price {
+  width: 227px;
+}
+
+.kt-features__title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--kt-white-solid);
+}
+
+.kt-features__caption {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--kt-grey-53);
+  white-space: nowrap;
+}
+
+.kt-features__caption--support {
+  color: var(--kt-feature-caption);
+  white-space: pre-wrap;
+}
+
+.kt-features__icon {
+  flex: none;
+  width: 54px;
+  height: 54px;
+}
+
+.kt-features__icon-box {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  padding: 10px;
+  border-radius: 15px;
+  background: var(--kt-blue-100);
+}
+
+.kt-features__icon-box img {
+  flex: none;
+  width: 32px;
+  height: 31.347px;
+}

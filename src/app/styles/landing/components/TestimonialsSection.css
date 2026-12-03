@@ -1,0 +1,235 @@
+/* Testimonials — Figma "Frame 1686554923" (14:8496), x 0 · y 3569 · 1440 × 558 */
+.kt-reviews {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  width: 100%;
+  height: 558px;
+  margin-top: 80px;
+  padding: 32px 122px;
+  background: var(--kt-blue-50);
+}
+
+.kt-reviews__header {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  width: 1296px;
+  padding: 0 54px;
+}
+
+.kt-reviews__header-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+  width: 100%;
+}
+
+.kt-reviews__title {
+  width: 100%;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--kt-azure-23);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.kt-reviews__subtitle {
+  font-size: 16px;
+  line-height: 1;
+  color: var(--kt-azure-36);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.kt-reviews__row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 26px;
+  width: 1183px;
+}
+
+/* Card */
+.kt-review {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  height: 400px;
+  margin: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--kt-gray-50);
+}
+
+.kt-review__column {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.kt-review__profile {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 293px;
+  height: 199px;
+  padding: 5px 0;
+}
+
+.kt-review__avatar-slot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+}
+
+.kt-review__avatar {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 61px;
+  height: 66px;
+  border: 2.4px solid #f0f0f0;
+  border-radius: 35px;
+}
+
+.kt-review__avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 35px;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Avatar variants */
+.kt-review--tareqWide .kt-review__avatar-slot {
+  width: 91px;
+}
+
+.kt-review--tareqWide .kt-review__avatar {
+  border-width: 2.64px;
+  border-radius: 45.65px;
+}
+
+.kt-review--tareqWide .kt-review__avatar img {
+  border-radius: 45.65px;
+}
+
+.kt-review--tareq .kt-review__avatar-slot {
+  width: 61px;
+  height: 66px;
+  padding-bottom: 25px;
+  align-items: flex-start;
+}
+
+.kt-review__name {
+  width: 100%;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--kt-green-50);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.kt-review__role {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  height: 29.5px;
+  padding-top: 5.5px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--kt-teal-50);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.kt-review__rating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+}
+
+.kt-review__rating-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  font-family: var(--kt-font-inter);
+  font-size: 14px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 20px;
+  color: var(--kt-grey-16);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.kt-review .kt-stars {
+  align-items: center;
+  height: 20px;
+  gap: 0;
+}
+
+/* Quote */
+.kt-review__quote-slot {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: 16px;
+}
+
+.kt-review__quote {
+  width: 313px;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.15;
+  color: var(--kt-sec-50);
+  text-align: right;
+}
+
+.kt-review--nour .kt-review__quote-slot {
+  align-items: center;
+  height: 154px;
+}
+
+.kt-review--nour .kt-review__quote {
+  height: 122px;
+  color: var(--kt-azure-23);
+}
+
+.kt-review--tareqWide .kt-review__quote-slot {
+  align-items: flex-start;
+  height: 127px;
+}
+
+.kt-review--tareqWide .kt-review__quote {
+  height: 90px;
+}
+
+.kt-review--tareq .kt-review__quote-slot {
+  align-items: center;
+  height: 153px;
+}
+
+.kt-review--tareq .kt-review__quote {
+  height: 124px;
+  white-space: pre-wrap;
+}

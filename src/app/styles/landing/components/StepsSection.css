@@ -1,0 +1,138 @@
+/* "How it works" strip — Figma "Frame 1686554782" (14:8442), x 0 · y 799 · 1442 × 171.618 */
+.kt-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 81px;
+  width: 100%;
+  min-height: 292px; /* "landing page 7": full-width band, y 728 → 1020 */
+  margin-top: 0;
+  padding: 16px;
+  background: linear-gradient(90deg, #f4f5fe 0%, #aac7eb 100%);
+}
+
+.kt-steps__card {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 340px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: var(--kt-radius-12);
+  background: rgba(255, 255, 255, 0.32);
+  box-shadow: 0 1px 3px rgba(65, 64, 102, 0.1);
+}
+
+.kt-steps__card--first {
+  justify-content: center;
+  height: 136px;
+}
+
+.kt-steps__card--second {
+  justify-content: center;
+  height: 132px;
+}
+
+/* Step 1 (right card): its copy sits 20px right of centre, as drawn. */
+.kt-steps__card:not(.kt-steps__card--first):not(.kt-steps__card--second) {
+  justify-content: center;
+  height: 132px;
+  padding-left: 56px;
+}
+
+.kt-steps__head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.kt-steps__title-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.kt-steps__title {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--kt-black);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* The numbered hexagon sits on the card's top-right corner, outside the card box. */
+.kt-steps__badge-art {
+  position: absolute;
+  top: -35.7px;
+  right: -39.3px;
+  width: 74.596px;
+  height: 69.425px;
+}
+
+.kt-steps__badge {
+  position: absolute;
+  top: -27px;
+  right: -30px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.kt-steps__badge > img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.kt-steps__badge--two {
+  width: 56px;
+  height: 52px;
+  padding: 14px 20px;
+}
+
+.kt-steps__badge--one {
+  width: 56.045px;
+  height: 52.618px;
+  padding: 14px 22px;
+}
+
+.kt-steps__badge-number {
+  position: relative;
+  flex: none;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--kt-white);
+  white-space: nowrap;
+}
+
+.kt-steps__description-slot {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 10px;
+}
+
+.kt-steps__description-slot--center {
+  justify-content: center;
+}
+
+.kt-steps__description-slot--end {
+  justify-content: center;
+}
+
+.kt-steps__description {
+  font-size: 20px;
+  line-height: 1.15;
+  color: var(--kt-grey-60);
+  text-align: center;
+  white-space: nowrap;
+}

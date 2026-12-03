@@ -1,0 +1,259 @@
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+.cart-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cart-line__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cart-line__title {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cart-items {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cart-item {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding-block: 16px;
+  border-top: 1px solid var(--kt-grey-94);
+}
+
+.cart-item__art {
+  width: 88px;
+  border-radius: var(--kt-radius-8);
+  background: var(--kt-gray-50);
+}
+
+.cart-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cart-item__name {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.cart-item__meta {
+  font-size: 14px;
+  color: var(--kt-azure-36);
+}
+
+.cart-item__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.cart-item__total {
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cart-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--kt-red);
+  cursor: pointer;
+}
+
+.cart-remove svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cart-remove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Not sticky: it re-anchored while the page above it changed height (picker, technician panel) and looked like it jumped. */
+.cart-summary {
+  position: static;
+}
+.cart-summary__period { display: grid !important; gap: 4px; }
+.cart-summary__period dd { font-size: 15px; line-height: 1.6; }
+
+.cart-summary__rows {
+  display: grid;
+  margin: 0;
+}
+
+.cart-summary__rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--kt-grey-94);
+}
+
+.cart-summary__rows dt {
+  color: var(--kt-azure-36);
+}
+
+.cart-summary__rows dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.cart-summary__total {
+  font-size: 20px;
+}
+
+.cart-summary__total dd {
+  color: var(--kt-azure-23);
+}
+
+@media (max-width: 900px) {
+  .cart-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cart-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .cart-item {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .cart-item__art {
+    width: 64px;
+  }
+
+  .cart-item__side {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+/* Technician request */
+.tech-panel__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.tech-panel__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--kt-radius-12);
+  background: var(--kt-grey-97);
+  color: var(--kt-sec-100);
+}
+
+.tech-panel__intro {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tech-switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--kt-azure-79);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.tech-switch[aria-checked="true"] {
+  background: var(--kt-orange-50);
+}
+
+.tech-switch:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.tech-switch:focus-visible {
+  outline: 2px solid var(--kt-focus);
+  outline-offset: 2px;
+}
+
+.tech-switch__thumb {
+  position: absolute;
+  top: 3px;
+  inset-inline-start: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--kt-white-solid);
+  transition: transform 0.2s ease;
+}
+
+.tech-switch[aria-checked="true"] .tech-switch__thumb {
+  transform: translateX(-22px);
+}
+
+[dir="ltr"] .tech-switch[aria-checked="true"] .tech-switch__thumb {
+  transform: translateX(22px);
+}
+
+.tech-panel__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+  padding-top: 16px;
+  border-top: 1px solid var(--kt-azure-79);
+}
+
+.tech-panel__form .kt-btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+@media (max-width: 640px) {
+  .tech-panel__form {
+    grid-template-columns: 1fr;
+  }
+}
+
+.checkout-address-error { margin: 6px 0 0; font-size: 14px; }

@@ -1,22 +1,9 @@
-import { createElement } from "react";
 import type { RouteObject } from "react-router";
-import { ProfilePage } from "../pages/ProfilePage";
-import { AddressesPage } from "../pages/AddressesPage";
-import { AddressDetailsPage } from "../pages/AddressDetailsPage";
-import { ProtectedRoute } from "../../../app/router/guard/ProtectedRoute";
+import { lazyPage } from "../../../app/router/lazyRoute";
 import { PROFILE_PATHS } from "./profile.paths";
 
 export const profileRoutes: RouteObject[] = [
-  {
-    path: PROFILE_PATHS.account,
-    element: createElement(ProtectedRoute, null, createElement(ProfilePage)),
-  },
-  {
-    path: PROFILE_PATHS.addresses,
-    element: createElement(ProtectedRoute, null, createElement(AddressesPage)),
-  },
-  {
-    path: PROFILE_PATHS.addressDetails,
-    element: createElement(ProtectedRoute, null, createElement(AddressDetailsPage)),
-  },
+  { path: PROFILE_PATHS.account, ...lazyPage(() => import("../pages/ProfilePage"), "ProfilePage", { protectedRoute: true }) },
+  { path: PROFILE_PATHS.addresses, ...lazyPage(() => import("../pages/AddressesPage"), "AddressesPage", { protectedRoute: true }) },
+  { path: PROFILE_PATHS.addressDetails, ...lazyPage(() => import("../pages/AddressDetailsPage"), "AddressDetailsPage", { protectedRoute: true }) },
 ];

@@ -1,0 +1,10 @@
+export { HeroSection } from "./HeroSection/HeroSection";
+export { StepsSection } from "./StepsSection/StepsSection";
+export { PromoBanner } from "./PromoBanner/PromoBanner";
+export { PackagesSection } from "./PackagesSection/PackagesSection";
+export { PopularToolsSection } from "./PopularToolsSection/PopularToolsSection";
+export { TestimonialsSection } from "./TestimonialsSection/TestimonialsSection";
+export { FaqSection } from "./FaqSection/FaqSection";
+export { FeaturesSection } from "./FeaturesSection/FeaturesSection";
+export { FooterSection } from "./FooterSection/FooterSection";
+export { WaveBackground } from "./WaveBackground/WaveBackground";

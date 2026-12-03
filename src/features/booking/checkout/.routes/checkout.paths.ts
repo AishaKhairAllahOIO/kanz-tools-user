@@ -1,4 +1,4 @@
 export const CHECKOUT_PATHS = {
   checkout: "/checkout",
-  success: "/checkout/success/:orderId",
+  success: "/checkout/success",
 } as const;

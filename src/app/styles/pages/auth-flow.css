@@ -1,0 +1,155 @@
+/* Auth screens — Figma section "auth" (frames 2110–2114, 1440×940).
+   Brand mark on the left, heading + white card on the right, grey-blue canvas. */
+
+.auth-layout { position: relative; background: #e8edf2; min-height: 100vh; }
+
+.auth-layout-inner {
+  direction: ltr;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-inline: clamp(1rem, 13vw, 14rem);
+}
+.auth-layout-inner > .auth-screen { margin-block: auto; flex: none; }
+
+.auth-brand { direction: ltr; align-self: center; flex: 1 1 0; display: flex; justify-content: flex-start; }
+.auth-brand img { width: min(100%, 22.7rem); height: auto; }
+@media (max-width: 62rem) { .auth-brand { display: none; } .auth-layout-inner { justify-content: center; } }
+
+/* ── Screen: heading on top, card below ── */
+.auth-screen {
+  direction: rtl;
+  width: min(100%, 28.8rem);
+  display: grid;
+  gap: 1.25rem;
+  font-family: var(--font-sans);
+}
+.auth-heading { margin: 0; text-align: start; }
+.auth-heading h1 { margin: 0; color: #333; font-size: 1.75rem; font-weight: 700; line-height: 1.3; }
+
+.auth-card {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 1.875rem;
+  display: grid;
+  gap: 1.25rem;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgb(15 23 42 / .08);
+}
+.auth-form { display: grid; gap: 1.25rem; }
+.auth-field-group { display: grid; gap: .35rem; }
+
+.auth-card-note { margin: 0; color: #666; font-size: .875rem; line-height: 1.6; }
+.auth-phone-mask { direction: ltr; unicode-bidi: isolate; font-weight: 600; color: #333; }
+.auth-hint { margin: 0; color: #888; font-size: .75rem; }
+.auth-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── Fields ── */
+.auth-card .ui-field { gap: .4rem; }
+.auth-card .ui-field label { color: #555; font-size: .875rem; font-weight: 500; }
+.auth-card .ui-field input {
+  box-sizing: border-box;
+  min-height: 49px;
+  padding-block: 12px;
+  border: 1px solid #e0e3e8;
+  border-radius: 8px;
+  background: #f1f1f1;
+  color: #111;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.auth-card .ui-field label { transition: color .2s ease; }
+/* Chrome autofill paints its own blue: keep the field colour */
+.auth-card .ui-field input:-webkit-autofill,
+.auth-card .ui-field input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #f1f1f1 inset;
+  -webkit-text-fill-color: #111;
+  caret-color: #111;
+}
+.auth-card .ui-field input:hover:not(:focus):not(:disabled) { border-color: #b8bec7; }
+.auth-card .ui-field input:focus { outline: 0; border-color: var(--kt-focus); background: #fff; }
+.auth-card .ui-field input:disabled { background: #e6e6e6; cursor: not-allowed; }
+.auth-card .ui-field:focus-within label { color: var(--kt-focus); }
+
+.auth-card .ui-field-error label,
+.auth-card .ui-field-error:focus-within label { color: var(--color-error-base, #dc2626); }
+.auth-card .ui-field-error input,
+.auth-card .ui-field-error input:focus { border-color: var(--color-error-base, #dc2626); background: #f1f1f1; }
+.auth-card .ui-field-error-text,
+.auth-card .auth-field-error-text { display: flex; align-items: center; gap: .35rem; color: var(--color-error-base, #dc2626); font-size: .8125rem; }
+.auth-card .ui-field-error-text::before,
+.auth-card .auth-field-error-text::before {
+  content: "!"; display: inline-grid; place-items: center; flex: none; width: 1rem; height: 1rem;
+  border-radius: 50%; background: currentColor; color: #fff; font-size: .7rem; font-weight: 700;
+}
+
+/* Eye toggle sits inside the password field (Figma comment: "عين جوا الحقول") */
+.auth-password-input input { padding-inline-end: 2.75rem; }
+.auth-password-toggle {
+  min-width: 0; min-height: 0; width: auto; height: auto; padding: 0;
+  display: inline-flex; border: 0; background: none; color: #8a8a8a; cursor: pointer;
+  transition: color .2s ease;
+}
+.auth-password-toggle:hover { color: var(--kt-focus); }
+.auth-password-toggle:focus-visible { outline: 2px solid var(--kt-focus); outline-offset: 2px; border-radius: 4px; }
+.auth-password-input .ui-input-adornment-end { inset-inline-end: .85rem; }
+
+/* ── OTP boxes ── */
+.auth-otp-meta { display: grid; gap: .25rem; }
+.otp-inputs { display: flex; gap: .625rem; direction: ltr; justify-content: space-between; }
+.otp-field { display: grid; gap: .5rem; }
+.otp-input {
+  flex: 1 1 0; min-width: 0; height: 49px; box-sizing: border-box; padding: 0; text-align: center;
+  border: 1px solid #e0e3e8; border-radius: 8px; background: #f1f1f1; color: #111; font-size: 1.25rem; font-family: inherit;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.otp-input::placeholder { color: #999; }
+.otp-input:hover:not(:focus):not(:disabled) { border-color: #b8bec7; }
+.otp-input:focus { outline: 0; border-color: var(--kt-focus); background: #fff; }
+.otp-input:disabled { background: #e6e6e6; cursor: not-allowed; }
+.auth-field-error .otp-input,
+.auth-field-error .otp-input:focus { border-color: var(--color-error-base, #dc2626); background: #f1f1f1; }
+
+/* ── Buttons & links ── */
+.auth-card .ui-button {
+  width: 100%; height: 46px; min-height: 0; border: 0; border-radius: 8px;
+  background: var(--kt-focus); color: #fff; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
+  transition: background-color .15s, transform .05s;
+}
+.auth-card .ui-button:hover:not(:disabled) { background: #e67e00; }
+.auth-card .ui-button:active:not(:disabled) { transform: translateY(1px); }
+.auth-card .ui-button:disabled { opacity: .75; cursor: progress; }
+.ui-button[aria-busy="true"]::after,
+.auth-forgot-link-anchor[aria-busy="true"]::after,
+.auth-resend-button[aria-busy="true"]::after {
+  content: ""; display: inline-block; width: 1em; height: 1em; margin-inline-start: .5rem; vertical-align: -.15em;
+  border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: auth-spin .7s linear infinite;
+}
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+
+.auth-forgot-link-anchor, .auth-resend-button {
+  justify-self: start; padding: 0; border: 0; background: none; cursor: pointer;
+  color: #1a5fd0; font-family: inherit; font-size: .875rem; line-height: 1.6; text-decoration: none;
+}
+.auth-forgot-link-anchor:hover:not(:disabled), .auth-resend-button:hover:not(:disabled) { text-decoration: underline; }
+.auth-resend-button { color: #666; }
+.auth-resend-button:not(:disabled) { color: #1a5fd0; }
+.auth-resend-button:disabled { cursor: default; }
+
+.auth-switch { margin: .25rem 0 0; color: #666; font-size: .875rem; text-align: center; }
+.auth-switch a { color: #1a5fd0; text-decoration: none; }
+.auth-switch a:hover { text-decoration: underline; }
+
+.auth-forgot-link-anchor:focus-visible, .auth-resend-button:focus-visible, .auth-switch a:focus-visible,
+.auth-password-toggle:focus-visible, .auth-card .ui-button:focus-visible { outline: 2px solid var(--kt-focus); outline-offset: 2px; border-radius: 6px; }
+
+/* ── Feedback ── */
+.auth-api-error, .auth-success, .auth-attempt-lock { margin: 0; padding: .65rem .85rem; border-radius: 10px; text-align: center; font-size: .875rem; }
+.auth-api-error { border: 1px solid rgb(220 38 38 / .35); background: #fff5f5; color: var(--color-error-base, #dc2626); }
+.auth-success { border: 1px solid rgb(22 163 74 / .35); background: #f0fdf4; color: #15803d; }
+.auth-attempt-lock { border: 1px solid rgb(196 90 0 / .35); background: #fff8ee; color: #c45a00; }
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card *, .auth-card *::after { animation-duration: 1.5s !important; transition: none !important; }
+}

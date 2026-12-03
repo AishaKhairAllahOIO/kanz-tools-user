@@ -1,0 +1,63 @@
+.kt-favorite {
+  position: absolute;
+  top: 0;
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.kt-favorite {
+  cursor: pointer;
+}
+
+.kt-favorite__filled {
+  display: block;
+  color: var(--kt-orange-50);
+}
+
+.kt-favorite:focus-visible {
+  outline: 2px solid var(--kt-focus);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+/* Optimistic feedback: heart pop + 6-dot sparkle burst. transform/opacity only. */
+.kt-favorite__filled {
+  animation: kt-heart-pop 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.kt-sparkle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.kt-sparkle i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 50%;
+  background: var(--kt-orange-50);
+  opacity: 0;
+  animation: kt-sparkle-out 520ms ease-out;
+  --kt-angle: 0deg;
+}
+
+@keyframes kt-heart-pop {
+  0% { transform: scale(0.7); }
+  100% { transform: scale(1); }
+}
+
+@keyframes kt-sparkle-out {
+  0% { opacity: 1; transform: rotate(var(--kt-angle)) translateY(-6px) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--kt-angle)) translateY(-22px) scale(0.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-favorite__filled,
+  .kt-sparkle i { animation: none; }
+  .kt-sparkle { display: none; }
+}

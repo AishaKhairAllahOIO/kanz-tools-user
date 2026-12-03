@@ -1,11 +1,10 @@
 import { API_ERROR_CODES, ApiError } from "../../../../shared/api/axiosError";
 import type { CheckoutOrderConfirmation, CheckoutQuote, ConfirmOrderVariables } from "../types/checkout.types";
-import type { Order, OrderLine } from "../../../orders/types/order.types";
 import type { CartLineItem } from "../../cart/types/cart.types";
 import { cartApiMock } from "../../cart/mock/api.mock";
 import { mockAddresses } from "../../../profile/mock/data";
-import { mockOrders } from "../../../orders/mock/data";
 import { mockPayments } from "../../../payments/mock/data";
+import type { Payment } from "../../../payments/types/payment.types";
 import { mockCheckoutQuote } from "./data";
 
 const delay = <T>(value: T): Promise<T> =>
@@ -69,9 +68,10 @@ function invalidCart(message: string): never {
 export const checkoutApiMock = {
   createQuote: async (): Promise<CheckoutQuote> => {
     const cart = await cartApiMock.get();
+    const id = crypto.randomUUID();
     const quote: CheckoutQuote = {
       ...mockCheckoutQuote,
-      id: crypto.randomUUID(),
+      id,
       cartId: cart.id ?? mockCheckoutQuote.cartId,
       status: "PENDING",
       expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
@@ -81,7 +81,7 @@ export const checkoutApiMock = {
         return (line.items ?? []).map((item) => createQuoteItem(lineId, item));
       }),
     };
-    quotes.set(quote.id, quote);
+    quotes.set(id, quote);
     return delay({ ...quote });
   },
 
@@ -120,73 +120,23 @@ export const checkoutApiMock = {
         message: "Quote expired.",
       });
     }
+    if (!quote.totalAmount || !quote.currency) {
+      return invalidCart("Quote is missing its total amount or currency.");
+    }
 
     const cart = await cartApiMock.get();
-    const orderLines: OrderLine[] = (cart.lines ?? []).map((line) => {
-      if (!line.id) return invalidCart("Cart line is missing an ID.");
-      const quotedItems = quote.items.filter((item) => item.cartLineId === line.id);
-      const firstItem = quotedItems[0];
-      if (!firstItem?.rentalStart || !firstItem.rentalEnd) {
-        return invalidCart("Cart items require a rental period.");
-      }
-      const rentalStart = firstItem.rentalStart;
-      const rentalEnd = firstItem.rentalEnd;
-
-      return {
-        id: line.id,
-        packageId: line.package?.id ?? null,
-        lineName: line.package?.name ?? null,
-        packageType: line.lineType ?? "CUSTOM",
-        rentalStart,
-        rentalEnd,
-        deliveryAddressId: firstItem.deliveryAddress?.id ?? null,
-        deliveryAddressSnapshot: firstItem.deliveryAddress,
-        items: quotedItems.map((item) => ({
-          id: item.id,
-          unitId: item.unitId,
-          variantId: item.variantId,
-          status: "PENDING",
-          rentalStart: item.rentalStart ?? rentalStart,
-          rentalEnd: item.rentalEnd ?? rentalEnd,
-          rentalPrice: item.rentalAmount,
-          insuranceAmount: item.insuranceAmount,
-          insuranceStatus: "PENDING",
-          returnTaskStatus: null,
-          returnInspectionRecorded: false,
-          settlement: null,
-        })),
-      };
-    });
-
     const orderId = crypto.randomUUID();
-    const orderNumber = `KZ-${2042 + mockOrders.length}`;
+    const orderNumber = `KZ-${2042 + mockPayments.length}`;
     const paymentId = crypto.randomUUID();
-    const now = new Date().toISOString();
-    const order: Order = {
-      id: orderId,
-      orderNumber,
-      status: "PENDING",
-      rentalTotal: quote.rentalTotal,
-      insuranceTotal: quote.insuranceTotal,
-      deliveryZoneId: quote.deliveryZoneId,
-      deliveryFee: quote.deliveryFee,
-      technicianRequested: quote.technician.requested,
-      technicianFee: quote.technician.fee,
-      totalAmount: quote.totalAmount,
+    const payment: Payment = {
+      id: paymentId,
+      orderId,
+      amount: quote.totalAmount,
       currency: quote.currency,
-      createdAt: now,
-      confirmedAt: now,
-      completedAt: null,
-      lines: orderLines,
-      history: [{ id: crypto.randomUUID(), fromStatus: null, toStatus: "PENDING", createdAt: now }],
-      payment: {
-        id: paymentId,
-        status: "PENDING",
-        paymentMethod: payload.paymentMethod,
-        amount: quote.totalAmount,
-        currency: quote.currency,
-        paidAt: null,
-      },
+      paymentMethod: payload.paymentMethod,
+      status: "PENDING",
+      transactionReference: null,
+      paidAt: null,
     };
     const result: CheckoutOrderConfirmation = {
       orderId,
@@ -202,17 +152,7 @@ export const checkoutApiMock = {
       },
     };
 
-    mockOrders.unshift(order);
-    mockPayments.unshift({
-      id: paymentId,
-      orderId,
-      amount: quote.totalAmount,
-      currency: quote.currency,
-      paymentMethod: payload.paymentMethod,
-      status: "PENDING",
-      paidAt: null,
-      transactionReference: null,
-    });
+    mockPayments.unshift(payment);
     quotes.set(quoteId, { ...quote, status: "CONFIRMED" });
     confirmations.set(idempotencyKey, { quoteId, paymentMethod: payload.paymentMethod, result });
 

@@ -1,0 +1,44 @@
+/* Popular tools — Figma "Frame 1686554933", y 2311 · 1441 × 584 */
+.kt-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  width: 100%;
+  margin-top: 80px;
+  /* cream band, y 2234 → 2868 in "landing page 7" */
+  padding: 25px max(128px, calc(50% - 592px)) 26px;
+  background: var(--kt-grey-95);
+}
+
+.kt-tools__title {
+  align-self: flex-end;
+  padding: 10px;
+  font-family: var(--kt-font-inter);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 43px;
+  color: var(--kt-sec-100);
+}
+
+/* "عرض الكل ←" on the title row, at the left */
+.kt-tools__more {
+  position: absolute;
+  top: 25px;
+  left: max(165px, calc(50% - 555px));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 63px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--kt-sec-50);
+}
+
+.kt-tools__more::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E") center / contain no-repeat;
+}

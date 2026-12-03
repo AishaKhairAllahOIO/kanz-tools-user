@@ -1,66 +1,92 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { FeaturePage } from "../../../shared/components/FeaturePage";
+import { PageSkeleton } from "../../../shared/components/PageSkeleton";
+import { StatePanel } from "../../../shared/components/StatePanel";
 import { formatDate } from "../../../shared/utils/formatDate";
 import { formatMoney } from "../../../shared/utils/formatCurrency";
-import { ORDER_PATHS } from "../.routes/orders.paths";
+import { PRODUCT_PATHS } from "../../products/.routes/products.paths";
+import { StatusChip } from "../components/StatusChip";
 import { useOrders } from "../hooks/useOrders";
+import { ORDER_STATUS_LABEL } from "../lib/orderStatus";
+import { orderDetailsPath } from "../.routes/orders.paths";
+import type { OrderStatus } from "../types/order.types";
 
-const ORDER_STATUS: Record<string, string> = {
-  PENDING: "قيد الانتظار",
-  ASSIGNED: "تم تأكيد الحجز",
-  SENT: "في الطريق",
-  RECEIVED: "تم التسليم",
-  IN_RENTAL: "قيد الإيجار",
-  RETURNED: "تم الإرجاع",
-  QUALITY_CHECKED: "قيد الفحص",
-  CLOSED: "مكتمل",
-  CANCELLED: "ملغي",
-};
+const FILTERS: ReadonlyArray<{ id: OrderStatus | "ALL"; label: string }> = [
+  { id: "ALL", label: "الكل" },
+  { id: "PENDING", label: ORDER_STATUS_LABEL.PENDING },
+  { id: "IN_RENTAL", label: ORDER_STATUS_LABEL.IN_RENTAL },
+  { id: "CLOSED", label: ORDER_STATUS_LABEL.CLOSED },
+  { id: "CANCELLED", label: ORDER_STATUS_LABEL.CANCELLED },
+];
 
 export function OrdersPage() {
-  const ordersQuery = useOrders({ limit: 50 });
-  const orders = ordersQuery.data?.items ?? [];
+  const [filter, setFilter] = useState<OrderStatus | "ALL">("ALL");
+  const query = useOrders(filter === "ALL" ? undefined : filter);
+  const orders = query.data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
-    <FeaturePage title="طلباتي" description="تابع حجوزاتك ومواعيد الإيجار والدفع.">
-      {ordersQuery.isPending && <div className="product-detail-skeleton" role="status">جارٍ تحميل الطلبات...</div>}
-      {ordersQuery.isError && (
-        <div className="feature-error-row" role="alert">
-          <p>تعذر تحميل الطلبات.</p>
-          <button className="feature-button-secondary" type="button" onClick={() => void ordersQuery.refetch()}>
-            حاول مرة أخرى
+    <FeaturePage
+      title="طلباتي"
+      description="تابع حجوزاتك من التأكيد حتى إرجاع الأدوات."
+    >
+      <div className="order-filters" role="tablist" aria-label="تصفية الطلبات">
+        {FILTERS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={filter === item.id}
+            className={`order-filter${filter === item.id ? " is-active" : ""}`}
+            onClick={() => setFilter(item.id)}
+          >
+            {item.label}
           </button>
-        </div>
-      )}
-      {!ordersQuery.isPending && !ordersQuery.isError && orders.length === 0 && (
-        <section className="feature-card product-empty-state">
-          <h2>لا توجد طلبات بعد</h2>
-          <p>ستظهر حجوزاتك هنا بعد إتمام أول طلب.</p>
-          <Link className="feature-button" to="/products">تصفح المنتجات</Link>
-        </section>
-      )}
-      <div className="order-list">
-        {orders.map((order) => (
-            <article className="feature-card order-card" key={order.id}>
-              <header className="order-card-heading">
-                <div>
-                  <p className="order-card-label">رقم الطلب</p>
-                  <h2><bdi>{order.orderNumber}</bdi></h2>
-                </div>
-                <span className="feature-status order-status" data-status={order.status}>
-                  {ORDER_STATUS[order.status ?? ""] ?? "حالة غير محددة"}
-                </span>
-              </header>
-              <dl className="order-card-details">
-                <div><dt>تاريخ الطلب</dt><dd>{formatDate(order.createdAt)}</dd></div>
-                <div><dt>الإجمالي</dt><dd>{formatMoney(order.totalAmount)}</dd></div>
-              </dl>
-              <div className="feature-actions">
-                {order.id && <Link className="feature-button" to={ORDER_PATHS.details.replace(":orderId", order.id)}>تفاصيل الطلب</Link>}
-              </div>
-            </article>
         ))}
       </div>
+
+      {query.isPending && <PageSkeleton label="جارٍ تحميل الطلبات" count={3} />}
+      {query.isError && (
+        <StatePanel
+          variant="error"
+          title="تعذر تحميل الطلبات"
+          description="تحقق من اتصالك ثم حاول مرة أخرى."
+          actions={<button className="kt-btn" type="button" onClick={() => void query.refetch()}>حاول مرة أخرى</button>}
+        />
+      )}
+      {query.isSuccess && orders.length === 0 && (
+        <StatePanel
+          variant="empty"
+          title={filter === "ALL" ? "لا توجد طلبات بعد" : "لا توجد طلبات بهذه الحالة"}
+          description="ستظهر هنا حجوزاتك بعد إتمام أول طلب."
+          actions={<Link className="kt-btn" to={PRODUCT_PATHS.list}>تصفح المنتجات</Link>}
+        />
+      )}
+
+      {orders.length > 0 && (
+        <ul className="order-list">
+          {orders.map((order, index) => (
+            <li key={order.id} style={{ "--order-i": index } as React.CSSProperties}>
+              <Link className="kt-panel order-row" to={orderDetailsPath(order.id)}>
+                <div className="order-row__main">
+                  <strong className="order-row__number">طلب {order.orderNumber}</strong>
+                  <span className="order-row__meta">{formatDate(order.createdAt)}</span>
+                  {order.technicianRequested && <span className="order-row__tech">مع فني</span>}
+                </div>
+                <StatusChip status={order.status} />
+                <span className="order-row__total">{formatMoney(order.totalAmount)}</span>
+                <span className="order-row__go" aria-hidden="true">‹</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {query.hasNextPage && (
+        <button className="kt-btn kt-btn--outline" type="button" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+          {query.isFetchingNextPage ? "جارٍ التحميل..." : "عرض المزيد"}
+        </button>
+      )}
     </FeaturePage>
   );
 }

@@ -4,12 +4,16 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { resetPasswordSchema, type ResetPasswordFormValues } from "../../schemas/auth.schema";
 import { useResetPassword } from "../../hooks/useResetPassword";
-import { getFieldErrors, isApiError } from "../../../../shared/api/axiosError";
+import { applyServerErrors, useResetOnEdit } from "../../lib/authFlow";
+import { toApiError } from "../../../../shared/api/axiosError";
 import { Button } from "../../../../shared/ui/Button";
 import { useSessionStore } from "../../../core/session/session.store";
+import { AuthApiError } from "../AuthApiError";
 import { AuthPasswordInput } from "../AuthPasswordInput";
 import { AUTH_CONSTANTS } from "../../types/auth.types";
 import { AUTH_PATHS } from "../../.routes/auth.paths";
+
+const FIELDS = ["password", "passwordConfirmation"] as const;
 
 interface ResetPasswordFormProps {
   resetToken: string;
@@ -23,11 +27,14 @@ export function ResetPasswordForm({ resetToken }: ResetPasswordFormProps) {
     register,
     handleSubmit,
     setError,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { resetToken, password: "", passwordConfirmation: "" },
   });
+
+  useResetOnEdit(watch, resetMutation.reset);
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -41,25 +48,23 @@ export function ResetPasswordForm({ resetToken }: ResetPasswordFormProps) {
         replace: true,
         state: { [AUTH_CONSTANTS.navigationStateKeys.passwordResetSucceeded]: true },
       });
-    } catch (error) {
-      if (isApiError(error)) {
-        const fieldErrors = getFieldErrors(error);
-        if (fieldErrors.password) setError("password", { type: "server", message: "validation.field" });
-        if (fieldErrors.passwordConfirmation) setError("passwordConfirmation", { type: "server", message: "validation.field" });
-        if (error.code === "RESET_TOKEN_INVALID") {
-          useSessionStore.getState().clearResetToken();
-          navigate(AUTH_PATHS.login, { replace: true });
-        }
+    } catch (caught) {
+      const error = toApiError(caught);
+      applyServerErrors(error, setError, { fields: FIELDS });
+      if (error.code === "RESET_TOKEN_INVALID") {
+        // The grant expired or was used: restart the flow and say why.
+        useSessionStore.getState().clearResetToken();
+        navigate(AUTH_PATHS.login, { replace: true, state: { resetExpired: true } });
       }
     }
   });
 
-  const errorText = (key: string | undefined) => key ? t(key) : undefined;
+  const errorText = (key: string | undefined) => (key ? t(key) : undefined);
 
   return (
-    <form className="auth-form auth-card" onSubmit={onSubmit} noValidate>
+    <form className="auth-form" onSubmit={onSubmit} noValidate>
       <AuthPasswordInput
-        label={t("fields.password")}
+        label={t("fields.newPassword")}
         autoComplete="new-password"
         error={errorText(errors.password?.message)}
         {...register("password")}
@@ -70,11 +75,7 @@ export function ResetPasswordForm({ resetToken }: ResetPasswordFormProps) {
         error={errorText(errors.passwordConfirmation?.message)}
         {...register("passwordConfirmation")}
       />
-      {resetMutation.error && isApiError(resetMutation.error) && (
-        <p className="auth-api-error" role="alert">
-          {t(`errors.${resetMutation.error.code}`, { defaultValue: t("errors.UNKNOWN_ERROR") })}
-        </p>
-      )}
+      <AuthApiError error={resetMutation.error} />
       <Button type="submit" loading={isSubmitting || resetMutation.isPending}>
         {t("reset.submit")}
       </Button>

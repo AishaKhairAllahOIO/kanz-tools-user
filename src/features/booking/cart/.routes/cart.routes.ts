@@ -1,12 +1,7 @@
-import { createElement } from "react";
 import type { RouteObject } from "react-router";
-import { CartPage } from "../pages/CartPage";
-import { ProtectedRoute } from "../../../../app/router/guard/ProtectedRoute";
+import { lazyPage } from "../../../../app/router/lazyRoute";
 import { CART_PATHS } from "./cart.paths";
 
 export const cartRoutes: RouteObject[] = [
-  {
-    path: CART_PATHS.cart,
-    element: createElement(ProtectedRoute, null, createElement(CartPage)),
-  },
+  { path: CART_PATHS.cart, ...lazyPage(() => import("../pages/CartPage"), "CartPage", { protectedRoute: true }) },
 ];

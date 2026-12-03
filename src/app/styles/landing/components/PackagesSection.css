@@ -1,0 +1,50 @@
+/* Packages — Figma "landing page" y 1397 · 1440 × 847, cream band behind the cards */
+.kt-packages {
+  width: 100%;
+  margin-top: 92px; /* banner bottom 1326 → title box 1418 */
+  /* 128px side margins at the 1440px design width, content stays centred on wider screens */
+  padding: 0 max(128px, calc(50% - 592px)) 1px;
+  background: transparent;
+}
+
+.kt-packages__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 39px;
+  width: 1184px;
+}
+
+.kt-packages__title {
+  align-self: flex-end;
+  margin-inline-end: -22px;
+  padding-inline: 10px;
+  font-family: var(--kt-font-inter);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 43px;
+  color: var(--kt-black);
+}
+
+/* "عرض الكل ←" sits on the title row, at the left */
+.kt-packages__more {
+  position: absolute;
+  top: 0;
+  left: 37px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 43px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--kt-sec-50);
+}
+
+.kt-packages__more::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E") center / contain no-repeat;
+}

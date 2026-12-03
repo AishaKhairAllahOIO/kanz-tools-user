@@ -73,7 +73,7 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(
 
     return (
       <div className={`auth-field otp-field ${error ? "auth-field-error" : ""}`}>
-        <span className="otp-label" id={labelId}>{label}</span>
+        <span className="auth-visually-hidden" id={labelId}>{label}</span>
         <div
           className="otp-inputs"
           role="group"
@@ -97,6 +97,7 @@ export const OtpInput = forwardRef<HTMLInputElement, OtpInputProps>(
               autoComplete={index === 0 ? "one-time-code" : "off"}
               maxLength={1}
               pattern="[0-9]"
+              placeholder="_"
               value={digit}
               disabled={disabled}
               aria-label={t("otp.digitLabel", { digit: index + 1 })}

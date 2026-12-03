@@ -1,0 +1,383 @@
+/* Header — Figma "landing page 7" (125:8429), 1440 × 89 */
+.kt-header {
+  position: fixed;
+  z-index: 1000;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: var(--kt-header-height);
+  background: rgba(253, 253, 253, 0.92);
+  box-shadow: 0 1px 8px rgba(15, 23, 42, 0.06);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  color: var(--kt-sec-100);
+  direction: ltr;
+}
+
+.kt-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 65px; /* nav → logo, Figma */
+  width: 100%;
+  max-width: var(--kt-canvas-width);
+  height: 100%;
+  margin-inline: auto;
+  padding-inline: 33px 54px;
+}
+
+.kt-header__group {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 48px;
+}
+
+.kt-header__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 32px;
+}
+
+.kt-header__login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 159px;
+  height: 44px;
+  border: 1px solid var(--kt-prime);
+  border-radius: 10px;
+  background: transparent;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--kt-prime);
+  white-space: nowrap;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.kt-header__login:hover {
+  background: var(--kt-prime);
+  color: #fff;
+}
+
+.kt-header__login:focus-visible,
+.kt-header__icon-slot:focus-visible,
+.kt-header__nav-item:focus-visible,
+.kt-header__logo:focus-visible {
+  outline: 2px solid var(--kt-focus);
+  outline-offset: 3px;
+}
+
+.kt-header__icons {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 26px;
+}
+
+.kt-header__icon-slot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: #757373;
+  transition: color 160ms ease;
+}
+
+.kt-header__icon-slot:hover {
+  color: #2d3748;
+}
+
+.kt-header__icon {
+  display: block;
+  width: 32px;
+  height: 32px;
+  background: currentColor;
+  -webkit-mask: var(--kt-icon) center / contain no-repeat;
+  mask: var(--kt-icon) center / contain no-repeat;
+}
+
+/* Small SVGs are inlined by the bundler, which breaks inline style values; the bell is set from CSS. */
+.kt-header__icon--bell {
+  --kt-icon: url("../../../assets/header/header-bell.svg");
+}
+
+.kt-header__nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 37px;
+}
+
+.kt-header__nav-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 43px;
+  padding: 0;
+  color: #8d8d8d;
+  transition: color 160ms ease;
+}
+
+.kt-header__nav-item:hover,
+.kt-header__nav-item--current {
+  color: #2d3748;
+}
+
+
+.kt-header__nav-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  font-size: 20px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.kt-header__nav-label::after {
+  position: absolute;
+  inset-inline: calc(50% - 10px);
+  bottom: -9px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 180ms ease;
+}
+
+.kt-header__nav-item:hover .kt-header__nav-label::after,
+.kt-header__nav-item:focus-visible .kt-header__nav-label::after,
+.kt-header__nav-item--current .kt-header__nav-label::after {
+  transform: scaleX(1);
+}
+
+.kt-header__logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 31px;
+  transition: transform 180ms ease;
+}
+
+.kt-header__logo:hover {
+  transform: scale(1.06);
+}
+
+/* The SVG has wide transparent margins; 94px makes its artwork 40px wide, as drawn. */
+.kt-header__logo img {
+  flex: none;
+  width: 94px;
+  height: 94px;
+  max-width: none;
+  object-fit: contain;
+}
+
+@media (max-width: 1100px) {
+  .kt-header__group {
+    gap: 32px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .kt-header__inner {
+    gap: 20px;
+    padding-inline: 24px;
+  }
+
+  .kt-header__group {
+    gap: 20px;
+  }
+
+  .kt-header__actions {
+    gap: 12px;
+  }
+
+  .kt-header__login {
+    width: 132px;
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .kt-header__nav-label {
+    font-size: 16px;
+  }
+
+  .kt-header__nav {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 719px) {
+  .kt-header__inner {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .kt-header__group {
+    gap: 8px;
+  }
+
+  .kt-header__actions {
+    gap: 6px;
+  }
+
+  .kt-header__login {
+    width: auto;
+    min-width: 88px;
+    height: 36px;
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+
+  .kt-header__icons {
+    gap: 2px;
+  }
+
+  .kt-header__icon-slot {
+    width: 24px;
+    height: 36px;
+  }
+
+  .kt-header__icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .kt-header__nav {
+    gap: 0;
+  }
+
+  .kt-header__nav-item {
+    min-height: 36px;
+    padding: 0 3px;
+  }
+
+  .kt-header__nav-label {
+    font-size: 12px;
+  }
+
+  .kt-header__logo {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@media (max-width: 390px) {
+  .kt-header__inner {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+
+  .kt-header__actions {
+    gap: 4px;
+  }
+
+  .kt-header__login {
+    min-width: 80px;
+    font-size: 11px;
+  }
+
+  .kt-header__nav-item {
+    padding-inline: 2px;
+  }
+
+  .kt-header__nav-label {
+    font-size: 11px;
+  }
+
+  .kt-header__logo {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-header__login,
+  .kt-header__icon-slot,
+  .kt-header__nav-item,
+  .kt-header__nav-label::after,
+  .kt-header__logo {
+    transition: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .kt-header__logo img { width: 72px; height: 72px; }
+}
+
+@media (max-width: 719px) {
+  .kt-header__logo img { width: 60px; height: 60px; }
+}
+
+/* Active / hovered icon: darker glyph with the same short underline as the nav items. */
+.kt-header__icon-slot { position: relative; }
+.kt-header__icon-slot::after {
+  position: absolute;
+  inset-inline: calc(50% - 10px);
+  bottom: -10px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  content: "";
+  transform: scaleX(0);
+  transition: transform 180ms ease;
+}
+.kt-header__icon-slot:hover::after,
+.kt-header__icon-slot:focus-visible::after,
+.kt-header__icon-slot--current::after { transform: scaleX(1); }
+.kt-header__icon-slot--current { color: #2d3748; }
+@media (prefers-reduced-motion: reduce) { .kt-header__icon-slot::after { transition: none; } }
+
+/* ---------- Mobile: two rows (logo + actions, then a full-width nav) so nothing touches ---------- */
+@media (max-width: 719px) {
+  :root { --kt-header-height: 100px; }
+
+  .kt-header__inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 56px 44px;
+    grid-template-areas: "actions logo" "nav nav";
+    align-items: center;
+    column-gap: 12px;
+    padding-inline: 16px;
+  }
+  .kt-header__group { display: contents; }
+  .kt-header__actions { grid-area: actions; justify-self: start; gap: 10px; }
+  .kt-header__logo { grid-area: logo; width: 44px; height: 34px; }
+  .kt-header__logo img { width: 66px; height: 66px; }
+  .kt-header__login { width: auto; min-width: 104px; height: 36px; padding-inline: 12px; font-size: 14px; border-radius: 8px; }
+  .kt-header__icons { gap: 6px; }
+  .kt-header__icon-slot { width: 36px; height: 36px; }
+  .kt-header__icon { width: 24px; height: 24px; }
+
+  .kt-header__nav {
+    grid-area: nav;
+    justify-content: space-between;
+    gap: 8px;
+    padding-inline: 8px;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+  }
+  .kt-header__nav-item { min-height: 44px; padding: 0 6px; }
+  .kt-header__nav-label { font-size: 15px; }
+  .kt-header__nav-label::after { bottom: 4px; }
+  .kt-header__icon-slot::after { bottom: -2px; }
+}
+
+@media (max-width: 360px) {
+  .kt-header__inner { padding-inline: 10px; }
+  .kt-header__nav { padding-inline: 0; }
+  .kt-header__nav-item { padding: 0 3px; }
+  .kt-header__nav-label { font-size: 14px; }
+  .kt-header__login { min-width: 88px; font-size: 13px; padding-inline: 8px; }
+}

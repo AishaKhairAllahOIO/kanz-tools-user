@@ -1,66 +1,98 @@
-import type { FormEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
+import { FeaturePage } from "../../../shared/components/FeaturePage";
+import { PageSkeleton } from "../../../shared/components/PageSkeleton";
+import { StatePanel } from "../../../shared/components/StatePanel";
+import { FavoritesList } from "../../favorites/components/FavoritesList";
+import { AddressesPanel } from "../components/AddressesPanel";
+import { HeartIcon, PinIcon, ReceiptIcon, WrenchIcon } from "../../../shared/components/icons";
+import { MyToolsPanel } from "../components/MyToolsPanel";
+import { OrdersPanel } from "../components/OrdersPanel";
+import { EditProfileDialog } from "../components/EditProfileDialog";
+import { ProfileHero } from "../components/ProfileHero";
 import { useMyProfile } from "../hooks/useMyProfile";
-import { useUpdateMyProfile } from "../hooks/useUpdateMyProfile";
-import { LoadingState } from "../../../shared/components/LoadingState";
-import { RetryState } from "../../../shared/components/RetryState";
-import { useDocumentTitle } from "../../../shared/hooks/useDocumentTitle";
+
+const TABS = [
+  { id: "orders", label: "طلباتي (السجل)", Icon: ReceiptIcon },
+  { id: "tools", label: "أدواتي للتأجير", Icon: WrenchIcon },
+  { id: "favorites", label: "المفضلة", Icon: HeartIcon },
+  { id: "addresses", label: "عناويني", Icon: PinIcon },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
+const VALID_TABS: readonly string[] = TABS.map((item) => item.id);
 
 export function ProfilePage() {
   const { t } = useTranslation("auth");
   const profileQuery = useMyProfile();
-  const updateProfile = useUpdateMyProfile();
-  useDocumentTitle(t("account.title"));
+  const profile = profileQuery.data;
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("tab");
+  const tab: TabId = requested && VALID_TABS.includes(requested) ? (requested as TabId) : "orders";
+  const [editing, setEditing] = useState(false);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const initials = Array.from(profileQuery.data?.fullName.trim() ?? "")[0] ?? "";
+  const select = (id: TabId, focus = false) => {
+    setParams({ tab: id }, { replace: true });
+    if (focus) tabRefs.current[id]?.focus();
+  };
 
-  function handleProfileSubmit(event: FormEvent<HTMLFormElement>) {
+  // Arrow keys move between tabs (roving tabindex); in RTL the visual order is reversed, so ←/→ follow the DOM.
+  const onKeyDown = (event: KeyboardEvent, index: number) => {
+    const step = event.key === "ArrowLeft" ? 1 : event.key === "ArrowRight" ? -1 : 0;
+    if (step === 0) return;
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    updateProfile.mutate({
-      fullName: String(formData.get("fullName") ?? "").trim(),
-    });
-  }
+    select(TABS[(index + step + TABS.length) % TABS.length].id, true);
+  };
 
   return (
-    <main className="account-page" aria-label={t("account.title")}>
-      {profileQuery.data && (
-        <section className="account-identity" aria-label={t("account.identity")}>
-          <span className="account-identity-avatar" aria-hidden="true">{initials}</span>
-          <div className="account-identity-details">
-            <h2>{profileQuery.data.fullName}</h2>
-            <p><bdi dir="ltr">{profileQuery.data.phone}</bdi></p>
-          </div>
-        </section>
+    <FeaturePage title={t("account.title")} hideTitle>
+      {profileQuery.isPending && <PageSkeleton label={t("account.loadingPersonal")} count={2} />}
+
+      {profileQuery.isError && (
+        <StatePanel
+          variant="error"
+          title={t("account.loadPersonalError")}
+          description="تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى."
+          actions={<button className="kt-btn" type="button" onClick={() => void profileQuery.refetch()}>حاول مرة أخرى</button>}
+        />
       )}
-      <div className="account-form-grid">
-        <form className="feature-card feature-form account-form" onSubmit={handleProfileSubmit}>
-          <div className="account-section-heading">
-            <h2>{t("account.personalData")}</h2>
-          </div>
-          {profileQuery.isPending && <LoadingState label={t("account.loadingPersonal")} />}
-          {profileQuery.isError && (
-            <RetryState message={t("account.loadPersonalError")} onRetry={() => void profileQuery.refetch()} />
-          )}
-          {profileQuery.data && (
-            <>
-              <label className="feature-field">
-                {t("account.fullName")}
-                <input name="fullName" defaultValue={profileQuery.data.fullName} required maxLength={150} />
-              </label>
-              <p className="feature-field">
-                {t("account.phone")}
-                <bdi dir="ltr">{profileQuery.data.phone}</bdi>
-              </p>
-              <button className="feature-button" type="submit" disabled={updateProfile.isPending}>
-                {updateProfile.isPending ? t("account.saving") : t("account.savePersonalData")}
+
+      {profile && (
+        <div className="profile-page">
+          <ProfileHero profile={profile} onEdit={() => setEditing(true)} />
+
+          <div className="profile-tabs" role="tablist" aria-label="أقسام الحساب">
+            {TABS.map((item, index) => (
+              <button
+                key={item.id}
+                ref={(node) => { tabRefs.current[item.id] = node; }}
+                id={`profile-tab-${item.id}`}
+                type="button"
+                role="tab"
+                aria-selected={tab === item.id}
+                aria-controls={`profile-panel-${item.id}`}
+                tabIndex={tab === item.id ? 0 : -1}
+                className={tab === item.id ? "profile-tab profile-tab--active" : "profile-tab"}
+                onClick={() => select(item.id)}
+                onKeyDown={(event) => onKeyDown(event, index)}
+              >
+                <item.Icon width={18} height={18} />
+                {item.label}
               </button>
-            </>
-          )}
-          {updateProfile.isSuccess && <p className="feature-success" role="status">{t("account.personalSaved")}</p>}
-          {updateProfile.isError && <p className="feature-error" role="alert">{t("account.personalSaveError")}</p>}
-        </form>
-      </div>
-    </main>
+            ))}
+          </div>
+
+          <EditProfileDialog open={editing} profile={profile} onClose={() => setEditing(false)} />
+
+          <div id={`profile-panel-${tab}`} role="tabpanel" aria-labelledby={`profile-tab-${tab}`} className="profile-panel">
+            {tab === "orders" && <OrdersPanel />}
+            {tab === "tools" && <MyToolsPanel />}
+            {tab === "favorites" && <FavoritesList />}
+            {tab === "addresses" && <AddressesPanel />}
+          </div>
+        </div>
+      )}
+    </FeaturePage>
   );
 }

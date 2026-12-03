@@ -1,0 +1,50 @@
+/* Promo banners — Figma "landing page": rent banner y 1050 · 1185 × 267, tools banner y 2975 · 1185 × 375.
+   Everything inside is in % of the banner box so the artwork scales with it. */
+.kt-banner {
+  position: relative;
+  z-index: 1;
+  width: 1185px;
+  margin-top: 80px;
+}
+
+.kt-banner--rent {
+  margin-top: 39px; /* steps band ends at y 1020, banner starts at 1059 */
+  aspect-ratio: 1185 / 267;
+}
+
+.kt-banner--tools {
+  aspect-ratio: 1185 / 375;
+}
+
+.kt-banner__art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The rent artwork has tools overflowing the banner box: 80px above it and 83px below it. */
+.kt-banner--rent .kt-banner__art {
+  top: -30%;
+  height: 161%;
+}
+
+/* Invisible hit area over the artwork's "احجز الان" button (206 × 44). */
+.kt-banner__cta {
+  position: absolute;
+  left: 78.3%;
+  width: 17.4%;
+  border-radius: var(--kt-radius-8);
+}
+
+.kt-banner--rent .kt-banner__cta {
+  top: 59.6%;
+  height: 16.5%;
+}
+
+.kt-banner--tools .kt-banner__cta {
+  top: 76.8%;
+  height: 11.7%;
+}

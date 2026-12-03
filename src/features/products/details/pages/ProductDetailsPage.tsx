@@ -1,8 +1,10 @@
 import { Link, useParams } from "react-router";
 import { FeaturePage } from "../../../../shared/components/FeaturePage";
+import { PageSkeleton } from "../../../../shared/components/PageSkeleton";
+import { StatePanel } from "../../../../shared/components/StatePanel";
 import { PRODUCT_PATHS } from "../../.routes/products.paths";
-import { useProduct } from "../hooks/useProduct";
 import { ProductArtwork } from "../../components/ProductArtwork";
+import { useProduct } from "../hooks/useProduct";
 
 export function ProductDetailsPage() {
   const { productId } = useParams();
@@ -12,46 +14,52 @@ export function ProductDetailsPage() {
   return (
     <FeaturePage
       title={product?.name ?? "تفاصيل المنتج"}
-      description={product?.description ?? "معلومات المنتج والمقاسات المتاحة."}
-      backTo={PRODUCT_PATHS.list}
-      backLabel="المنتجات"
-      breadcrumbs={[{ label: "الرئيسية", to: "/" }, { label: "المنتجات", to: PRODUCT_PATHS.list }]}
+      description={product?.description ?? undefined}
     >
-      {productQuery.isPending && <div className="product-detail-skeleton" role="status">جارٍ تحميل تفاصيل المنتج...</div>}
+      {productQuery.isPending && <PageSkeleton label="جارٍ تحميل المنتج" count={2} />}
+
       {productQuery.isError && (
-        <div className="feature-error-row" role="alert">
-          <p>تعذر تحميل المنتج المطلوب.</p>
-          <button className="feature-button-secondary" type="button" onClick={() => void productQuery.refetch()}>
-            حاول مرة أخرى
-          </button>
-        </div>
+        <StatePanel
+          variant="error"
+          title="تعذر تحميل هذا المنتج"
+          description="قد يكون غير متاح حاليًا أو حدثت مشكلة في الاتصال."
+          actions={(
+            <>
+              <button className="kt-btn" type="button" onClick={() => void productQuery.refetch()}>حاول مرة أخرى</button>
+              <Link className="kt-btn kt-btn--outline" to={PRODUCT_PATHS.list}>العودة للمنتجات</Link>
+            </>
+          )}
+        />
       )}
+
       {product && (
-        <div className="product-detail-layout">
-          <section className="feature-card product-overview">
-            <ProductArtwork name={product.name} media={product.media} className="product-detail-art" />
-            <div className="product-overview-copy">
-              <span className="feature-status">أداة للإيجار</span>
-              <h2>{product.name}</h2>
-              <p>{product.description ?? "اختر المواصفات ثم قارن الوحدات المتاحة."}</p>
+        <>
+          <div className="catalog-detail">
+            <div className="catalog-gallery">
+              <ProductArtwork name={product.name} media={product.media} />
+            </div>
+            <section className="kt-panel">
+              <h2 className="kt-panel__title">عن المنتج</h2>
+              <p className="kt-panel__text">{product.description ?? "اختر المواصفات المناسبة ثم قارن الوحدات المتاحة."}</p>
               {product.safetyInformation && (
-                <div className="product-safety-note">
+                <div className="catalog-note">
                   <h3>إرشادات السلامة</h3>
                   <p>{product.safetyInformation}</p>
                 </div>
               )}
-            </div>
-          </section>
-          <section className="feature-card product-variants">
-            <h2>المقاسات والمواصفات</h2>
+            </section>
+          </div>
+
+          <section className="kt-panel" aria-labelledby="variants-title">
+            <h2 className="kt-panel__title" id="variants-title">المواصفات المتاحة</h2>
             {product.variants?.length ? (
-              <ul className="product-variant-list">
+              <ul className="variant-list">
                 {product.variants.map((variant) => (
-                  <li className="product-variant-card" key={variant.id}>
-                    <div className="product-variant-copy">
+                  <li className="variant-card" key={variant.id}>
+                    <div className="variant-card__copy">
                       <strong>{variant.name}</strong>
                       {variant.specifications && (
-                        <dl className="product-specifications">
+                        <dl className="variant-specs">
                           {Object.entries(variant.specifications).map(([label, value]) => (
                             <div key={label}>
                               <dt>{label}</dt>
@@ -61,23 +69,22 @@ export function ProductDetailsPage() {
                         </dl>
                       )}
                     </div>
-                    <Link
-                      className="feature-button"
-                      to={PRODUCT_PATHS.variantUnits.replace(":variantId", variant.id)}
-                    >
-                      اختر هذه المواصفات
+                    <Link className="kt-btn" to={PRODUCT_PATHS.variantUnits.replace(":variantId", variant.id)}>
+                      عرض الوحدات المتاحة
                     </Link>
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="product-empty-state">
-                <p>لا توجد مقاسات متاحة حاليًا.</p>
-                <Link className="feature-button-secondary" to={PRODUCT_PATHS.list}>تصفح منتجات أخرى</Link>
-              </div>
+              <StatePanel
+                variant="empty"
+                title="لا توجد مواصفات متاحة حاليًا"
+                description="جرّب منتجًا آخر من القائمة."
+                actions={<Link className="kt-btn kt-btn--outline" to={PRODUCT_PATHS.list}>تصفح المنتجات</Link>}
+              />
             )}
           </section>
-        </div>
+        </>
       )}
     </FeaturePage>
   );

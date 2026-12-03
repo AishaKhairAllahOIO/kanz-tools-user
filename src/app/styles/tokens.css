@@ -1,12 +1,11 @@
 :root {
+  --kt-focus: #ff8800; /* single focus / selection accent across the app */
   --color-primary-base: #ffb020;
   --color-primary-text: #9c4a00;
-  --color-primary-deep: #c45a00;
   --color-primary-foreground: #17313c;
 
   --color-secondary-base: #17313c;
 
-  --color-accent-base: #267a5a;
 
   --color-surface-base: #e4ecee;
   --color-surface-page: #f7faf9;
@@ -21,5 +20,5 @@
   --color-focus-base: #17313c;
   --color-focus-halo: #f7f7ff;
 
-  --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Changa Variable", "Changa", ui-sans-serif, system-ui, sans-serif;
 }

@@ -20,9 +20,6 @@ export function CategoryPage() {
     <FeaturePage
       title={category?.name ?? "الفئة"}
       description={category?.description ?? "منتجات متاحة ضمن هذه الفئة."}
-      backTo={PRODUCT_PATHS.list}
-      backLabel="المنتجات"
-      breadcrumbs={[{ label: "الرئيسية", to: "/" }, { label: "المنتجات", to: PRODUCT_PATHS.list }]}
     >
       {categoryQuery.isPending && <LoadingState label="جارٍ تحميل الفئة..." />}
       {categoryQuery.isError && (

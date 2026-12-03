@@ -9,8 +9,6 @@ const BASE_LOCALE: Record<AppLanguage, string> = {
 
 export const NUMBERING_SYSTEM: 'latn' | 'arab' = 'latn';
 
-export const APP_TIME_ZONE = 'Asia/Damascus';
-
 let currentLanguage: AppLanguage = DEFAULT_LANGUAGE;
 
 export function getLanguage(): AppLanguage {
@@ -29,10 +27,6 @@ const DIRECTION: Record<AppLanguage, 'rtl' | 'ltr'> = {
   ar: 'rtl',
   en: 'ltr',
 };
-
-export function shouldMirrorIcons(language: AppLanguage = currentLanguage): boolean {
-  return DIRECTION[language] === 'rtl';
-}
 
 
 export function applyLanguage(language: AppLanguage): void {

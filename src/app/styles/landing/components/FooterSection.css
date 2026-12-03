@@ -1,0 +1,399 @@
+/* Footer — Figma "footer" (14:8473), x 1 · y 4864 · 1440 × 348 */
+.kt-footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: 348px;
+  margin-top: 82px;
+  margin-bottom: 30px; /* #fafafa strip under the footer, y 5047 → 5078 */
+  padding: 32px 0;
+  border-radius: var(--kt-radius-12);
+  background: var(--kt-gray-50);
+}
+
+.kt-footer__inner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 80px;
+  width: 1438px;
+  height: 348px;
+}
+
+.kt-footer__columns {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 80px;
+  height: 100%;
+}
+
+.kt-footer__col {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.kt-footer__col--services {
+  width: 128.828px;
+}
+
+.kt-footer__col--quick {
+  align-items: center;
+  width: 143px;
+}
+
+.kt-footer__heading {
+  width: 100%;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--kt-sec-100);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.kt-footer__list {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
+.kt-footer__list--help {
+  align-items: flex-end;
+  gap: 10px;
+  width: 149px;
+  padding: 8px 0;
+}
+
+.kt-footer__list--account {
+  align-items: flex-start;
+  gap: 10px;
+  width: 113px;
+  padding: 8px 0;
+}
+
+.kt-footer__list--grid {
+  display: grid;
+  grid-template-columns: 100%;
+  grid-auto-rows: 24.5px;
+  gap: 11px;
+  width: 100%;
+  padding-top: 8px;
+}
+
+.kt-footer__list--quick {
+  height: 257px;
+  align-content: start;
+}
+
+.kt-footer__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: 100%;
+}
+
+.kt-footer__item--help {
+  height: 25px;
+}
+
+.kt-footer__item--account {
+  height: 25px;
+}
+
+.kt-footer__item--grid {
+  align-self: stretch;
+}
+
+.kt-footer__item--alt {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  align-self: stretch;
+  padding: 10px 0;
+}
+
+.kt-footer__link {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--kt-azure-36);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.kt-footer__item--fixed .kt-footer__link {
+  width: 122px;
+  white-space: normal;
+}
+
+.kt-footer__link--alt {
+  font-family: var(--kt-font-plex);
+  line-height: 1;
+  color: var(--kt-azure-36);
+}
+
+/* Brand block */
+.kt-footer__brand {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+  width: 251px;
+  max-width: 350px;
+  height: 100%;
+}
+
+.kt-footer__brand-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+}
+
+/* Logo — Figma 78 × 63 */
+.kt-footer__logo {
+  width: 78px;
+  height: 63px;
+}
+
+.kt-footer__tagline {
+  width: 313px;
+  padding-top: 12px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--kt-sec-100);
+  text-align: right;
+}
+
+.kt-footer__brand-head {
+  align-items: flex-end;
+}
+
+.kt-footer__contact {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 13px;
+  width: 227px;
+}
+
+.kt-footer__contact-title {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--kt-sec-100);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.kt-footer__contact-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 13px;
+  width: 100%;
+}
+
+/* All rows share one right edge and one 18px icon column, so the icons line up. */
+.kt-footer__contact-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
+}
+
+.kt-footer__contact-row--full,
+.kt-footer__contact-row--end {
+  width: 100%;
+}
+
+.kt-footer__contact-text {
+  font-family: var(--kt-font-inter);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--kt-sec-100);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.kt-footer__contact-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.kt-footer__phone-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+
+.kt-footer__phone-icon img {
+  width: 17px;
+  height: 17px;
+  max-width: none;
+}
+
+.kt-footer__social {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.kt-footer__social-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 33554400px;
+  background: var(--kt-grey-94);
+}
+
+/* ---------- Footer interactions ---------- */
+.kt-footer__link--active,
+.kt-footer__contact-link {
+  position: relative;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.25s ease;
+}
+
+/* Links: turn orange, nudge toward the start of the line and draw an underline from the right. */
+.kt-footer__link--active::after,
+.kt-footer__contact-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background: var(--kt-orange-50);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.25s ease;
+}
+
+.kt-footer__link--active:hover,
+.kt-footer__link--active:focus-visible,
+.kt-footer__contact-link:hover,
+.kt-footer__contact-link:focus-visible {
+  color: var(--kt-orange-50);
+  transform: translateX(-3px);
+}
+
+.kt-footer__link--active:hover::after,
+.kt-footer__link--active:focus-visible::after,
+.kt-footer__contact-link:hover::after,
+.kt-footer__contact-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.kt-footer__link--active:focus-visible,
+.kt-footer__contact-link:focus-visible,
+.kt-footer__logo-link:focus-visible,
+.kt-footer__social-button:focus-visible {
+  outline: 2px solid var(--kt-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Logo */
+.kt-footer__logo-link {
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.kt-footer__logo-link:hover {
+  transform: scale(1.06) rotate(-2deg);
+}
+
+/* Contact rows: the icon lifts with the text. */
+.kt-footer__contact-row {
+  transition: transform 0.25s ease;
+}
+
+.kt-footer__contact-row:hover {
+  transform: translateX(-3px);
+}
+
+.kt-footer__contact-icon,
+.kt-footer__phone-icon {
+  transition: transform 0.25s ease;
+}
+
+.kt-footer__contact-row:hover .kt-footer__contact-icon,
+.kt-footer__contact-row:hover .kt-footer__phone-icon {
+  transform: scale(1.15);
+}
+
+/* Social buttons: lift, fill orange, glyph turns white. */
+.kt-footer__social-button {
+  cursor: pointer;
+  transition: transform 0.25s ease, background-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.kt-footer__social-button img {
+  transition: filter 0.2s ease;
+}
+
+.kt-footer__social-button:hover,
+.kt-footer__social-button:focus-visible {
+  background: var(--kt-orange-50);
+  box-shadow: 0 6px 14px rgba(255, 136, 0, 0.35);
+  transform: translateY(-3px);
+}
+
+.kt-footer__social-button:hover img,
+.kt-footer__social-button:focus-visible img {
+  filter: brightness(0) invert(1);
+}
+
+.kt-footer__social-button:active {
+  transform: translateY(-1px) scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-footer__link--active,
+  .kt-footer__contact-link,
+  .kt-footer__logo-link,
+  .kt-footer__contact-row,
+  .kt-footer__social-button {
+    transition: none;
+  }
+
+  .kt-footer__link--active:hover,
+  .kt-footer__contact-link:hover,
+  .kt-footer__logo-link:hover,
+  .kt-footer__contact-row:hover,
+  .kt-footer__social-button:hover {
+    transform: none;
+  }
+}
+
+/* Logout is a button but must read exactly like the other links. */
+.kt-footer__link--button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+}

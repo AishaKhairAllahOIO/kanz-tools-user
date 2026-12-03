@@ -1,15 +1,16 @@
 import type { Money } from "../../../core/contracts/product.types";
-import type { PaymentMethod } from "../../../orders/types/order.types";
+
+export type PaymentMethod = "CASH" | "ONLINE_MOCK";
 
 export interface QuotedOrderItem {
-  id: string;
-  cartLineId: string;
-  unitId: string;
-  variantId: string;
-  ownerUserId: string | null;
-  rentalStart: string | null;
-  rentalEnd: string | null;
-  deliveryAddress: {
+  id?: string;
+  cartLineId?: string;
+  unitId?: string;
+  variantId?: string;
+  ownerUserId?: string | null;
+  rentalStart?: string | null;
+  rentalEnd?: string | null;
+  deliveryAddress?: {
     id: string;
     label: string | null;
     recipientName: string | null;
@@ -25,31 +26,31 @@ export interface QuotedOrderItem {
     longitude: string | null;
     additionalDirections: string | null;
   } | null;
-  rentalAmount: Money;
-  insuranceAmount: Money;
-  commissionRate: string;
-  platformCommission: Money;
-  ownerAmount: Money;
+  rentalAmount?: Money;
+  insuranceAmount?: Money;
+  commissionRate?: string;
+  platformCommission?: Money;
+  ownerAmount?: Money;
 }
 
 export interface CheckoutQuote {
-  id: string;
-  cartId: string;
-  status: "PENDING" | "CONFIRMED" | "EXPIRED" | "CANCELLED";
-  currency: "SYP";
-  expiresAt: string | null;
-  rentalTotal: Money;
-  insuranceTotal: Money;
-  deliveryZoneId: string;
-  deliveryFee: Money;
-  totalAmount: Money;
-  technician: {
-    requested: boolean;
-    start: string | null;
-    end: string | null;
-    fee: Money;
+  id?: string;
+  cartId?: string;
+  status?: "PENDING" | "CONFIRMED" | "EXPIRED" | "CANCELLED";
+  currency?: "SYP";
+  expiresAt?: string | null;
+  rentalTotal?: Money;
+  insuranceTotal?: Money;
+  deliveryZoneId?: string;
+  deliveryFee?: Money;
+  totalAmount?: Money;
+  technician?: {
+    requested?: boolean;
+    start?: string | null;
+    end?: string | null;
+    fee?: Money;
   };
-  items: QuotedOrderItem[];
+  items?: QuotedOrderItem[];
 }
 
 export interface ConfirmOrderRequest {
@@ -75,5 +76,3 @@ export interface ConfirmOrderVariables {
   payload: ConfirmOrderRequest;
   idempotencyKey?: string;
 }
-
-export type ConfirmCheckoutResponse = CheckoutOrderConfirmation;

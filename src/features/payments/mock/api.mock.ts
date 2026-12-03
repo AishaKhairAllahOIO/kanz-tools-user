@@ -1,10 +1,9 @@
 import { API_ERROR_CODES, ApiError } from "../../../shared/api/axiosError";
-import type { Payment } from "../types/payment.types";
-import { mockOrders } from "../../orders/mock/data";
+import type { OnlineMockPaymentConfirmation } from "../types/payment.types";
 import { mockPayments } from "./data";
 
 const payments = mockPayments;
-const confirmations = new Map<string, { paymentId: string; result: Payment }>();
+const confirmations = new Map<string, { paymentId: string; result: OnlineMockPaymentConfirmation }>();
 const delay = <T>(value: T): Promise<T> =>
   new Promise((resolve) => globalThis.setTimeout(() => resolve(value), 150));
 
@@ -15,7 +14,7 @@ export const paymentsApiMock = {
   }: {
     paymentId: string;
     idempotencyKey?: string;
-  }): Promise<Payment> => {
+  }): Promise<OnlineMockPaymentConfirmation> => {
     const replay = confirmations.get(idempotencyKey);
     if (replay) {
       if (replay.paymentId !== paymentId) {
@@ -48,17 +47,14 @@ export const paymentsApiMock = {
     }
 
     const paidAt = new Date().toISOString();
-    const result: Payment = {
+    const result: OnlineMockPaymentConfirmation = {
       ...payments[index],
+      paymentMethod: "ONLINE_MOCK",
       status: "PAID",
       transactionReference: `MOCK-${paymentId}`,
       paidAt,
     };
     payments[index] = result;
-    const order = mockOrders.find((entry) => entry.id === result.orderId);
-    if (order?.payment) {
-      order.payment = { ...order.payment, status: "PAID", paidAt };
-    }
     confirmations.set(idempotencyKey, { paymentId, result });
     return delay({ ...result });
   },

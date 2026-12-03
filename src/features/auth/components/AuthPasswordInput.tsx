@@ -1,5 +1,5 @@
 import { forwardRef, useState, type InputHTMLAttributes } from "react";
-import { PreviewClose, PreviewOpen } from "@icon-park/react";
+import { EyeIcon, EyeOffIcon } from "../../../shared/components/icons";
 import { useTranslation } from "react-i18next";
 import { Input } from "../../../shared/ui/Input";
 
@@ -23,13 +23,13 @@ export const AuthPasswordInput = forwardRef<HTMLInputElement, AuthPasswordInputP
         className={`auth-password-input ${className}`}
         endAdornment={
           <button
-          type="button"
-          className="auth-password-toggle"
-          onClick={() => setVisible((value) => !value)}
-          aria-label={visible ? t("common.hidePassword") : t("common.showPassword")}
-          aria-pressed={visible}
+            type="button"
+            className="auth-password-toggle"
+            onClick={() => setVisible((value) => !value)}
+            aria-label={visible ? t("common.hidePassword") : t("common.showPassword")}
+            aria-pressed={visible}
           >
-            {visible ? <PreviewClose /> : <PreviewOpen />}
+            {visible ? <EyeIcon width={20} height={20} /> : <EyeOffIcon width={20} height={20} />}
           </button>
         }
       />

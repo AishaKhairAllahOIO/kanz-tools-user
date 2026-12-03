@@ -1,5 +1,5 @@
 import type { Money } from "../../core/contracts/product.types";
-import type { PaymentMethod } from "../../orders/types/order.types";
+import type { PaymentMethod } from "../../booking/checkout/types/checkout.types";
 
 export interface Payment {
   id: string;
@@ -10,4 +10,9 @@ export interface Payment {
   status: "PENDING" | "PAID" | "FAILED";
   transactionReference: string | null;
   paidAt: string | null;
+}
+
+export interface OnlineMockPaymentConfirmation extends Omit<Payment, "paymentMethod" | "status"> {
+  paymentMethod: "ONLINE_MOCK";
+  status: "PAID";
 }

@@ -6,7 +6,8 @@ import {
 } from "../../../shared/api/axiosClient";
 import type { ApiSuccess } from "../../../shared/api/api.types";
 import { PAYMENTS_ENDPOINTS } from "./payments.endpoints";
-import type { Payment } from "../types/payment.types";
+import type { OnlineMockPaymentConfirmation, Payment } from "../types/payment.types";
+import { onlineMockPaymentConfirmationSchema } from "../schemas/payment.schema";
 
 export const paymentsApiReal = {
   confirmOnlineMock: async ({
@@ -15,14 +16,14 @@ export const paymentsApiReal = {
   }: {
     paymentId: string;
     idempotencyKey?: string;
-  }): Promise<Payment> =>
-    unwrap(
+  }): Promise<OnlineMockPaymentConfirmation> =>
+    onlineMockPaymentConfirmationSchema.parse(unwrap(
       await axiosClient.post<ApiSuccess<Payment>>(
         PAYMENTS_ENDPOINTS.CONFIRM_ONLINE_MOCK(paymentId),
         undefined,
         withIdempotencyKey(idempotencyKey),
       ),
-    ),
+    )),
 };
 import { USE_MOCK } from "../../../shared/config/env";
 import { paymentsApiMock } from "../mock/api.mock";

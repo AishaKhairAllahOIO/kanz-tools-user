@@ -10,4 +10,10 @@ export default defineConfig({
       '@': path.resolve(__dirname, 'src'),
     },
   },
+  server: {
+    // The backend allows exactly this origin (CORS_ORIGINS=http://localhost:5173). If the port were
+    // taken, Vite would silently move to 5174 and every API call would fail with a CORS error.
+    port: 5173,
+    strictPort: true,
+  },
 })

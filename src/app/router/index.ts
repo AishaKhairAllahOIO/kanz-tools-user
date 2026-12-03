@@ -1,1 +1,1 @@
-export { appRouter } from "./index.tsx";
+export { routeTree as appRouter } from "./routeTree";

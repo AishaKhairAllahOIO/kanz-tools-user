@@ -6,7 +6,6 @@ import { PACKAGE_PATHS } from "../.routes/packages.paths";
 import { usePackage } from "../hooks/usePackage";
 import { LoadingState } from "../../../../shared/components/LoadingState";
 import { RetryState } from "../../../../shared/components/RetryState";
-import { PRODUCT_PATHS } from "../../../products/.routes/products.paths";
 
 export function PackageDetailsPage() {
   const { packageId } = useParams();
@@ -18,9 +17,6 @@ export function PackageDetailsPage() {
     <FeaturePage
       title={packageItem?.name ?? "تفاصيل الباقة"}
       description={packageItem?.description}
-      backTo={PACKAGE_PATHS.list}
-      backLabel="الباقات"
-      breadcrumbs={[{ label: "الرئيسية", to: "/" }, { label: "الباقات", to: PACKAGE_PATHS.list }]}
     >
       {packageQuery.isPending && <LoadingState label="جارٍ تحميل الباقة..." />}
       {packageQuery.isError && (
@@ -34,7 +30,7 @@ export function PackageDetailsPage() {
           ) : (
             <div className="product-empty-state">
               <p>لا تتضمن هذه الباقة أدوات حاليًا.</p>
-              <Link className="feature-button-secondary" to={PRODUCT_PATHS.list}>تصفح المنتجات</Link>
+              <Link className="feature-button-secondary" to={PACKAGE_PATHS.list}>العودة إلى الباقات</Link>
             </div>
           )}
           {packageItem.supportsTechnician && (

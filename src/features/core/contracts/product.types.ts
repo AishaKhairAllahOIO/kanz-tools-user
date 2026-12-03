@@ -34,11 +34,6 @@ export interface RentalPrice {
   amount: Money;
 }
 
-export interface RentalPriceInput {
-  periodUnit: "HOUR" | "DAY";
-  amount: Money;
-}
-
 export interface CatalogUnit {
   id?: string;
   providerId?: string;
@@ -57,4 +52,13 @@ export interface CatalogUnit {
   rentalPrices?: RentalPrice[];
   media?: Media[];
   providerDisplayName?: string;
+  product?: {
+    id: string;
+    name: string;
+    categoryId: string;
+    description?: string | null;
+    brand?: string | null;
+    safetyInformation?: string | null;
+    category?: { id: string; name: string; slug: string };
+  };
 }

@@ -1,0 +1,334 @@
+/*
+ * Responsive behaviour. Figma only defines the 1440px desktop frame, so:
+ *  - ≥ 1440px  : exact Figma layout, centred.
+ *  - 1024–1439 : the same 1440px canvas, scaled to the viewport (useCanvasZoom).
+ *  - < 1024px  : sections reflow (rules below). Desktop values are untouched above that.
+ */
+@media (max-width: 1023px) {
+  .kt-landing {
+    --kt-gutter: 24px;
+    overflow-x: hidden;
+  }
+
+  .kt-landing__canvas {
+    width: 100%;
+    max-width: var(--kt-canvas-width);
+    align-items: stretch;
+  }
+
+  /* Wave: stays behind the features strip, anchored above the footer */
+  .kt-landing__canvas > .kt-wave {
+    top: auto;
+    bottom: 266px;
+    width: 100%;
+    height: 412px;
+    object-fit: cover;
+  }
+
+  /* Hero */
+  .kt-hero {
+    width: 100%;
+    height: auto;
+  }
+
+  .kt-hero__canvas {
+    position: relative;
+    top: 0;
+    left: 0;
+    margin-left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+    width: 100%;
+    height: auto;
+    padding: 48px var(--kt-gutter) 32px;
+  }
+
+  .kt-hero__shadow {
+    display: none;
+  }
+
+  .kt-hero__tools {
+    position: relative;
+    top: 0;
+    left: 0;
+    order: 3;
+    align-self: center;
+    width: min(591px, 100%);
+    height: auto;
+    aspect-ratio: 591 / 394;
+  }
+
+  .kt-hero__tools-flip {
+    width: 100%;
+    height: 100%;
+  }
+
+  .kt-hero__content {
+    position: relative;
+    top: 0;
+    left: 0;
+    order: 1;
+    gap: 24px;
+    width: 100%;
+  }
+
+  .kt-hero__title {
+    min-width: 0;
+    width: 100%;
+    font-size: clamp(26px, 5.2vw, 40px);
+  }
+
+  .kt-hero__badge-slot,
+  .kt-hero__badge-trusted {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: auto;
+    height: auto;
+    align-self: flex-end;
+  }
+
+  .kt-hero__badge-trusted {
+    align-self: flex-end;
+  }
+
+  .kt-hero__badge-slot--support {
+    order: 2;
+    align-self: flex-end;
+  }
+
+  .kt-badge--tilt-price,
+  .kt-badge--tilt-support {
+    transform: none;
+  }
+
+  /* Steps */
+  .kt-steps {
+    flex-wrap: wrap;
+    gap: 24px;
+    width: 100%;
+    margin-top: 48px;
+    padding: 16px var(--kt-gutter);
+  }
+
+  .kt-steps__card {
+    width: min(340px, 100%);
+  }
+
+  .kt-steps__description {
+    white-space: normal;
+  }
+
+  /* Banners keep their aspect ratio */
+  .kt-banner {
+    width: calc(100% - 2 * var(--kt-gutter));
+    margin-inline: auto;
+    margin-top: 48px;
+  }
+
+  /* Packages and popular tools */
+  .kt-packages,
+  .kt-tools {
+    width: 100%;
+    padding-inline: var(--kt-gutter);
+  }
+
+  .kt-packages {
+    margin-top: 64px;
+  }
+
+  .kt-tools {
+    margin-top: 48px;
+  }
+
+  .kt-packages__inner {
+    width: 100%;
+  }
+
+  .kt-packages__title,
+  .kt-tools__title,
+  .kt-faq__title {
+    font-size: clamp(24px, 4.5vw, 32px);
+  }
+
+  .kt-card-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 24px;
+  }
+
+  /* "عرض الكل" goes back into the flow under the cards on small screens */
+  .kt-packages__more,
+  .kt-tools__more {
+    position: static;
+    align-self: center;
+    height: auto;
+    padding: 12px 16px;
+  }
+
+  /* Testimonials */
+  .kt-reviews {
+    width: 100%;
+    height: auto;
+    margin-top: 48px;
+    padding: 32px var(--kt-gutter);
+  }
+
+  .kt-reviews__header {
+    width: 100%;
+    padding: 0;
+  }
+
+  .kt-reviews__title {
+    font-size: clamp(22px, 4.2vw, 32px);
+    white-space: normal;
+  }
+
+  .kt-reviews__subtitle {
+    white-space: normal;
+  }
+
+  .kt-reviews__row {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+    width: 100%;
+  }
+
+  .kt-review {
+    width: min(377px, 100%);
+  }
+
+  .kt-review__profile {
+    width: 100%;
+  }
+
+  .kt-review__quote {
+    width: 100%;
+  }
+
+  /* FAQ */
+  .kt-faq {
+    width: 100%;
+    margin-top: 48px;
+    padding-inline: var(--kt-gutter);
+  }
+
+  .kt-faq__trigger {
+    gap: 8px;
+  }
+
+  .kt-faq__question-slot {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start;
+  }
+
+  .kt-faq__question,
+  .kt-faq__item--2 .kt-faq__question {
+    font-size: clamp(16px, 3.4vw, 24px);
+    white-space: normal;
+  }
+
+  /* Feature strip */
+  .kt-features {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    margin-top: 48px;
+    padding: 16px var(--kt-gutter);
+  }
+
+  .kt-features__card {
+    width: min(379px, 100%);
+  }
+
+  .kt-features__text--support,
+  .kt-features__text--price {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+
+  .kt-features__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .kt-features__price-row {
+    width: 100%;
+  }
+
+  .kt-features__caption,
+  .kt-features__caption--support {
+    white-space: normal;
+  }
+
+  /* Footer */
+  .kt-footer {
+    width: 100%;
+    height: auto;
+    padding: 32px var(--kt-gutter);
+  }
+
+  .kt-footer__inner {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 32px;
+    width: 100%;
+    height: auto;
+  }
+
+  .kt-footer__columns {
+    flex-wrap: wrap;
+    gap: 32px 48px;
+    height: auto;
+  }
+
+  .kt-footer__col,
+  .kt-footer__col--quick {
+    height: auto;
+  }
+
+  .kt-footer__list--quick {
+    height: auto;
+  }
+
+  .kt-footer__brand {
+    width: 100%;
+    max-width: none;
+    height: auto;
+  }
+
+  .kt-footer__tagline {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .kt-landing {
+    --kt-gutter: 16px;
+  }
+
+  .kt-hero__offer {
+    width: auto;
+    padding-inline: 12px;
+  }
+
+  .kt-steps__title {
+    white-space: normal;
+  }
+
+  .kt-footer__columns {
+    gap: 24px 32px;
+  }
+}
+
+/* Phones: keep decorative offsets inside the viewport (no sideways scroll). */
+@media (max-width: 719px) {
+  .kt-steps__badge,
+  .kt-steps__badge-art { right: -8px; }
+  .kt-packages__title { margin-inline-end: 0; white-space: normal; max-width: 100%; }
+}

@@ -1,0 +1,103 @@
+.addresses-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  align-items: start;
+}
+
+.address-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.address-list > .kt-panel__title { margin: 0; }
+
+.address-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--kt-azure-79);
+  border-radius: var(--kt-radius-8);
+  background: var(--kt-grey-97);
+}
+
+.address-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.address-card__head h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.address-card__line {
+  margin: 0;
+  color: var(--kt-azure-36);
+}
+
+.address-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.address-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.address-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 860px) {
+  .addresses-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Area map (Leaflet loaded on demand) */
+.area-map-wrap { display: grid; gap: 8px; }
+.area-map {
+  height: 280px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border-base);
+  overflow: hidden;
+  z-index: 0;
+}
+.area-map--loading { background: var(--color-surface-base); }
+.area-map .leaflet-tooltip { font-family: inherit; font-weight: 600; }
+
+.area-map-wrap__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.area-map-wrap__bar .kt-panel__text { margin: 0; }
+.address-summary {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border-base);
+  background: var(--color-surface-base);
+}
+.address-summary div { display: flex; gap: 8px; }
+.address-summary dt { min-width: 64px; color: #6b7280; font-size: 0.9rem; }
+.address-summary dd { margin: 0; font-weight: 600; }
+.address-summary__ok { color: #1d7a46; font-weight: 600; font-size: 0.85rem; }
+
+/* Address type: segmented choice instead of a <select>. */
+.address-type { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.address-type legend { margin-bottom: 8px; padding: 0; font-size: 15px; font-weight: 700; color: var(--kt-sec-100); }
+.address-type button {
+  flex: 1; min-width: 80px; height: 44px; border: 1px solid #d9dce2; border-radius: 12px; background: #fff;
+  color: #111; font: inherit; font-size: 16px; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.address-type button:hover { border-color: var(--kt-orange-50); }
+.address-type button.is-active { border-color: var(--kt-sec-100); background: var(--kt-sec-100); color: #fff; }
+.address-type button:focus-visible { outline: 2px solid var(--kt-focus); outline-offset: 2px; }

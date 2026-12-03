@@ -1,0 +1,190 @@
+/* Product / package card — Figma "landing page" cards (packages 360 × 654, tools 324 × 491). */
+.kt-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  width: 100%;
+}
+
+.kt-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kt-space-s);
+  padding: var(--kt-space-s);
+  border: var(--kt-stroke-1) solid var(--kt-azure-79);
+  border-radius: var(--kt-radius-12);
+  background: var(--kt-white-solid);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--kt-azure-36);
+  direction: rtl;
+}
+
+.kt-card--package {
+  background: var(--kt-grey-97);
+}
+
+.kt-card__media {
+  position: relative;
+  flex: none;
+  height: 180px;
+  border-radius: var(--kt-radius-8);
+  background: var(--kt-gray-50);
+}
+
+.kt-card--package .kt-card__media {
+  background: var(--kt-cyan-60);
+}
+
+.kt-card__photo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.kt-card--package .kt-card__photo {
+  width: 156px;
+  height: 156px;
+}
+
+.kt-card__favorite {
+  right: 0;
+}
+
+.kt-card__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 89.19px;
+}
+
+.kt-card__name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--kt-azure-23);
+}
+
+.kt-card__rating {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--kt-space-xs);
+  direction: ltr;
+}
+
+.kt-card__includes,
+.kt-card__chips {
+  display: flex;
+  flex-direction: column;
+}
+
+.kt-card__includes {
+  gap: 4px;
+}
+
+.kt-card__includes-label {
+  color: var(--kt-azure-23);
+}
+
+.kt-card__chips {
+  flex-flow: row wrap;
+  gap: 8px 6px;
+}
+
+.kt-card__chip {
+  display: flex;
+  align-items: center;
+  height: 35.59px;
+  padding-inline: 13px;
+  border: var(--kt-stroke-1) solid var(--kt-azure-79);
+  border-radius: var(--kt-radius-12);
+  color: var(--kt-azure-23);
+  white-space: nowrap;
+}
+
+.kt-card__chip--more {
+  background: var(--kt-grey-94);
+}
+
+.kt-card__saving {
+  padding: 8px 16px;
+  border-radius: var(--kt-radius-8);
+  background: var(--kt-cyan-60);
+  font-weight: 600;
+  color: var(--kt-azure-23);
+  text-align: center;
+}
+
+.kt-card__price-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kt-space-xs);
+  padding: 12px 16px;
+  border: var(--kt-stroke-2) solid var(--kt-orange-50);
+  border-radius: var(--kt-radius-8);
+  background: var(--kt-grey-95);
+}
+
+.kt-card__price-label,
+.kt-card__price {
+  line-height: 25.59px;
+}
+
+.kt-card__price {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--kt-azure-23);
+  white-space: nowrap;
+}
+
+/* Same line-height as the design's deposit row (26.59px). */
+.kt-card__deposit {
+  line-height: 26.59px;
+}
+
+/* Keeps the price and the buttons on the same line across cards of different height. */
+.kt-card__actions {
+  display: flex;
+  gap: var(--kt-space-xs);
+  margin-top: auto;
+}
+
+.kt-card__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border: var(--kt-stroke-1) solid;
+  border-radius: var(--kt-radius-12);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.kt-card__button--outline {
+  padding-inline: 16px;
+  border-color: var(--kt-sec-50);
+  color: var(--kt-azure-36);
+}
+
+.kt-card__button--wide {
+  flex: 1;
+}
+
+.kt-card__button--solid {
+  flex: 1;
+  border-color: var(--kt-orange-50);
+  background: var(--kt-orange-50);
+  font-size: 18px;
+  color: var(--kt-azure-23);
+}
+
+.kt-card__button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

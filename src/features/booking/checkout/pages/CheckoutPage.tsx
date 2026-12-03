@@ -1,58 +1,74 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
+import { LazyConfirmDialog } from "../../../../shared/ui/LazyConfirmDialog";
 import { FeaturePage } from "../../../../shared/components/FeaturePage";
 import { formatMoney } from "../../../../shared/utils/formatCurrency";
 import { useAddresses } from "../../../profile/hooks/useAddresses";
+import { isServedArea } from "../../../profile/config/serviceAreas";
 import { PROFILE_PATHS } from "../../../profile/.routes/profile.paths";
 import { useCart } from "../../cart/hooks/useCart";
 import { useUpdateCartItem } from "../../cart/hooks/useUpdateCartItem";
-import { useCheckAvailability } from "../../availability/hooks/useCheckAvailability";
-import type { PaymentMethod } from "../../../orders/types/order.types";
-import { ORDER_PATHS } from "../../../orders/.routes/orders.paths";
+import type { PaymentMethod } from "../types/checkout.types";
 import { useCreateCheckoutQuote } from "../hooks/useCreateCheckoutQuote";
 import { useConfirmCheckoutOrder } from "../hooks/useConfirmCheckoutOrder";
 import { CHECKOUT_PATHS } from "../.routes/checkout.paths";
 import { CART_PATHS } from "../../cart/.routes/cart.paths";
-import { PRODUCT_PATHS } from "../../../products/.routes/products.paths";
+import { PACKAGE_PATHS } from "../../../core/packages/.routes/packages.paths";
 import { ProductArtwork } from "../../../products/components/ProductArtwork";
+import { toApiError } from "../../../../shared/api/axiosError";
+import { describeCheckoutError } from "../lib/checkoutErrors";
 import { createIdempotencyKey } from "../../../../shared/api/axiosClient";
+import { Select } from "../../../../shared/ui/Select";
+import { DateTimePicker } from "../../../../shared/ui/DateTimePicker";
+import { getCartPeriod, useCartPeriodStore } from "../../cart/lib/cartPeriod.store";
 
-function getDefaultDateTime(daysFromNow: number) {
-  const date = new Date();
-  date.setDate(date.getDate() + daysFromNow);
-  date.setHours(9, 0, 0, 0);
-  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return localDate.toISOString().slice(0, 16);
+function toLocalInput(iso: string) {
+  const date = new Date(iso);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
 export function CheckoutPage() {
   const navigate = useNavigate();
   const cartQuery = useCart();
   const addressesQuery = useAddresses();
-  const checkAvailability = useCheckAvailability();
   const updateCartItem = useUpdateCartItem();
   const createQuote = useCreateCheckoutQuote();
   const confirmOrder = useConfirmCheckoutOrder();
-  const [startAt, setStartAt] = useState(getDefaultDateTime(1));
-  const [endAt, setEndAt] = useState(getDefaultDateTime(3));
+  const setCartPeriod = useCartPeriodStore((state) => state.setPeriod);
+  const [startAt, setStartAt] = useState(() => toLocalInput(getCartPeriod().start));
+  const [endAt, setEndAt] = useState(() => toLocalInput(getCartPeriod().end));
   const [addressId, setAddressId] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CASH");
   const [errorMessage, setErrorMessage] = useState("");
+  // Where the message is shown: next to the button the user just pressed.
+  const [errorScope, setErrorScope] = useState<"quote" | "confirm">("quote");
+  const [serverAddressError, setServerAddressError] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const cart = cartQuery.data;
   const addresses = addressesQuery.data ?? [];
-  const selectedAddressId = addressId || addresses.find((address) => address.isDefault)?.id || addresses[0]?.id || "";
+  const served = addresses.filter((address) => isServedArea(address.city, address.area));
+  const selectedAddressId =
+    addressId ||
+    (served.find((address) => address.isDefault) ?? served[0] ?? addresses.find((address) => address.isDefault) ?? addresses[0])?.id ||
+    "";
+  const selectedAddress = addresses.find((address) => address.id === selectedAddressId);
+  // Out-of-zone addresses can never be quoted, so say so under the field instead of failing later.
+  const addressOutOfZone = Boolean(selectedAddress && !isServedArea(selectedAddress.city, selectedAddress.area));
+  const addressError = addressOutOfZone || serverAddressError
+    ? "هذا العنوان خارج مناطق التوصيل. اختر عنوانًا في إحدى مناطق دمشق المتاحة أو عدّل العنوان."
+    : "";
   const lines = useMemo(() => cart?.lines ?? [], [cart?.lines]);
   const cartItems = useMemo(
     () => lines.flatMap((line) => line.items ?? []),
     [lines],
   );
   const itemCount = cartItems.length;
-  const unitIds = useMemo(() => cartItems.map((item) => item.unitId), [cartItems]);
   const quote = createQuote.data;
-  const loading = checkAvailability.isPending || updateCartItem.isPending || createQuote.isPending || confirmOrder.isPending;
+  const loading = updateCartItem.isPending || createQuote.isPending || confirmOrder.isPending;
 
   function resetQuote() {
+    setServerAddressError(false);
     createQuote.reset();
     setIdempotencyKey("");
   }
@@ -60,6 +76,8 @@ export function CheckoutPage() {
   async function handleRequestQuote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage("");
+    setErrorScope("quote");
+    setServerAddressError(false);
     if (!cartItems.length) {
       setErrorMessage("أضف أدوات إلى السلة قبل متابعة الحجز.");
       return;
@@ -68,24 +86,18 @@ export function CheckoutPage() {
       setErrorMessage("أضف عنوان توصيل أولًا.");
       return;
     }
+    if (addressOutOfZone) return; // the message is already shown under the address field
     if (new Date(endAt) <= new Date(startAt)) {
       setErrorMessage("وقت الإرجاع يجب أن يكون بعد وقت الاستلام.");
       return;
     }
     try {
       setIdempotencyKey("");
-      const availability = await checkAvailability.mutateAsync({
-        startAt: new Date(startAt).toISOString(),
-        endAt: new Date(endAt).toISOString(),
-        unitIds,
-      });
-      if (availability.available === false) {
-        setErrorMessage("بعض الأدوات غير متاحة في الفترة المحددة. عدّل المدة أو السلة.");
-        return;
-      }
-      await Promise.all(cartItems.map((item) => {
+      setCartPeriod(new Date(startAt).toISOString(), new Date(endAt).toISOString());
+      // One at a time: items of one cart line share its dates and address, so parallel PATCHes would race.
+      for (const item of cartItems) {
         if (!item.id) throw new Error("تعذر تحديث عنصر في السلة؛ أعد تحميل السلة.");
-        return updateCartItem.mutateAsync({
+        await updateCartItem.mutateAsync({
           itemId: item.id,
           payload: {
             startAt: new Date(startAt).toISOString(),
@@ -93,17 +105,32 @@ export function CheckoutPage() {
             addressId: selectedAddressId,
           },
         });
-      }));
+      }
       await createQuote.mutateAsync();
       setIdempotencyKey(createIdempotencyKey());
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "تعذر إنشاء عرض السعر.");
+      const apiError = toApiError(error);
+      if (apiError.code === "QUOTE_DELIVERY_UNRESOLVED") {
+        setServerAddressError(true);
+        return;
+      }
+      setErrorScope("quote");
+      setErrorMessage(describeCheckoutError(error, "تعذر إنشاء عرض السعر").message);
     }
   }
 
   async function handleConfirmOrder() {
+    setErrorScope("confirm");
     if (!quote?.id) {
       setErrorMessage("أنشئ عرض سعر جديدًا قبل تأكيد الطلب.");
+      setConfirmOpen(false);
+      return;
+    }
+    if (quote.expiresAt && new Date(quote.expiresAt).getTime() <= Date.now()) {
+      resetQuote();
+      setErrorScope("quote");
+      setErrorMessage(describeCheckoutError("QUOTE_EXPIRED", "").message);
+      setConfirmOpen(false);
       return;
     }
     setErrorMessage("");
@@ -117,9 +144,16 @@ export function CheckoutPage() {
         setErrorMessage("تم تأكيد الطلب لكن لم يصل رقم الطلب من الخدمة.");
         return;
       }
-      navigate(CHECKOUT_PATHS.success.replace(":orderId", order.orderId), { replace: true });
+      navigate(CHECKOUT_PATHS.success, { replace: true, state: { confirmation: order } });
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "تعذر تأكيد الطلب.");
+      const info = describeCheckoutError(error, "تعذر تأكيد الطلب");
+      if (info.resetQuote) {
+        resetQuote();
+        setErrorScope("quote"); // the quote is gone, so the message belongs next to "create quote"
+      }
+      setErrorMessage(info.message);
+    } finally {
+      setConfirmOpen(false);
     }
   }
 
@@ -129,7 +163,7 @@ export function CheckoutPage() {
 
   if (cartQuery.isError || addressesQuery.isError) {
     return (
-      <FeaturePage title="إتمام الحجز" backTo={CART_PATHS.cart} backLabel="العودة للسلة">
+      <FeaturePage title="إتمام الحجز">
         {cartQuery.isError && (
           <div className="feature-error-row" role="alert">
             <p>تعذر تحميل السلة.</p>
@@ -151,12 +185,12 @@ export function CheckoutPage() {
   }
 
   return (
-    <FeaturePage title="إتمام الحجز" description="اختر موعد الإيجار وعنوان التوصيل وطريقة الدفع." backTo={CART_PATHS.cart} backLabel="العودة للسلة">
+    <FeaturePage title="إتمام الحجز" description="اختر موعد الإيجار وعنوان التوصيل وطريقة الدفع.">
       {lines.length === 0 && (
         <section className="feature-card">
           <h2>لا توجد أدوات للحجز</h2>
           <p>أضف أدوات إلى السلة ثم ارجع لإكمال الطلب.</p>
-          <Link className="feature-button" to={PRODUCT_PATHS.list}>تصفح المنتجات</Link>
+          <Link className="feature-button" to={PACKAGE_PATHS.list}>تصفح الباقات</Link>
         </section>
       )}
       {lines.length > 0 && (
@@ -164,39 +198,52 @@ export function CheckoutPage() {
           <form className="feature-card feature-form" onSubmit={handleRequestQuote}>
             <h2>تفاصيل التوصيل</h2>
             {addresses.length > 0 ? (
-              <label className="feature-field">
-                عنوان التوصيل
-                <select value={selectedAddressId} onChange={(event) => { setAddressId(event.target.value); resetQuote(); }} required>
-                  {addresses.map((address) => (
-                    <option key={address.id} value={address.id}>
-                      {address.label} — {address.city}، {address.area}، {address.street}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="feature-field">
+                <label htmlFor="checkout-address">عنوان التوصيل</label>
+                <Select
+                  label="عنوان التوصيل"
+                  value={selectedAddressId}
+                  onChange={(value) => { setAddressId(value); resetQuote(); }}
+                  invalid={Boolean(addressError)}
+                  describedBy={addressError ? "checkout-address-error" : undefined}
+                  options={addresses.map((address) => ({
+                    value: address.id,
+                    label: `${address.label || (address.addressType === "HOME" ? "المنزل" : address.addressType === "WORK" ? "العمل" : "عنوان")} — ${address.area}`,
+                    description: [address.city, address.street].filter(Boolean).join("، ") + (isServedArea(address.city, address.area) ? "" : " (خارج مناطق التوصيل)"),
+                  }))}
+                />
+                {addressError && (
+                  <p id="checkout-address-error" className="kt-alert kt-alert--warning checkout-address-error" role="alert">
+                    {addressError}{" "}
+                    {selectedAddress && (
+                      <Link to={PROFILE_PATHS.addressDetails.replace(":addressId", selectedAddress.id)}>تعديل هذا العنوان</Link>
+                    )}
+                  </p>
+                )}
+              </div>
             ) : (
               <div>
                 <p>أضف عنوانًا قبل متابعة الحجز.</p>
                 <Link className="feature-button-secondary" to={PROFILE_PATHS.addresses}>إدارة العناوين</Link>
               </div>
             )}
-            <label className="feature-field">
-              موعد الاستلام
-              <input type="datetime-local" value={startAt} onChange={(event) => { setStartAt(event.target.value); resetQuote(); }} required />
-            </label>
-            <label className="feature-field">
-              موعد الإرجاع
-              <input type="datetime-local" value={endAt} onChange={(event) => { setEndAt(event.target.value); resetQuote(); }} required />
-            </label>
-            <label className="feature-field">
-              طريقة الدفع
-              <select value={paymentMethod} onChange={(event) => { setPaymentMethod(event.target.value as PaymentMethod); setIdempotencyKey(""); }}>
-                <option value="CASH">الدفع عند الاستلام</option>
-                <option value="ONLINE_MOCK">الدفع الإلكتروني التجريبي</option>
-              </select>
-            </label>
-            <button className="feature-button" type="submit" disabled={loading || addresses.length === 0}>
-              {checkAvailability.isPending ? "نتحقق من التوفر..." : "تحقق من التوفر واحسب السعر"}
+            <DateTimePicker label="موعد الاستلام" value={startAt} onChange={(value) => { setStartAt(value); resetQuote(); }} />
+            <DateTimePicker label="موعد الإرجاع" value={endAt} min={startAt} onChange={(value) => { setEndAt(value); resetQuote(); }} />
+            <div className="feature-field">
+              <span>طريقة الدفع</span>
+              <Select
+                label="طريقة الدفع"
+                value={paymentMethod}
+                onChange={(value) => { setPaymentMethod(value as PaymentMethod); setIdempotencyKey(""); }}
+                options={[
+                  { value: "CASH", label: "الدفع عند الاستلام" },
+                  { value: "ONLINE_MOCK", label: "الدفع الإلكتروني التجريبي" },
+                ]}
+              />
+            </div>
+            {errorMessage && errorScope === "quote" && <p className="kt-alert kt-alert--error" role="alert">{errorMessage}</p>}
+            <button className="feature-button" type="submit" disabled={loading || addresses.length === 0 || addressOutOfZone}>
+              {createQuote.isPending ? "جارٍ إنشاء عرض السعر..." : "إنشاء عرض سعر"}
             </button>
           </form>
 
@@ -238,12 +285,13 @@ export function CheckoutPage() {
                   <div><dt>الإيجار</dt><dd>{formatMoney(quote.rentalTotal)}</dd></div>
                   <div><dt>التوصيل</dt><dd>{formatMoney(quote.deliveryFee)}</dd></div>
                   <div><dt>التأمين</dt><dd>{formatMoney(quote.insuranceTotal)}</dd></div>
-                  <div><dt>الفني</dt><dd>{formatMoney(quote.technician.fee)}</dd></div>
+                  <div><dt>الفني</dt><dd>{formatMoney(quote.technician?.fee)}</dd></div>
                   <div className="feature-price-total"><dt>الإجمالي</dt><dd>{formatMoney(quote.totalAmount)}</dd></div>
                 </dl>
-                <button className="feature-button" type="button" disabled={loading} onClick={handleConfirmOrder}>
-                  {confirmOrder.isPending ? "جارٍ تأكيد الطلب..." : "تأكيد الطلب"}
+                <button className="feature-button" type="button" disabled={loading} onClick={() => setConfirmOpen(true)}>
+                  تأكيد الطلب
                 </button>
+                {errorMessage && errorScope === "confirm" && <p className="kt-alert kt-alert--error" role="alert">{errorMessage}</p>}
               </>
             ) : (
               <p className="checkout-quote-hint">تحقق من التوفر ليظهر سعر الإيجار والتوصيل والتأمين قبل التأكيد.</p>
@@ -251,11 +299,28 @@ export function CheckoutPage() {
           </aside>
         </div>
       )}
-      {errorMessage && <p className="feature-error" role="alert">{errorMessage}</p>}
-      {(checkAvailability.isError || updateCartItem.isError || createQuote.isError || confirmOrder.isError) && !errorMessage && (
-        <p className="feature-error" role="alert">تعذرت متابعة الحجز. تحقق من البيانات وحاول مرة أخرى.</p>
-      )}
-      <div className="feature-actions"><Link className="feature-button-secondary" to={ORDER_PATHS.list}>طلباتي</Link></div>
+      <LazyConfirmDialog
+        open={confirmOpen}
+        title="تأكيد الطلب"
+        description="راجع التفاصيل أدناه. بعد التأكيد يُسجَّل الطلب ولا يمكن تعديله من هنا."
+        confirmLabel="تأكيد وإرسال الطلب"
+        loading={confirmOrder.isPending}
+        onConfirm={() => void handleConfirmOrder()}
+        onCancel={() => setConfirmOpen(false)}
+      >
+        {quote && (
+          <dl className="feature-price-list kt-dialog__summary">
+            <div><dt>عدد الأدوات</dt><dd>{itemCount}</dd></div>
+            <div><dt>الاستلام</dt><dd>{new Date(startAt).toLocaleString("ar")}</dd></div>
+            <div><dt>الإرجاع</dt><dd>{new Date(endAt).toLocaleString("ar")}</dd></div>
+            <div><dt>الدفع</dt><dd>{paymentMethod === "CASH" ? "عند الاستلام" : "إلكتروني تجريبي"}</dd></div>
+            <div className="feature-price-total"><dt>الإجمالي</dt><dd>{formatMoney(quote.totalAmount)}</dd></div>
+            {quote.expiresAt && (
+              <div><dt>ينتهي عرض السعر</dt><dd>{new Date(quote.expiresAt).toLocaleTimeString("ar")}</dd></div>
+            )}
+          </dl>
+        )}
+      </LazyConfirmDialog>
     </FeaturePage>
   );
 }

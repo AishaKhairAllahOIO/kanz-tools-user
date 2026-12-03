@@ -9,7 +9,9 @@ const delay = <T>(value: T): Promise<T> =>
 export const profileApiMock = {
   getMe: async (): Promise<ProfileUser> => delay({ ...profile }),
   updateMe: async (payload: UpdateProfileRequest): Promise<ProfileUser> => {
-    profile = { ...profile, ...payload };
+    if (payload.fullName !== null && payload.fullName !== undefined) {
+      profile = { ...profile, fullName: payload.fullName };
+    }
     return delay({ ...profile });
   },
   getAddresses: async (): Promise<Address[]> => delay(addresses.map((address) => ({ ...address }))),

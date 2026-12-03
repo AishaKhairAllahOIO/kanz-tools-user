@@ -90,6 +90,14 @@ export const mockProductDetails: ProductDetails[] = [
   },
 ];
 
+const toUnitProduct = ({ id, name, categoryId, description, safetyInformation }: ProductDetails): NonNullable<CatalogUnit["product"]> => ({
+  id,
+  name,
+  categoryId,
+  description,
+  safetyInformation,
+});
+
 const unit = (
   id: string,
   variantIndex: number,
@@ -101,6 +109,7 @@ const unit = (
   id,
   providerId: `22222222-2222-4222-8222-22222222222${variantIndex + 1}`,
   variant: mockProductDetails[variantIndex].variants?.[0],
+  product: toUnitProduct(mockProductDetails[variantIndex]),
   title,
   description: `أداة متاحة للإيجار من ${providerDisplayName}.`,
   approvalStatus: "APPROVED",

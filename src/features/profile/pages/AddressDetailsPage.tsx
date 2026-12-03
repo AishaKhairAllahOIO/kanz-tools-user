@@ -19,6 +19,7 @@ export function AddressDetailsPage() {
   return (
     <FeaturePage
       title="تفاصيل العنوان"
+      backTo={PROFILE_PATHS.addresses}
       description="حدّث موقع التوصيل أو احذف هذا العنوان."
     >
       {addressQuery.isPending && <PageSkeleton label="جارٍ تحميل العنوان" count={1} />}

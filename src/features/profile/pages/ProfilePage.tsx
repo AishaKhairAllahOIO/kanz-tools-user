@@ -46,7 +46,7 @@ export function ProfilePage() {
   };
 
   return (
-    <FeaturePage title={t("account.title")} hideTitle>
+    <FeaturePage title={t("account.title")} hideTitle hideBack>
       {profileQuery.isPending && <PageSkeleton label={t("account.loadingPersonal")} count={2} />}
 
       {profileQuery.isError && (

@@ -1,5 +1,6 @@
 import { axiosClient, unwrap } from "../../../shared/api/axiosClient";
 import type { ApiSuccess } from "../../../shared/api/api.types";
+import { mediaUrl, type RawMedia } from "../../../shared/api/media";
 import type { Category } from "../contracts/category.types";
 import type { Package } from "../contracts/package.types";
 import type {
@@ -50,6 +51,7 @@ export interface RawUnit {
   conditionGrade?: CatalogUnit["conditionGrade"] | null;
   variant?: RawVariant | null;
   product?: RawProduct | null;
+  media?: RawMedia[] | null;
 }
 
 interface RawPackage {
@@ -96,7 +98,7 @@ export function mapUnit(raw: RawUnit): CatalogUnit {
     conditionGrade: raw.conditionGrade ?? undefined,
     variant,
     rentalPrices: [{ periodUnit: "DAY", amount: raw.rentalPrice }],
-    media: [],
+    media: (raw.media ?? []).map((item) => ({ id: item.id, url: mediaUrl(item), mediaType: "IMAGE" as const })),
     product: raw.product
       ? {
           id: raw.product.id,
@@ -175,8 +177,11 @@ export function unitsToProducts(units: CatalogUnit[]): Product[] {
         categoryId: product.categoryId,
         name: product.name,
         description: product.description,
-        media: [],
+        media: unit.media ?? [],
       });
+    } else if (product) {
+      const existing = byId.get(product.id);
+      if (existing && !existing.media?.length && unit.media?.length) existing.media = unit.media;
     }
   }
   return [...byId.values()];
@@ -196,7 +201,7 @@ export function unitsToProductDetails(units: CatalogUnit[], productId: string): 
     name: product.name,
     description: product.description,
     safetyInformation: product.safetyInformation,
-    media: [],
+    media: ofProduct.find((unit) => unit.media?.length)?.media ?? [],
     variants: [...variants.values()],
   };
 }

@@ -2,13 +2,14 @@ import { ORDER_STATUS_HINT, ORDER_STATUS_LABEL, ORDER_STEPS } from "../lib/order
 import { formatDateTime } from "../lib/format";
 import type { OrderDetail } from "../types/order.types";
 
-/** Vertical progress: finished steps are filled, the current one pulses, the rest are muted. */
+/** Horizontal progress: finished steps are filled, the current one pulses, the rest are muted. */
 export function OrderTimeline({ order }: { order: OrderDetail }) {
   const reachedAt = new Map(order.history.map((entry) => [entry.toStatus, entry.createdAt]));
   const currentIndex = ORDER_STEPS.indexOf(order.status);
   const cancelled = order.status === "CANCELLED";
 
   return (
+    <>
     <ol className="order-timeline" aria-label="مراحل الطلب">
       {ORDER_STEPS.map((step, index) => {
         const done = !cancelled && index < currentIndex;
@@ -23,8 +24,7 @@ export function OrderTimeline({ order }: { order: OrderDetail }) {
             <span className="order-timeline__dot" aria-hidden="true">{done ? "✓" : index + 1}</span>
             <div className="order-timeline__text">
               <strong>{ORDER_STATUS_LABEL[step]}</strong>
-              {current && <span>{ORDER_STATUS_HINT[step]}</span>}
-              {at && (done || current) && <time dateTime={at}>{formatDateTime(at)}</time>}
+              {at && (done || current) && index > 0 && <time dateTime={at}>{formatDateTime(at)}</time>}
             </div>
           </li>
         );
@@ -34,10 +34,11 @@ export function OrderTimeline({ order }: { order: OrderDetail }) {
           <span className="order-timeline__dot" aria-hidden="true">✕</span>
           <div className="order-timeline__text">
             <strong>{ORDER_STATUS_LABEL.CANCELLED}</strong>
-            <span>{ORDER_STATUS_HINT.CANCELLED}</span>
           </div>
         </li>
       )}
     </ol>
+    <p className="order-timeline__hint">{ORDER_STATUS_HINT[order.status]}</p>
+    </>
   );
 }

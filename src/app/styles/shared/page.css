@@ -455,3 +455,16 @@
 .kt-select__opt.is-selected small { color: #cbd5e1; }
 .kt-select__opt.is-disabled { color: #b4bac5; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { .kt-select__list { animation: none; } }
+
+/* Quiet "رجوع" link above the page title: text + arrow, no box, so it never competes with the content. */
+.kt-back {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  margin-block-end: -8px; padding: 6px 10px 6px 12px; margin-inline-start: -10px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--kt-azure-36);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.kt-back svg { transition: transform .2s; }
+.kt-back:hover { background: var(--kt-grey-95, #f5f5f7); color: var(--kt-prime); }
+.kt-back:hover svg { transform: translateX(3px); }
+.kt-back:focus-visible { outline: 2px solid var(--kt-prime); outline-offset: 2px; }

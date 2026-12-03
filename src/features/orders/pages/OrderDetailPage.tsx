@@ -9,7 +9,7 @@ import { OrderTimeline } from "../components/OrderTimeline";
 import { PaymentCard } from "../components/PaymentCard";
 import { StatusChip } from "../components/StatusChip";
 import { useOrder } from "../hooks/useOrders";
-import { formatPeriod } from "../lib/format";
+import { formatPeriod, orderDisplayId } from "../lib/format";
 import { INSURANCE_LABEL, ITEM_STATUS_LABEL } from "../lib/orderStatus";
 
 export function OrderDetailPage() {
@@ -19,7 +19,7 @@ export function OrderDetailPage() {
 
   if (query.isPending) {
     return (
-      <FeaturePage title="تفاصيل الطلب">
+      <FeaturePage title="تفاصيل الطلب" backTo={ORDERS_PATHS.list}>
         <PageSkeleton label="جارٍ تحميل الطلب" count={3} />
       </FeaturePage>
     );
@@ -43,27 +43,36 @@ export function OrderDetailPage() {
   }
 
   const technicianFee = Number(order.technicianFee) > 0;
+  // One cart-wide period and one delivery address per order: show each once, not per line.
+  const starts = order.lines.map((line) => new Date(line.rentalStart).getTime());
+  const ends = order.lines.map((line) => new Date(line.rentalEnd).getTime());
+  const period = order.lines.length
+    ? formatPeriod(new Date(Math.min(...starts)).toISOString(), new Date(Math.max(...ends)).toISOString())
+    : null;
+  const address = order.lines.find((line) => line.deliveryAddressSnapshot)?.deliveryAddressSnapshot;
 
   return (
     <FeaturePage
-      title={`طلب ${order.orderNumber}`}
-      description={`تم إنشاؤه في ${formatDate(order.createdAt)}`}
+      title="تفاصيل الطلب"
+      backTo={ORDERS_PATHS.list}
     >
+      <section className="kt-panel order-card order-status-card" aria-labelledby="order-status-title">
+        <div className="order-card__head">
+          <h2 id="order-status-title" className="order-card__title">
+            حالة الطلب <span className="order-card__code" dir="ltr">{orderDisplayId(order.orderNumber || order.id)}</span>
+          </h2>
+          <StatusChip status={order.status} />
+        </div>
+        <OrderTimeline order={order} />
+      </section>
+
       <div className="order-layout">
         <div className="order-layout__main">
-          <section className="kt-panel order-card" aria-labelledby="order-status-title">
-            <div className="order-card__head">
-              <h2 id="order-status-title" className="order-card__title">حالة الطلب</h2>
-              <StatusChip status={order.status} />
-            </div>
-            <OrderTimeline order={order} />
-          </section>
 
           {order.lines.map((line) => (
             <section className="kt-panel order-card" key={line.id}>
               <div className="order-card__head">
                 <h2 className="order-card__title">{line.lineName ?? (line.packageType === "CUSTOM" ? "باقة مخصصة" : "باقة")}</h2>
-                <span className="order-row__meta">{formatPeriod(line.rentalStart, line.rentalEnd)}</span>
               </div>
               <ul className="order-items">
                 {line.items.map((item, index) => (
@@ -77,12 +86,6 @@ export function OrderDetailPage() {
                   </li>
                 ))}
               </ul>
-              {line.deliveryAddressSnapshot && (
-                <p className="order-card__note">
-                  التوصيل إلى: {line.deliveryAddressSnapshot.city} - {line.deliveryAddressSnapshot.area}
-                  {line.deliveryAddressSnapshot.street ? `، ${line.deliveryAddressSnapshot.street}` : ""}
-                </p>
-              )}
             </section>
           ))}
         </div>
@@ -104,6 +107,19 @@ export function OrderDetailPage() {
             )}
           </section>
           <PaymentCard order={order} />
+          <section className="kt-panel order-card" aria-labelledby="order-info-title">
+            <h2 id="order-info-title" className="order-card__title">معلومات التوصيل</h2>
+            <dl className="order-facts order-facts--stack">
+              <div><dt>تاريخ الطلب</dt><dd>{formatDate(order.createdAt)}</dd></div>
+              {period && <div><dt>مدة الإيجار</dt><dd>{period}</dd></div>}
+              {address && (
+                <div>
+                  <dt>عنوان التوصيل</dt>
+                  <dd>{[address.city, address.area, address.street].filter(Boolean).join("، ")}</dd>
+                </div>
+              )}
+            </dl>
+          </section>
         </aside>
       </div>
     </FeaturePage>

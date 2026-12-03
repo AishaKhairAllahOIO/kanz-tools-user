@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "react-router";
 import { useSession } from "../../../core/session/useSession";
 import { useLogout } from "../../../auth/hooks/useLogout";
-import { FAVORITES_PATHS } from "../../../favorites/.routes/favorites.paths";
 import { INFO_PATHS } from "../../../info/.routes/info.paths";
 import { FOOTER_CONTENT } from "../../content/landing.content";
 import { AUTH_PATHS } from "../../../auth/.routes/auth.paths";
@@ -27,8 +26,8 @@ const FOOTER_TARGETS: Record<string, string> = {
   "سياسة الإلغاء والاسترداد": INFO_PATHS.refund,
   "طلباتي": `${PROFILE_PATHS.account}?tab=orders`,
   "أدواتي": `${PROFILE_PATHS.account}?tab=tools`,
-  "مفضلاتي": FAVORITES_PATHS.list,
-  "عناويني": PROFILE_PATHS.addresses,
+  "مفضلاتي": `${PROFILE_PATHS.account}?tab=favorites`,
+  "عناويني": `${PROFILE_PATHS.account}?tab=addresses`,
   "السباكة": PRODUCT_PATHS.list,
   "الكهرباء": PRODUCT_PATHS.list,
   "الدهان": PRODUCT_PATHS.list,

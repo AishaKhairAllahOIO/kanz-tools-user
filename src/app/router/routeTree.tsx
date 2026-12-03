@@ -14,7 +14,6 @@ import { infoRoutes } from "../../features/info/.routes/info.routes";
 import { notificationsRoutes } from "../../features/notifications/.routes/notifications.routes";
 import { productRoutes } from "../../features/products/.routes/products.routes";
 import { categoryRoutes } from "../../features/core/categories/.routes/categories.routes";
-import { favoritesRoutes } from "../../features/favorites/.routes/favorites.routes";
 import { profileRoutes } from "../../features/profile/.routes/profile.routes";
 
 export const routeTree = createBrowserRouter([
@@ -35,7 +34,6 @@ export const routeTree = createBrowserRouter([
       ...ordersRoutes,
       ...infoRoutes,
       ...notificationsRoutes,
-      ...favoritesRoutes,
       ...profileRoutes,
       {
         path: "*",

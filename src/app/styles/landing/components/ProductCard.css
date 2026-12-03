@@ -52,6 +52,23 @@
   height: 156px;
 }
 
+/* Backend photos fill the media box; cards without a photo show a quiet icon instead of a fake picture. */
+.kt-card__photo[src] {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.kt-card__placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--kt-grey-53, #98a2b3);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
 .kt-card__favorite {
   right: 0;
 }

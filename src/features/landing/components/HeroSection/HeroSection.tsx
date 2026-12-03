@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { HERO_CONTENT } from "../../content/landing.content";
 import toolsImage from "../../../../assets/landing/hero/tools.webp";
 import shadowWide from "../../../../assets/landing/hero/shadow-wide.svg";
@@ -52,9 +53,9 @@ export function HeroSection() {
               {offer}
             </span>
             <div className="kt-hero__cta-slot">
-              <button type="button" className="kt-hero__cta" dir="auto">
+              <Link to="/#landing-products" className="kt-hero__cta" dir="auto">
                 {cta}
-              </button>
+              </Link>
             </div>
           </div>
 

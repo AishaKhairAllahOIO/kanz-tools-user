@@ -6,18 +6,23 @@ import { formatMoney } from "../../../../shared/utils/formatCurrency";
 import { useAddresses } from "../../../profile/hooks/useAddresses";
 import { isServedArea } from "../../../profile/config/serviceAreas";
 import { PROFILE_PATHS } from "../../../profile/.routes/profile.paths";
+import { cartApi } from "../../cart/api/cart.api";
+import { cartKeys } from "../../cart/api/cart.keys";
+import type { Cart } from "../../cart/types/cart.types";
 import { useCart } from "../../cart/hooks/useCart";
 import { useUpdateCartItem } from "../../cart/hooks/useUpdateCartItem";
 import type { PaymentMethod } from "../types/checkout.types";
 import { useCreateCheckoutQuote } from "../hooks/useCreateCheckoutQuote";
 import { useConfirmCheckoutOrder } from "../hooks/useConfirmCheckoutOrder";
-import { CHECKOUT_PATHS } from "../.routes/checkout.paths";
 import { CART_PATHS } from "../../cart/.routes/cart.paths";
 import { PACKAGE_PATHS } from "../../../core/packages/.routes/packages.paths";
 import { ProductArtwork } from "../../../products/components/ProductArtwork";
 import { toApiError } from "../../../../shared/api/axiosError";
 import { describeCheckoutError } from "../lib/checkoutErrors";
 import { createIdempotencyKey } from "../../../../shared/api/axiosClient";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "../../../../shared/toast/toast.store";
+import { ordersKeys } from "../../../orders/hooks/useOrders";
 import { Select } from "../../../../shared/ui/Select";
 import { DateTimePicker } from "../../../../shared/ui/DateTimePicker";
 import { getCartPeriod, useCartPeriodStore } from "../../cart/lib/cartPeriod.store";
@@ -29,6 +34,7 @@ function toLocalInput(iso: string) {
 
 export function CheckoutPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const cartQuery = useCart();
   const addressesQuery = useAddresses();
   const updateCartItem = useUpdateCartItem();
@@ -50,7 +56,7 @@ export function CheckoutPage() {
   const served = addresses.filter((address) => isServedArea(address.city, address.area));
   const selectedAddressId =
     addressId ||
-    (served.find((address) => address.isDefault) ?? served[0] ?? addresses.find((address) => address.isDefault) ?? addresses[0])?.id ||
+    (addresses.find((address) => address.isDefault) ?? served[0] ?? addresses[0])?.id ||
     "";
   const selectedAddress = addresses.find((address) => address.id === selectedAddressId);
   // Out-of-zone addresses can never be quoted, so say so under the field instead of failing later.
@@ -144,7 +150,15 @@ export function CheckoutPage() {
         setErrorMessage("تم تأكيد الطلب لكن لم يصل رقم الطلب من الخدمة.");
         return;
       }
-      navigate(CHECKOUT_PATHS.success, { replace: true, state: { confirmation: order } });
+      toast.success("تم استلام طلبك وهو قيد المعالجة");
+      // The order is placed: empty the cart (best effort, the order already exists).
+      queryClient.setQueryData<Cart>(cartKeys.detail(), (current) => current && { ...current, lines: [] });
+      void Promise.allSettled(cartItems.flatMap((item) => (item.id ? [cartApi.removeItem(item.id)] : []))).then(() =>
+        queryClient.invalidateQueries({ queryKey: cartKeys.all }),
+      );
+      void queryClient.invalidateQueries({ queryKey: ["account", "orders"] });
+      void queryClient.invalidateQueries({ queryKey: ordersKeys.all });
+      navigate(`${PROFILE_PATHS.account}?tab=orders`, { replace: true });
     } catch (error) {
       const info = describeCheckoutError(error, "تعذر تأكيد الطلب");
       if (info.resetQuote) {

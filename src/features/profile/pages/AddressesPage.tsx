@@ -1,3 +1,4 @@
+import { PROFILE_PATHS } from "../.routes/profile.paths";
 import { useState } from "react";
 import { toApiError } from "../../../shared/api/axiosError";
 import { useSearchParams } from "react-router";
@@ -42,6 +43,7 @@ export function AddressesPage() {
   return (
     <FeaturePage
       title="عناويني"
+      backTo={PROFILE_PATHS.account}
       description="احفظ عناوين التوصيل لتسريع الحجز."
     >
       <div className="addresses-layout">

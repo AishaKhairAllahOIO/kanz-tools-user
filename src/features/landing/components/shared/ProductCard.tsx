@@ -5,12 +5,11 @@ import { useCartDragStore } from "../../../booking/cart/dnd/cartDrag.store";
 import { CARD_LABELS } from "../../content/landing.content";
 import { FavoriteButton, type FavoriteTarget } from "./FavoriteButton";
 import { StarRating } from "./StarRating";
-import packagePhoto from "../../../../assets/landing/packages/package-photo.webp";
-import toolPhoto from "../../../../assets/landing/tools/tool-photo.webp";
+import { BoxIcon, WrenchIcon } from "../../../../shared/components/icons";
 import starPartial from "../../../../assets/landing/cards/star-partial.svg";
 import starFull from "../../../../assets/landing/cards/star-full.svg";
 
-const PHOTOS = { package: packagePhoto, tool: toolPhoto } as const;
+const PLACEHOLDER_ICON = { package: BoxIcon, tool: WrenchIcon } as const;
 
 const GHOST_SIZE = 112;
 
@@ -36,6 +35,8 @@ export interface ProductCardView {
   id: string;
   name: string;
   summary?: string;
+  /** Photo served by the backend (unit media). Cards without one show a neutral placeholder. */
+  image?: string;
   rating?: string;
   /** Package contents (chips) — packages only. */
   chips?: readonly string[];
@@ -54,15 +55,16 @@ export interface ProductCardView {
 }
 
 interface ProductCardProps {
-  variant: keyof typeof PHOTOS;
+  variant: keyof typeof PLACEHOLDER_ICON;
   card: ProductCardView;
 }
 
 /** One card for both the packages and the popular-tools rows. */
 export function ProductCard({ variant, card }: ProductCardProps) {
+  const Placeholder = PLACEHOLDER_ICON[variant];
   const startDrag = useCartDragStore((state) => state.start);
   const endDrag = useCartDragStore((state) => state.end);
-  const { name, summary, rating, chips, moreChip, saving, price, priceLabel, deposit } = card;
+  const { name, summary, image, rating, chips, moreChip, saving, price, priceLabel, deposit } = card;
 
   return (
     <article
@@ -83,7 +85,13 @@ export function ProductCard({ variant, card }: ProductCardProps) {
       } : undefined}
     >
       <div className="kt-card__media">
-        <img loading="lazy" decoding="async" className="kt-card__photo" src={PHOTOS[variant]} alt="" draggable={false} />
+        {image ? (
+          <img loading="lazy" decoding="async" className="kt-card__photo" src={image} alt="" draggable={false} />
+        ) : (
+          <span className="kt-card__placeholder" aria-hidden="true">
+            <Placeholder width={56} height={56} />
+          </span>
+        )}
         <FavoriteButton className="kt-card__favorite" favorite={card.favorite} />
       </div>
 

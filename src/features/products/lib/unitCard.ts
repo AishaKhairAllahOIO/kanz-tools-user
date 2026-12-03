@@ -17,6 +17,7 @@ export function unitToCard(unit: CatalogUnit): ProductCardView {
     favorite: unit.id ? { kind: "unit", id: unit.id } : undefined,
     name: unit.title ?? unit.variant?.name ?? "",
     summary: unit.description ?? unit.variant?.name,
+    image: unit.media?.find((item) => item.mediaType === "IMAGE" && item.url)?.url,
     price: daily ? formatMoney(daily) : undefined,
     priceLabel: DAILY_PRICE_LABEL,
     detailsTo: PRODUCT_PATHS.unitDetails.replace(":unitId", unit.id ?? ""),

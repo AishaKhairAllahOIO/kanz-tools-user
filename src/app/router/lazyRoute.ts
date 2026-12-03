@@ -4,7 +4,6 @@ import { ProtectedRoute } from "./guard/ProtectedRoute";
 
 type PageModule<K extends string> = Record<K, ComponentType>;
 
-/** Route-level code splitting: the page chunk loads on first navigation, the router keeps the old page meanwhile. */
 export function lazyPage<K extends string>(
   load: () => Promise<PageModule<K>>,
   exportName: K,

@@ -73,7 +73,6 @@ export const profileApiReal = {
     );
   },
 };
-import { USE_MOCK } from "@app/config/app.config";
-import { profileApiMock } from "../mock/api.mock";
+import { selectApi } from "@shared/api/selectApi";
 
-export const profileApi = USE_MOCK ? profileApiMock : profileApiReal;
+export const profileApi = selectApi(profileApiReal, () => import("../mock/api.mock").then((m) => m.profileApiMock));

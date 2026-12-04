@@ -6,10 +6,10 @@ import { CloseIcon, SearchIcon } from "@shared/components/icons";
 import { useCategories } from "@features/catalog/categories";
 import { useAddCartLine } from "@features/booking/cart";
 import { useAddToCartAndOpen } from "@features/booking/cart";
-import { CatalogFilter, ProductCard } from "@features/catalog";
+import { CatalogFilter } from "@features/catalog/components/CatalogFilter";
+import { ProductCard } from "@features/catalog/components/ProductCard";
 import { dailyPrice, unitToCard } from "../utils/unitCard";
 import { useCatalogUnits } from "../hooks/useCatalogUnits";
-import { ratingToCard, useUnitRatings } from "@features/reviews";
 import { useTranslation } from "react-i18next";
 
 function matchesSearch(text: string, term: string) {
@@ -43,7 +43,6 @@ export function ProductsPage() {
     : sort === "priceDesc" ? [...filtered].sort((a, b) => (price(b) === Infinity ? -1 : price(b)) - (price(a) === Infinity ? -1 : price(a)))
     : filtered;
   const isFiltered = Boolean(term || selectedCategory);
-  const ratings = useUnitRatings(units.map((unit) => unit.id ?? ""));
 
   function setParam(key: string, value: string) {
     const next = new URLSearchParams(searchParams);
@@ -113,13 +112,12 @@ export function ProductsPage() {
 
       {units.length > 0 && (
         <div className="catalog-grid">
-          {units.map((unit, index) => (
+          {units.map((unit) => (
             <ProductCard
               key={unit.id}
               variant="tool"
               card={{
                 ...unitToCard(unit),
-                ...ratingToCard(ratings[index]?.summary),
                 busy: cart.isPending,
                 onDropAdd: () => {
                   if (unit.id) quickAdd.mutate({ lineType: "CUSTOM", items: [{ unitId: unit.id }] });

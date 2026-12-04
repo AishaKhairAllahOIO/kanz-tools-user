@@ -69,7 +69,7 @@
 
 @media (hover: hover) {
   .kt-card:hover {
-    transform: translateY(-6px) scale(1.015);
+    transform: translateY(-2px);
   }
   .kt-steps__card:hover,
   .kt-features__card:hover,
@@ -91,10 +91,7 @@
   }
 
   .kt-card:hover .kt-card__photo {
-    transform: translate(-50%, calc(-50% - 6px)) scale(1.05);
-  }
-  .kt-card__button:hover {
-    transform: translateY(-2px);
+    transform: translate(-50%, -50%) scale(1.02);
   }
   .kt-steps__card:hover .kt-steps__badge,
   .kt-steps__card:hover .kt-steps__badge-art,

@@ -1,15 +1,15 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchCatalogUnits } from "@features/catalog";
+import { productsApi } from "@features/catalog/products/api/products.api";
+import { productsKeys } from "@features/catalog/products/api/products.keys";
 import type { PackageToolInfo } from "../utils/packageCard";
 
 /** Per variant: the tool's product name and the lowest daily rental price among its approved units. */
 export function usePackageToolInfo(enabled = true): ReadonlyMap<string, PackageToolInfo> {
   const { data } = useQuery({
-    queryKey: ["catalog", "units", "package-tool-info"],
-    queryFn: fetchCatalogUnits,
+    queryKey: productsKeys.units(),
+    queryFn: productsApi.getUnits,
     enabled,
-    staleTime: 60_000,
   });
   return useMemo(() => {
     const byVariant = new Map<string, PackageToolInfo>();
@@ -19,10 +19,15 @@ export function usePackageToolInfo(enabled = true): ReadonlyMap<string, PackageT
       const price = Number(unit.rentalPrices?.[0]?.amount);
       const current = byVariant.get(variantId);
       const name = unit.product?.name ?? unit.variant?.name ?? "";
-      const image = unit.media?.find((entry) => entry.mediaType === "IMAGE" && entry.url)?.url;
+      const urls = (unit.media ?? []).flatMap((entry) => (entry.mediaType === "IMAGE" && entry.url ? [entry.url] : []));
+      const image = urls[0];
+      const images = [...new Set([...(current?.images ?? []), ...urls])].slice(0, 4);
       byVariant.set(variantId, {
         name: current?.name || name,
         image: current?.image ?? image,
+        images,
+        ratingUnitId: current?.ratingUnitId ?? unit.id,
+        stock: (current?.stock ?? 0) + 1,
         dailyPrice: Number.isFinite(price) && price > 0 ? Math.min(current?.dailyPrice ?? price, price) : current?.dailyPrice,
       });
     }

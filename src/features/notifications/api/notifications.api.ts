@@ -21,6 +21,8 @@ export interface NotificationsPage {
 export const notificationsApi = {
   list: async (cursor?: string | null): Promise<NotificationsPage> =>
     unwrap(await axiosClient.get<ApiSuccess<NotificationsPage>>("/notifications", { params: { pageSize: 20, ...(cursor ? { cursor } : {}) } })),
+  unreadCount: async (): Promise<number> =>
+    unwrap(await axiosClient.get<ApiSuccess<NotificationsPage>>("/notifications", { params: { pageSize: 1 } })).unreadCount,
   markRead: async (id: string): Promise<void> => {
     await axiosClient.patch(`/notifications/${id}/read`);
   },

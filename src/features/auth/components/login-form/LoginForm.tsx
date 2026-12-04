@@ -18,7 +18,7 @@ import { AuthPasswordInput } from "../AuthPasswordInput";
 import { AuthPhoneInput } from "../AuthPhoneInput";
 import { AUTH_PATHS } from "@features/auth/routes/auth.paths";
 import { AUTH_CONSTANTS } from "@features/auth/types/auth.types";
-import { LANDING_PATHS } from "@features/landing/routes";
+import { LANDING_PATHS } from "@features/landing/routes/landing.paths";
 
 const FIELDS = ["phone", "password"] as const;
 

@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from "react";
 import { Navigate, useLocation } from "react-router";
 import { useSession } from "@features/auth";
-import { AUTH_PATHS } from "@features/auth/routes";
+import { AUTH_PATHS } from "@features/auth/routes/auth.paths";
 
 export function ProtectedRoute({ children }: PropsWithChildren) {
   const session = useSession();

@@ -5,10 +5,14 @@ import { StatePanel } from "@shared/components/StatePanel";
 import { PlusIcon, WrenchIcon } from "@shared/components/icons";
 import { formatMoney } from "@shared/utils/formatCurrency";
 import { AuthImage } from "@shared/ui/AuthImage";
-import { useMyUnits, useOwnerEarnings, usePublicationRequests } from "../hooks/useProvider";
+import { LazyConfirmDialog } from "@shared/ui/LazyConfirmDialog";
+import { toast } from "@shared/hooks/toast.store";
+import { toApiError } from "@shared/api/ErrorClient";
+import { useMyUnits, useOwnerEarnings, usePublicationRequests, useRetireUnit } from "../hooks/useProvider";
 import type { OwnUnit, PublicationRequest } from "../types/provider.types";
 import { PublishToolDialog } from "./PublishToolDialog";
-import { PRODUCT_PATHS } from "@features/catalog/products/routes";
+import { EditToolDialog, PriceChangeDialog } from "./ToolManageDialogs";
+import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
 import { useTranslation } from "react-i18next";
 
 type Tone = "wait" | "done" | "bad" | "active";
@@ -73,9 +77,11 @@ interface CardProps {
   reason?: string | null;
   /** Public page of the tool; only set once it is live for renters. */
   viewTo?: string;
+  /** Management buttons (edit / change price / retire) or a short note when none apply. */
+  actions?: React.ReactNode;
 }
 
-function ToolCard({ mediaId, name, price, stage, reason, viewTo }: CardProps) {
+function ToolCard({ mediaId, name, price, stage, reason, viewTo, actions }: CardProps) {
   const { t } = useTranslation();
   return (
     <li className={`tool-card tool-card--${stage.tone}`}>
@@ -92,6 +98,7 @@ function ToolCard({ mediaId, name, price, stage, reason, viewTo }: CardProps) {
         {t(`provider:stage.${stage.key}`)}
         {stage.key === "rejected" && reason && <><br />{t("provider:panel.rejectReason")}{" "}{reason}</>}
       </p>
+      {actions && <div className="tool-card__actions">{actions}</div>}
     </li>
   );
 }
@@ -102,6 +109,10 @@ export function MyToolsPanel() {
   const requests = usePublicationRequests();
   const earnings = useOwnerEarnings();
   const [publishing, setPublishing] = useState(false);
+  const [editing, setEditing] = useState<OwnUnit | null>(null);
+  const [pricing, setPricing] = useState<OwnUnit | null>(null);
+  const [retiring, setRetiring] = useState<OwnUnit | null>(null);
+  const retire = useRetireUnit();
 
   if (units.isPending || requests.isPending) return <PageSkeleton label={t("provider:panel.loading")} count={2} />;
   if (units.isError || requests.isError) {
@@ -114,6 +125,21 @@ export function MyToolsPanel() {
           <button className="kt-btn" type="button" onClick={() => { void units.refetch(); void requests.refetch(); }}>{t("provider:panel.retry")}</button>
         }
       />
+    );
+  }
+
+  function unitActions(unit: OwnUnit) {
+    if (unit.operationalStatus === "RETIRED") return null;
+    // Once the company holds the tool the backend refuses edit / retire / price change (UNIT_IN_COMPANY_CUSTODY).
+    if (unit.shipmentStatus === "RECEIVED") return <span className="tool-card__locked">{t("provider:manage.inCustody")}</span>;
+    return (
+      <>
+        <button type="button" className="tool-card__btn" onClick={() => setEditing(unit)}>{t("provider:manage.edit")}</button>
+        {unit.approvalStatus === "APPROVED" && (
+          <button type="button" className="tool-card__btn" onClick={() => setPricing(unit)}>{t("provider:manage.price")}</button>
+        )}
+        <button type="button" className="tool-card__btn tool-card__btn--danger" onClick={() => setRetiring(unit)}>{t("provider:manage.retire")}</button>
+      </>
     );
   }
 
@@ -178,6 +204,7 @@ export function MyToolsPanel() {
                 price={unit.rentalPrice}
                 stage={unitStage(unit)}
                 reason={unit.rejectionReason}
+                actions={unitActions(unit)}
                 viewTo={unit.approvalStatus === "APPROVED" && unit.shipmentStatus === "RECEIVED" && unit.operationalStatus === "ACTIVE"
                   ? PRODUCT_PATHS.unitDetails.replace(":unitId", unit.id)
                   : undefined}
@@ -194,6 +221,25 @@ export function MyToolsPanel() {
       </button>
 
       <PublishToolDialog open={publishing} onClose={() => setPublishing(false)} />
+      <EditToolDialog unit={editing} onClose={() => setEditing(null)} />
+      <PriceChangeDialog unit={pricing} onClose={() => setPricing(null)} />
+      <LazyConfirmDialog
+        open={Boolean(retiring)}
+        tone="danger"
+        title={t("provider:manage.retireTitle")}
+        description={t("provider:manage.retireText")}
+        confirmLabel={t("provider:manage.retireConfirm")}
+        loading={retire.isPending}
+        onCancel={() => setRetiring(null)}
+        onConfirm={() => {
+          if (!retiring) return;
+          retire.mutate(retiring.id, {
+            onSuccess: () => toast.success(t("provider:manage.retired")),
+            onError: (error) => toast.error(toApiError(error).message || t("provider:manage.retireFailed")),
+            onSettled: () => setRetiring(null),
+          });
+        }}
+      />
     </div>
   );
 }

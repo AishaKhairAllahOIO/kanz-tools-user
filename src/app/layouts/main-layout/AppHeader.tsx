@@ -1,13 +1,14 @@
 import type { CSSProperties, MouseEvent } from "react";
 import { Link, useLocation } from "react-router";
 import { useSession } from "@features/auth";
-import { LANDING_PATHS } from "@features/landing/routes";
-import { AUTH_PATHS } from "@features/auth/routes";
-import { CART_PATHS } from "@features/booking/cart/routes";
-import { NOTIFICATIONS_PATHS } from "@features/notifications/routes";
+import { LANDING_PATHS } from "@features/landing/routes/landing.paths";
+import { AUTH_PATHS } from "@features/auth/routes/auth.paths";
+import { CART_PATHS } from "@features/booking/cart/routes/cart.paths";
+import { NOTIFICATIONS_PATHS } from "@features/notifications/routes/notifications.paths";
 import { LANDING_SECTIONS, scrollToSection, useActiveLandingSection } from "./sectionScroll";
-import { PROFILE_PATHS } from "@features/profile/routes";
+import { PROFILE_PATHS } from "@features/profile/routes/profile.paths";
 import { CartBadge } from "@features/booking/cart";
+import { NotificationsBadge } from "@features/notifications/components/NotificationsBadge";
 import userIcon from "@assets/header/header-user.svg";
 import cartIcon from "@assets/header/header-cart.svg";
 import { useTranslation } from "react-i18next";
@@ -29,6 +30,10 @@ const NAV_LINKS = [
 ] as const;
 
 const CATALOG_PREFIXES = ["/products", "/variants", "/units", "/categories"];
+const PACKAGES_PREFIXES = ["/packages"];
+
+const underPrefix = (pathname: string, prefixes: readonly string[]) =>
+  prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
 type IconKey = "profile" | "notifications" | "cart";
 
@@ -37,10 +42,11 @@ export function AppHeader() {
   const session = useSession();
   const { pathname } = useLocation();
   const isLandingPage = pathname === LANDING_PATHS.home;
-  const isCatalogPage = CATALOG_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const isCatalogPage = underPrefix(pathname, CATALOG_PREFIXES);
+  const isPackagesPage = underPrefix(pathname, PACKAGES_PREFIXES);
   const spy = useActiveLandingSection(isLandingPage);
   const onAuthPage = (Object.values(AUTH_PATHS) as string[]).includes(pathname);
-  const activeNav = isLandingPage ? spy : isCatalogPage ? "catalog" : onAuthPage ? "home" : null;
+  const activeNav = isLandingPage ? spy : isCatalogPage ? "catalog" : isPackagesPage ? "packages" : onAuthPage ? "home" : null;
 
   const activeIcon: IconKey | null = pathname.startsWith(CART_PATHS.cart)
     ? "cart"
@@ -89,6 +95,7 @@ export function AppHeader() {
                 aria-current={activeIcon === "notifications" ? "page" : undefined}
               >
                 <span className="kt-header__icon kt-header__icon--bell" aria-hidden="true" />
+                <NotificationsBadge enabled={Boolean(session)} />
               </Link>
               <Link
                 className={iconSlot("cart")}

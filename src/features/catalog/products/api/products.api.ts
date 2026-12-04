@@ -1,5 +1,5 @@
 import type { CatalogUnit, Product } from "../types/product.types";
-import { fetchCatalogUnits, unitsToProducts } from "@features/catalog";
+import { fetchCatalogUnits, unitsToProducts } from "@features/catalog/api/catalog.api";
 
 export interface ProductsParams {
   categoryId?: string;
@@ -15,7 +15,6 @@ export const productsApiReal = {
       : products;
   },
 };
-import { USE_MOCK } from "@app/config/app.config";
-import { productsApiMock } from "../mock/products.api.mock";
+import { selectApi } from "@shared/api/selectApi";
 
-export const productsApi = USE_MOCK ? productsApiMock : productsApiReal;
+export const productsApi = selectApi(productsApiReal, () => import("../mock/products.api.mock").then((m) => m.productsApiMock));

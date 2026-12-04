@@ -295,3 +295,10 @@
   opacity: 0.6;
   cursor: progress;
 }
+
+
+.kt-card__actions--stack { flex-wrap: wrap; }
+.kt-card__actions--stack .kt-card__button--solid { flex: 1 1 100%; }
+.kt-card__actions--stack .kt-card__button--outline { flex: 1 1 0; }
+.kt-card__button--danger { flex: 1 1 0; padding-inline: 16px; border-color: #f0c4d2; background: #fff; color: #d6336c; cursor: pointer; }
+.kt-card__button--danger:hover { background: #fdecf2; }

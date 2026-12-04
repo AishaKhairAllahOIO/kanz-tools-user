@@ -110,7 +110,6 @@ export const authApiReal = {
     )),
 };
 
-import { USE_MOCK } from "@app/config/app.config";
-import { authApiMock } from "../mock/api.mock";
+import { selectApi } from "@shared/api/selectApi";
 
-export const authApi = USE_MOCK ? authApiMock : authApiReal;
+export const authApi = selectApi(authApiReal, () => import("../mock/api.mock").then((m) => m.authApiMock));

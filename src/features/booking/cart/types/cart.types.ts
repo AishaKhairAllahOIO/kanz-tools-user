@@ -1,6 +1,6 @@
-import type { CatalogUnit } from "@features/catalog/products";
+import type { CatalogUnit } from "@features/catalog/products/types/product.types";
 import type { Money } from "@shared/utils/formatCurrency";
-import type { Package } from "@features/catalog/packages";
+import type { Package } from "@features/catalog/packages/types/package.types";
 
 export interface CartLineItemInput {
   unitId: string;
@@ -9,6 +9,8 @@ export interface CartLineItemInput {
 export interface CartLineInput {
   lineType: "CURATED" | "CUSTOM";
   packageId?: string;
+  /** The package is one the client saved (`/account/packages`), not a curated one. */
+  customPackage?: boolean;
   items?: CartLineItemInput[];
   rentalStart?: string;
   rentalEnd?: string;

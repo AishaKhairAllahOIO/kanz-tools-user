@@ -1,4 +1,4 @@
-import type { Money } from "@features/catalog/products";
+import type { Money } from "@features/catalog/products/types/product.types";
 
 export interface Package {
   id?: string;

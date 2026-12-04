@@ -38,7 +38,6 @@ export const checkoutApiReal = {
       ),
     )),
 };
-import { USE_MOCK } from "@app/config/app.config";
-import { checkoutApiMock } from "../mock/api.mock";
+import { selectApi } from "@shared/api/selectApi";
 
-export const checkoutApi = USE_MOCK ? checkoutApiMock : checkoutApiReal;
+export const checkoutApi = selectApi(checkoutApiReal, () => import("../mock/api.mock").then((m) => m.checkoutApiMock));

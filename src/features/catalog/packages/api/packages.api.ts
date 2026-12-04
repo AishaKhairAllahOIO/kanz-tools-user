@@ -1,12 +1,11 @@
 import type { Package } from "../types/package.types";
-import { fetchPackage, fetchPackages } from "@features/catalog";
+import { fetchPackage, fetchPackages } from "@features/catalog/api/catalog.api";
 
 export const packagesApiReal = {
   getAll: async (): Promise<Package[]> => fetchPackages(),
 
   getById: async (packageId: string): Promise<Package> => fetchPackage(packageId),
 };
-import { USE_MOCK } from "@app/config/app.config";
-import { packagesApiMock } from "../mock/api.mock";
+import { selectApi } from "@shared/api/selectApi";
 
-export const packagesApi = USE_MOCK ? packagesApiMock : packagesApiReal;
+export const packagesApi = selectApi(packagesApiReal, () => import("../mock/api.mock").then((m) => m.packagesApiMock));

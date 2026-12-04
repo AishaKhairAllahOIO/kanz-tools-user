@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { AUTH_PATHS } from "@features/auth/routes";
+import { AUTH_PATHS } from "@features/auth/routes/auth.paths";
 import { useLogout } from "@features/auth";
 import { CameraIcon, CopyIcon, EditUserIcon, PhoneIcon } from "@shared/components/icons";
 import { LazyConfirmDialog } from "@shared/ui/LazyConfirmDialog";
@@ -57,8 +57,19 @@ export function ProfileHero({ profile, onEdit }: { profile: ProfileUser; onEdit:
       <div className="profile-hero__actions">
         <button className="profile-hero__edit" type="button" onClick={onEdit}>{t("profile:hero.edit")}<EditUserIcon width={24} height={24} />
         </button>
-        <button className="profile-hero__logout" type="button" disabled={logout.isPending} onClick={() => setConfirmingLogout(true)}>
-          {t("profile:hero.logout")}
+        <button
+          className="profile-hero__logout"
+          type="button"
+          disabled={logout.isPending}
+          title={t("profile:hero.logout")}
+          aria-label={t("profile:hero.logout")}
+          onClick={() => setConfirmingLogout(true)}
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <path d="M16 17l5-5-5-5" />
+            <path d="M21 12H9" />
+          </svg>
         </button>
       </div>
       <LazyConfirmDialog

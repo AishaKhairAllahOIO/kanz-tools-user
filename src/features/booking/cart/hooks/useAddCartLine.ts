@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router";
-import { AUTH_PATHS } from "@features/auth/routes";
+import { AUTH_PATHS } from "@features/auth/routes/auth.paths";
 import { useSession } from "@features/auth";
 import { toast } from "@shared/hooks/toast.store";
 import { cartKeys } from "../api/cart.keys";

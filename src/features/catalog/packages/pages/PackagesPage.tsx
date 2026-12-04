@@ -5,12 +5,13 @@ import { StatePanel } from "@shared/components/StatePanel";
 import { CloseIcon, SearchIcon } from "@shared/components/icons";
 import { useAddCartLine } from "@features/booking/cart";
 import { useAddToCartAndOpen } from "@features/booking/cart";
-import { CatalogFilter, ProductCard } from "@features/catalog";
+import { CatalogFilter } from "@features/catalog/components/CatalogFilter";
+import { ProductCard } from "@features/catalog/components/ProductCard";
 import { usePackages } from "../hooks/usePackages";
 import { usePackageToolInfo } from "../hooks/usePackageToolInfo";
-import { usePackageRatings } from "../hooks/usePackageRatings";
 import { packageToCard } from "../utils/packageCard";
-import { ratingToCard } from "@features/reviews";
+import { Link } from "react-router";
+import { CUSTOM_PACKAGE_PATHS } from "../custom/routes/custom.paths";
 import { useTranslation } from "react-i18next";
 
 export function PackagesPage() {
@@ -20,7 +21,6 @@ export function PackagesPage() {
   const search = searchParams.get("search") ?? "";
   const packagesQuery = usePackages();
   const toolInfo = usePackageToolInfo();
-  const ratingOf = usePackageRatings(packagesQuery.data ?? []);
   const cart = useAddToCartAndOpen();
   const quickAdd = useAddCartLine();
 
@@ -51,7 +51,11 @@ export function PackagesPage() {
 
   return (
     <main className="kt-scope kt-page products-page">
-      <h1 className="products-page__title">{t("catalog:packages.title")}</h1>
+      <div className="products-page__head">
+        <h1 className="products-page__title">{t("catalog:packages.title")}</h1>
+        <Link className="kt-btn products-page__action" to={CUSTOM_PACKAGE_PATHS.create}>{t("catalog:custom.cta.create")}</Link>
+      </div>
+
 
       <div className="products-toolbar">
       <CatalogFilter
@@ -106,7 +110,6 @@ export function PackagesPage() {
               variant="package"
               card={{
                 ...packageToCard(item, toolInfo),
-                ...ratingToCard(ratingOf(item)),
                 busy: cart.isPending,
                 onDropAdd: () => {
                   if (item.id) quickAdd.mutate({ lineType: "CURATED", packageId: item.id });

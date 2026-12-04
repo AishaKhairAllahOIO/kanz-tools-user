@@ -6,8 +6,9 @@ import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { StatePanel } from "@shared/components/StatePanel";
 import { FavoritesList } from "@features/favorites";
 import { AddressesPanel } from "@features/profile/addresses";
-import { HeartIcon, PinIcon, ReceiptIcon, WrenchIcon } from "@shared/components/icons";
+import { BoxIcon, HeartIcon, PinIcon, ReceiptIcon, WrenchIcon } from "@shared/components/icons";
 import { MyToolsPanel } from "@features/provider";
+import { CustomPackagesPanel } from "@features/catalog/packages/custom";
 import { OrdersPanel } from "@features/orders";
 import { EditProfileDialog } from "../components/EditProfileDialog";
 import { ProfileHero } from "../components/ProfileHero";
@@ -16,6 +17,7 @@ import { t as translate } from "@shared/i18n";
 
 const TABS = [
   { id: "orders", label: translate("profile:tabs.orders"), Icon: ReceiptIcon },
+  { id: "packages", label: translate("profile:tabs.packages"), Icon: BoxIcon },
   { id: "tools", label: translate("profile:tabs.tools"), Icon: WrenchIcon },
   { id: "favorites", label: translate("profile:tabs.favorites"), Icon: HeartIcon },
   { id: "addresses", label: translate("profile:tabs.addresses"), Icon: PinIcon },
@@ -88,6 +90,7 @@ export function ProfilePage() {
 
           <div id={`profile-panel-${tab}`} role="tabpanel" aria-labelledby={`profile-tab-${tab}`} className="profile-panel">
             {tab === "orders" && <OrdersPanel />}
+            {tab === "packages" && <CustomPackagesPanel />}
             {tab === "tools" && <MyToolsPanel />}
             {tab === "favorites" && <FavoritesList />}
             {tab === "addresses" && <AddressesPanel />}

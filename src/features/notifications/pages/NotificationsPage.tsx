@@ -3,10 +3,11 @@ import { FeaturePage } from "@shared/components/FeaturePage";
 import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { StatePanel } from "@shared/components/StatePanel";
 import { formatDateTime } from "@features/orders";
-import { orderDetailsPath, ORDERS_PATHS } from "@features/orders/routes";
+import { orderDetailsPath, ORDERS_PATHS } from "@features/orders/routes/orders.paths";
 import { useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from "../hooks/useNotifications";
 import type { AppNotification } from "../api/notifications.api";
 import { useTranslation } from "react-i18next";
+import { usePushPermission } from "../hooks/usePush";
 
 export function NotificationsPage() {
   const { t } = useTranslation();
@@ -14,8 +15,14 @@ export function NotificationsPage() {
   const query = useNotifications();
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
+  const push = usePushPermission();
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
   const unread = query.data?.pages[0]?.unreadCount ?? 0;
+
+  const titleOf = (item: AppNotification) =>
+    item.notificationType ? t(`notifications:types.${item.notificationType}.title`, { defaultValue: item.title }) : item.title;
+  const bodyOf = (item: AppNotification) =>
+    item.notificationType ? t(`notifications:types.${item.notificationType}.body`, { defaultValue: item.body ?? "" }) : item.body;
 
   function open(item: AppNotification) {
     if (!item.isRead) markRead.mutate(item.id);
@@ -23,7 +30,18 @@ export function NotificationsPage() {
   }
 
   return (
-    <FeaturePage title={t("notifications:title")} description={t("notifications:subtitle")}>
+    <FeaturePage
+      title={t("notifications:title")}
+      description={t("notifications:subtitle")}
+      headAction={items.length > 0 && unread > 0 ? <button type="button" className="notif-readall" disabled={markAll.isPending} onClick={() => markAll.mutate()}>{t("notifications:markAllRead", { count: unread })}</button> : undefined}
+    >
+      {push.state === "default" && (
+        <div className="notif-push">
+          <span>{t("notifications:push.prompt")}</span>
+          <button type="button" className="kt-btn" disabled={push.busy} onClick={() => void push.enable()}>{t("notifications:push.enable")}</button>
+        </div>
+      )}
+      {push.state === "denied" && <p className="notif-push notif-push--note">{t("notifications:push.denied")}</p>}
       {query.isPending && <PageSkeleton label={t("notifications:loading")} count={3} />}
       {query.isError && (
         <StatePanel
@@ -44,17 +62,14 @@ export function NotificationsPage() {
 
       {items.length > 0 && (
         <>
-          {unread > 0 && (
-            <button type="button" className="kt-btn kt-btn--outline notif-readall" disabled={markAll.isPending} onClick={() => markAll.mutate()}>{t("notifications:markAllRead", { count: unread })}</button>
-          )}
           <ul className="notif-list">
             {items.map((item) => (
               <li key={item.id}>
                 <button type="button" className={`notif-item${item.isRead ? "" : " is-unread"}`} onClick={() => open(item)}>
                   <span className="notif-item__dot" aria-hidden="true" />
                   <span className="notif-item__text">
-                    <strong>{item.title}</strong>
-                    {item.body && <span>{item.body}</span>}
+                    <strong>{titleOf(item)}</strong>
+                    {bodyOf(item) && <span>{bodyOf(item)}</span>}
                     <time dateTime={item.createdAt}>{formatDateTime(item.createdAt)}</time>
                   </span>
                 </button>

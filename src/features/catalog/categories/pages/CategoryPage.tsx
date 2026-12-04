@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router";
 import { FeaturePage } from "@shared/components/FeaturePage";
-import { PRODUCT_PATHS } from "@features/catalog/products/routes";
+import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
 import { useProducts } from "@features/catalog/products";
 import { useCategory } from "../hooks/useCategory";
 import { LoadingState } from "@shared/components/LoadingState";

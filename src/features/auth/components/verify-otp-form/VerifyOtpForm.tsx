@@ -15,7 +15,7 @@ import { Button } from "@shared/ui/Button";
 import { useSessionStore } from "@features/auth/store/auth.store";
 import { formatCountdown, maskPhone } from "@features/auth/utils/phone";
 import { AUTH_PATHS } from "@features/auth/routes/auth.paths";
-import { LANDING_PATHS } from "@features/landing/routes";
+import { LANDING_PATHS } from "@features/landing/routes/landing.paths";
 
 interface VerifyOtpFormProps {
   phone: string;

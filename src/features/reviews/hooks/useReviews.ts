@@ -1,8 +1,8 @@
 import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { USE_MOCK } from "@app/config/app.config";
 import { reviewsApi } from "../api/reviews.api";
-import { toRatingSummary } from "../utils/rating";
-import type { CreateReviewInput, UnitReview } from "../types/review.types";
+import { combineRatings, toRatingSummary } from "../utils/rating";
+import type { CreateReviewInput, RatingSummary, UnitReview } from "../types/review.types";
 
 export const reviewsKeys = {
   all: ["reviews"] as const,
@@ -21,17 +21,18 @@ export function useUnitReviews(unitId: string) {
   });
 }
 
-export function useUnitRatings(unitIds: readonly string[]) {
-  const results = useQueries({
+/** Weighted mean rating of the given units; the per-unit requests only start once `enabled` (e.g. card in view). */
+export function useCombinedRating(unitIds: readonly string[], enabled = true): RatingSummary | null {
+  return useQueries({
     queries: unitIds.map((unitId) => ({
       queryKey: reviewsKeys.unitSummary(unitId),
       queryFn: async () => toRatingSummary(await reviewsApi.forUnit(unitId, { pageSize: 1 })),
-      enabled: Boolean(unitId) && !USE_MOCK,
+      enabled: enabled && Boolean(unitId) && !USE_MOCK,
       staleTime: 60_000,
       retry: false,
     })),
+    combine: (results) => combineRatings(results.map((result) => result.data)),
   });
-  return unitIds.map((unitId, index) => ({ unitId, summary: results[index]?.data ?? null }));
 }
 
 export function useMyReviews(enabled = true) {

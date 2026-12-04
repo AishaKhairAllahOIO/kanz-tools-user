@@ -6,21 +6,19 @@ import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { formatDate } from "@shared/utils/formatDate";
 import { formatMoney } from "@shared/utils/formatCurrency";
 import { orderDetailsPath } from "../routes/orders.paths";
-import { PRODUCT_PATHS } from "@features/catalog/products/routes";
+import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
 import type { OrderStatus } from "../types/order.types";
 import { StatusChip } from "./StatusChip";
 import { ORDER_STATUS_LABEL } from "../utils/orderStatus";
 import { useOrders } from "../hooks/useOrders";
 import { useTranslation } from "react-i18next";
 import { t as translate } from "@shared/i18n";
-import { Select } from "@shared/ui/Select";
 
 const FILTERS: ReadonlyArray<{ id: OrderStatus | "ALL"; label: string }> = [
   { id: "ALL", label: translate("orders:filter.all") },
-  { id: "PENDING", label: ORDER_STATUS_LABEL.PENDING },
   { id: "IN_RENTAL", label: ORDER_STATUS_LABEL.IN_RENTAL },
+  { id: "PENDING", label: ORDER_STATUS_LABEL.PENDING },
   { id: "CLOSED", label: ORDER_STATUS_LABEL.CLOSED },
-  { id: "CANCELLED", label: ORDER_STATUS_LABEL.CANCELLED },
 ];
 
 export function OrdersPanel() {
@@ -51,16 +49,18 @@ export function OrdersPanel() {
   }
   return (
     <>
-      <div className="opanel-filter">
-        <span className="opanel-filter__label">{t("orders:panel.filterLabel")}</span>
-        <div className="opanel-filter__control">
-          <Select
-            label={t("orders:panel.filterLabel")}
-            value={filter}
-            onChange={(value) => setFilter(value as OrderStatus | "ALL")}
-            options={FILTERS.map((item) => ({ value: item.id, label: item.label }))}
-          />
-        </div>
+      <div className="opanel-filters" role="group" aria-label={t("orders:panel.filterLabel")}>
+        {FILTERS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`opanel-filters__btn${filter === item.id ? " is-active" : ""}`}
+            aria-pressed={filter === item.id}
+            onClick={() => setFilter(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
       {orders.length === 0 && (
         <StatePanel variant="empty" title={t("orders:panel.noMatchTitle")} description={t("orders:panel.noMatchHint")} />

@@ -21,8 +21,3 @@ export function combineRatings(summaries: ReadonlyArray<RatingSummary | null | u
   }
   return count > 0 ? { average: sum / count, count } : null;
 }
-
-/** The two card fields (text + star value) for a summary, or nothing while there are no reviews. */
-export function ratingToCard(summary: RatingSummary | null | undefined): { rating?: string; ratingValue?: number } {
-  return summary ? { rating: formatRating(summary.average), ratingValue: summary.average } : {};
-}

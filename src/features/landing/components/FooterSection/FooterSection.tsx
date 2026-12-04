@@ -1,12 +1,15 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
+import { LazyConfirmDialog } from "@shared/ui/LazyConfirmDialog";
 import { useSession } from "@features/auth";
 import { useLogout } from "@features/auth";
-import { INFO_PATHS } from "@features/info/routes";
+import { INFO_PATHS } from "@features/info/routes/info.paths";
 import { FOOTER_CONTENT, type FooterLinkItem } from "@features/landing/utils/landing.content";
-import { AUTH_PATHS } from "@features/auth/routes";
-import { PACKAGE_PATHS } from "@features/catalog/packages/routes";
-import { PRODUCT_PATHS } from "@features/catalog/products/routes";
-import { PROFILE_PATHS } from "@features/profile/routes";
+import { AUTH_PATHS } from "@features/auth/routes/auth.paths";
+import { PACKAGE_PATHS } from "@features/catalog/packages/routes/packages.paths";
+import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
+import { PROFILE_PATHS } from "@features/profile/routes/profile.paths";
 import logo from "@assets/shared/kanz-logo.svg";
 import mailIcon from "@assets/landing/footer/mail.svg";
 import phoneIcon from "@assets/landing/footer/phone.svg";
@@ -16,7 +19,7 @@ import facebookIcon from "@assets/landing/footer/facebook.svg";
 import instagramIcon from "@assets/landing/footer/instagram.svg";
 
 const FOOTER_TARGETS: Record<string, string> = {
-  faq: "/#landing-faq",
+  faq: INFO_PATHS.faq,
   login: AUTH_PATHS.login,
   register: AUTH_PATHS.register,
   helpCenter: INFO_PATHS.help,
@@ -55,12 +58,14 @@ export function FooterSection() {
   const session = useSession();
   const navigate = useNavigate();
   const logout = useLogout();
+  const { t } = useTranslation();
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
   const handleLogout = () => {
     if (!session) {
       navigate(AUTH_PATHS.login);
       return;
     }
-    logout.mutate(undefined, { onSettled: () => navigate(AUTH_PATHS.login, { replace: true }) });
+    setConfirmingLogout(true);
   };
 
   return (
@@ -147,12 +152,28 @@ export function FooterSection() {
             <button type="button" className="kt-footer__social-button" aria-label="Facebook">
               <img loading="lazy" decoding="async" src={facebookIcon} width={16} height={16} alt="" />
             </button>
-            <button type="button" className="kt-footer__social-button" aria-label="Instagram">
+            <a
+              className="kt-footer__social-button"
+              href="https://www.instagram.com/kanztoolz?utm_source=qr&dmpr=cXk2d2ExMHR1MGdn"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+            >
               <img loading="lazy" decoding="async" src={instagramIcon} width={16} height={16} alt="" />
-            </button>
+            </a>
           </div>
         </div>
       </div>
+      <LazyConfirmDialog
+        open={confirmingLogout}
+        tone="danger"
+        title={t("profile:hero.logoutConfirm.title")}
+        description={t("profile:hero.logoutConfirm.description")}
+        confirmLabel={t("profile:hero.logoutConfirm.confirm")}
+        loading={logout.isPending}
+        onCancel={() => setConfirmingLogout(false)}
+        onConfirm={() => logout.mutate(undefined, { onSettled: () => { setConfirmingLogout(false); navigate(AUTH_PATHS.login, { replace: true }); } })}
+      />
     </footer>
   );
 }

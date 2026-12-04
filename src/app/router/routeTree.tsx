@@ -5,7 +5,7 @@ import { AuthLayout } from "../layouts/auth-layout/AuthLayout";
 import { NotFoundPage } from "@shared/components/NotFoundPage";
 import { authRoutes } from "@features/auth/routes";
 import { landingRoutes } from "@features/landing/routes";
-import { LANDING_PATHS } from "@features/landing/routes";
+import { LANDING_PATHS } from "@features/landing/routes/landing.paths";
 import { packageRoutes } from "@features/catalog/packages/routes";
 import { cartRoutes } from "@features/booking/cart/routes";
 import { checkoutRoutes } from "@features/booking/checkout/routes";

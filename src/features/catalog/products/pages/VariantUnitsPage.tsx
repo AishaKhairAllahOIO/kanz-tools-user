@@ -3,8 +3,7 @@ import { FeaturePage } from "@shared/components/FeaturePage";
 import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { StatePanel } from "@shared/components/StatePanel";
 import { useAddToCartAndOpen } from "@features/booking/cart";
-import { ProductCard } from "@features/catalog";
-import { formatRating, useUnitRatings } from "@features/reviews";
+import { ProductCard } from "@features/catalog/components/ProductCard";
 import { PRODUCT_PATHS } from "../routes/products.paths";
 import { unitToCard } from "../utils/unitCard";
 import { useVariantUnits } from "../hooks/useVariantUnits";
@@ -16,7 +15,6 @@ export function VariantUnitsPage() {
   const unitsQuery = useVariantUnits(variantId ?? "");
   const cart = useAddToCartAndOpen();
   const units = unitsQuery.data ?? [];
-  const ratings = useUnitRatings(units.map((unit) => unit.id ?? ""));
   const first = units[0];
 
   return (
@@ -46,14 +44,12 @@ export function VariantUnitsPage() {
 
       {units.length > 0 && (
         <div className="catalog-grid">
-          {units.map((unit, index) => (
+          {units.map((unit) => (
             <ProductCard
               key={unit.id}
               variant="tool"
               card={{
                 ...unitToCard(unit),
-                rating: ratings[index]?.summary ? formatRating(ratings[index]!.summary!.average) : undefined,
-                ratingValue: ratings[index]?.summary?.average,
                 busy: cart.isPending,
                 onAdd: () => {
                   if (unit.id) void cart.add({ lineType: "CUSTOM", items: [{ unitId: unit.id }] });

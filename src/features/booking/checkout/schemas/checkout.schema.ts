@@ -65,6 +65,6 @@ export const checkoutOrderConfirmationSchema = z.object({
     method: z.enum(["CASH", "ONLINE_MOCK"]),
     amount: z.string(),
     currency: z.literal("SYP"),
-    status: z.literal("PENDING"),
+    status: z.enum(["PENDING", "PAID", "FAILED"]),
   }),
 });

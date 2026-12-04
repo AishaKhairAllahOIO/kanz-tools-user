@@ -1,5 +1,5 @@
 import type { Package } from "../types/package.types";
-import type { ProductCardView } from "@features/catalog";
+import type { ProductCardView } from "@features/catalog/components/ProductCard";
 import { t } from "@shared/i18n";
 import { formatMoney } from "@shared/utils/formatCurrency";
 import { PACKAGE_PATHS } from "../routes/packages.paths";
@@ -11,6 +11,12 @@ export interface PackageToolInfo {
   dailyPrice?: number;
   /** Photo of one of the variant's units (packages have no public image of their own). */
   image?: string;
+  /** Up to a few photos of the variant's units, for the package gallery. */
+  images?: readonly string[];
+  /** One unit per variant is enough to estimate the package rating without a request per unit. */
+  ratingUnitId?: string;
+  /** How many bookable units of this variant exist (caps the quantity of a custom package line). */
+  stock?: number;
 }
 
 export function packageToolsCount(item: Package): number {
@@ -24,12 +30,14 @@ export function packageToCard(item: Package, tools?: ReadonlyMap<string, Package
   const priced = lines.length > 0 && lines.every(({ info }) => info?.dailyPrice !== undefined);
   const total = priced ? lines.reduce((sum, { line, info }) => sum + (info?.dailyPrice ?? 0) * line.quantity, 0) : 0;
   const image = lines.map(({ info }) => info?.image).find(Boolean);
+  const ratingUnitIds = lines.flatMap(({ info }) => (info?.ratingUnitId ? [info.ratingUnitId] : []));
   const hiddenTools = Math.max(0, lines.length - VISIBLE_TOOL_CHIPS);
   return {
     id: item.id ?? item.name ?? "",
     favorite: item.id ? { kind: "package", id: item.id } : undefined,
     name: item.name ?? "",
     image,
+    ratingUnitIds: ratingUnitIds.length ? ratingUnitIds : undefined,
     summary: item.description || (toolsCount ? t("catalog:packages.toolsCount", { count: toolsCount }) : undefined),
     chips: names.length
       ? names.slice(0, VISIBLE_TOOL_CHIPS)

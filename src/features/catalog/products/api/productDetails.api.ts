@@ -2,11 +2,7 @@ import type {
   CatalogUnit,
   ProductDetails,
 } from "../types/product.types";
-import {
-  fetchCatalogUnit,
-  fetchCatalogUnits,
-  unitsToProductDetails,
-} from "@features/catalog";
+import { fetchCatalogUnit, fetchCatalogUnits, unitsToProductDetails } from "@features/catalog/api/catalog.api";
 
 export const productDetailsApiReal = {
   getProduct: async (productId: string): Promise<ProductDetails> =>
@@ -17,9 +13,6 @@ export const productDetailsApiReal = {
 
   getUnit: async (unitId: string): Promise<CatalogUnit> => fetchCatalogUnit(unitId),
 };
-import { USE_MOCK } from "@app/config/app.config";
-import { productDetailsApiMock } from "../mock/productDetails.api.mock";
+import { selectApi } from "@shared/api/selectApi";
 
-export const productDetailsApi = USE_MOCK
-  ? productDetailsApiMock
-  : productDetailsApiReal;
+export const productDetailsApi = selectApi(productDetailsApiReal, () => import("../mock/productDetails.api.mock").then((m) => m.productDetailsApiMock));

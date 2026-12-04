@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { BANNERS_CONTENT, type BannerSegment } from "@features/landing/utils/landing.content";
-import { PRODUCT_PATHS } from "@features/catalog/products/routes";
+import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
 import toolsPhoto from "@assets/landing/hero/tools.webp";
 import sparks from "@assets/landing/banners/banner-sparks.webp";
 import grinder from "@assets/landing/banners/banner-grinder.webp";

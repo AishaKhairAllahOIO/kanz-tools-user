@@ -29,6 +29,7 @@
 @import "./pages/account.css";
 @import "./pages/addresses.css";
 @import "./pages/orders.css";
+@import "./pages/info.css";
 @import "./pages/reviews.css";
 @import "./shared/feedback.css";
 @import "./landing/reveal.css";

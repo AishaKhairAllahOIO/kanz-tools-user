@@ -1,7 +1,9 @@
-import { getCartPeriod } from "../utils/cartPeriod.store";
+import { placeholderPeriod, useCartPeriodStore } from "../utils/cartPeriod.store";
+import { toApiError } from "@shared/api/ErrorClient";
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
 import type { ApiSuccess } from "@shared/api/api.types";
-import { fetchCatalogUnits, fetchPackage } from "@features/catalog";
+import { fetchCatalogUnits, fetchPackage } from "@features/catalog/api/catalog.api";
+import { customPackagesApi } from "@features/catalog/packages/custom/api/customPackages.api";
 import { CART_ENDPOINTS } from "./cart.endpoints";
 import type { Cart, CartLineInput, CartItemUpdate, TechnicianRequest } from "../types/cart.types";
 
@@ -77,16 +79,34 @@ export const cartApiReal = {
   get: getCart,
 
   addLine: async (payload: CartLineInput): Promise<Cart> => {
-    const shared = getCartPeriod();
-    const period = {
-      rentalStart: payload.rentalStart ?? shared.start,
-      rentalEnd: payload.rentalEnd ?? shared.end,
+    const current = await getCart();
+    const inCart = new Set((current.lines ?? []).flatMap((line) => (line.items ?? []).map((item) => item.unitId)));
+    // Adding never uses a real period: the client sets it in the cart/checkout, where availability is checked.
+    useCartPeriodStore.setState({ chosen: false });
+    const periodAt = (yearShift: number) => {
+      const fallback = placeholderPeriod(inCart.size, yearShift);
+      return {
+        rentalStart: payload.rentalStart ?? fallback.start,
+        rentalEnd: payload.rentalEnd ?? fallback.end,
+      };
+    };
+    /** Placeholder windows that hit an existing booking slide a year ahead (a few tries); a real period never retries. */
+    const send = async (post: (period: { rentalStart: string; rentalEnd: string }) => Promise<unknown>) => {
+      const tries = payload.rentalStart ? 1 : 5;
+      for (let n = 0; n < tries; n += 1) {
+        try {
+          await post(periodAt(n));
+          return;
+        } catch (error) {
+          if (n === tries - 1 || toApiError(error).code !== "UNIT_NOT_AVAILABLE") throw error;
+        }
+      }
     };
 
     if (payload.lineType === "CURATED") {
       if (!payload.packageId) throw new Error(t("cart:errors.packageMissing"));
       const [pkg, units] = await Promise.all([
-        fetchPackage(payload.packageId),
+        payload.customPackage ? customPackagesApi.get(payload.packageId) : fetchPackage(payload.packageId),
         fetchCatalogUnits(),
       ]);
       const used = new Set<string>();
@@ -106,16 +126,18 @@ export const cartApiReal = {
           selections.push({ packageItemId: item.id, unitId: unit.id });
         }
       }
-      await axiosClient.post(CART_ENDPOINTS.PACKAGES, {
+      await send((period) => axiosClient.post(CART_ENDPOINTS.PACKAGES, {
         packageId: payload.packageId,
         ...period,
         units: selections,
-      });
+      }));
       return getCart();
     }
 
     for (const item of payload.items ?? []) {
-      await axiosClient.post(CART_ENDPOINTS.ITEMS, { unitId: item.unitId, ...period });
+      if (inCart.has(item.unitId)) continue; // already in the cart: adding again is a no-op, not an error
+      await send((period) => axiosClient.post(CART_ENDPOINTS.ITEMS, { unitId: item.unitId, ...period }));
+      inCart.add(item.unitId);
     }
     return getCart();
   },
@@ -152,8 +174,7 @@ export const cartApiReal = {
     await axiosClient.delete(CART_ENDPOINTS.ITEM(itemId));
   },
 };
-import { USE_MOCK } from "@app/config/app.config";
-import { cartApiMock } from "../mock/api.mock";
+import { selectApi } from "@shared/api/selectApi";
 import { t } from "@shared/i18n";
 
-export const cartApi = USE_MOCK ? cartApiMock : cartApiReal;
+export const cartApi = selectApi(cartApiReal, () => import("../mock/api.mock").then((m) => m.cartApiMock));

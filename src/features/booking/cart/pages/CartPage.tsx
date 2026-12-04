@@ -7,10 +7,11 @@ import { StatePanel } from "@shared/components/StatePanel";
 import { CartIcon, TrashIcon } from "@shared/components/icons";
 import { formatDate } from "@shared/utils/formatDate";
 import { formatMoney } from "@shared/utils/formatCurrency";
-import { PACKAGE_PATHS } from "@features/catalog/packages/routes";
-import { ProductArtwork } from "@features/catalog/products";
-import { PRODUCT_PATHS } from "@features/catalog/products/routes";
-import { CHECKOUT_PATHS } from "@features/booking/checkout/routes";
+import { PACKAGE_PATHS } from "@features/catalog/packages/routes/packages.paths";
+import { ProductArtwork, useUnitMedia } from "@features/catalog/products";
+import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
+import { CHECKOUT_PATHS } from "@features/booking/checkout/routes/checkout.paths";
+import { isPlaceholderPeriod } from "../utils/cartPeriod.store";
 import { cartEstimate, itemDailyPrice, itemEstimate, rentalDays } from "../utils/cartTotals";
 import { useCartAvailability } from "@features/booking/availability";
 import { useCart } from "../hooks/useCart";
@@ -39,13 +40,14 @@ export function CartPage() {
   };
   const lines = (cartQuery.data?.lines ?? []).filter((line) => line.items?.length);
   const allItems = lines.flatMap((line) => line.items ?? []);
+  const mediaOf = useUnitMedia(allItems.map((item) => item.unitId));
   const technicianFee = cartQuery.data?.technicianRequested ? cartQuery.data.technicianFee : null;
   const estimate = cartEstimate(allItems, technicianFee);
   const starts = allItems.flatMap((item) => (item.startAt ? [item.startAt] : []));
   const ends = allItems.flatMap((item) => (item.endAt ? [item.endAt] : []));
   const periodStart = starts.length ? starts.reduce((a, b) => (a < b ? a : b)) : undefined;
   const periodEnd = ends.length ? ends.reduce((a, b) => (a > b ? a : b)) : undefined;
-  const firstItemStart = allItems.find((item) => item.startAt)?.startAt;
+  const firstItemStart = allItems.find((item) => item.startAt && !isPlaceholderPeriod(item.startAt))?.startAt;
   const availabilityOf = useCartAvailability(
     allItems.length > 0,
     allItems.map((item) => `${item.id}:${item.startAt}:${item.endAt}`).join("|"),
@@ -86,16 +88,6 @@ export function CartPage() {
       {lines.length > 0 && (
         <div className="cart-layout">
           <div className="cart-lines">
-            <div className="cart-toolbar">
-              <button
-                className="kt-btn kt-btn--outline cart-toolbar__clear"
-                type="button"
-                disabled={removing || removeItem.isPending}
-                onClick={() => setPending({ ids: allItems.flatMap((item) => (item.id ? [item.id] : [])), label: t("cart:clear.label") })}
-              >
-                <TrashIcon />{" "}{t("cart:clear.button")}
-              </button>
-            </div>
             {lines.map((line, index) => {
               const items = line.items ?? [];
               const isPackage = line.lineType === "CURATED";
@@ -105,6 +97,7 @@ export function CartPage() {
                     <div className="cart-line__title">
                       <span className="kt-tag">{isPackage ? t("cart:line.package") : t("cart:line.selectedTools")}</span>
                       <h2 className="kt-panel__title">{line.package?.name ?? t("cart:line.customOrder")}</h2>
+                      <span className="cart-line__count">{t("cart:line.count", { count: items.length })}</span>
                     </div>
                     {isPackage && (
                       <button
@@ -125,9 +118,9 @@ export function CartPage() {
                       const blocked = checked?.available === false;
                       return (
                         <li className={`cart-item${blocked ? " cart-item--blocked" : ""}`} key={item.id ?? item.unitId}>
-                          <ProductArtwork name={item.unit?.variant?.name ?? name} media={item.unit?.media} className="cart-item__art" />
+                          <ProductArtwork name={item.unit?.variant?.name ?? name} media={mediaOf(item.unitId, item.unit?.media)} className="cart-item__art" />
                           <div className="cart-item__body">
-                            <strong className="cart-item__name">{name}</strong>
+                            <Link className="cart-item__name" to={PRODUCT_PATHS.unitDetails.replace(":unitId", item.unitId)}>{name}</Link>
                             {daily && (
                               <span className="cart-item__meta">{formatMoney(daily)}{" "}{t("cart:line.perDay")}{" "}{rentalDays(item)}{" "}{t("cart:line.day")}</span>
                             )}
@@ -170,7 +163,7 @@ export function CartPage() {
             <dl className="cart-summary__rows">
               <div><dt>{t("cart:summary.toolsCount")}</dt><dd>{allItems.length}</dd></div>
               <div><dt>{t("cart:summary.ordersCount")}</dt><dd>{lines.length}</dd></div>
-              {periodStart && periodEnd && (
+              {periodStart && periodEnd && !isPlaceholderPeriod(periodStart) && (
                 <div className="cart-summary__period">
                   <dt>{t("cart:summary.duration")}</dt>
                   <dd>{t("cart:summary.from")}{" "}{formatDate(periodStart)}{" "}{t("cart:summary.to")}{" "}{formatDate(periodEnd)}</dd>
@@ -185,6 +178,14 @@ export function CartPage() {
             <p className="kt-panel__text">{t("cart:summary.priceNote")}</p>
             {hasBooked && <p className="kt-alert kt-alert--warning" role="alert">{t("cart:availability.notice")}</p>}
             <Link className="kt-btn kt-btn--block" to={CHECKOUT_PATHS.checkout}>{t("cart:summary.checkout")}</Link>
+            <button
+              className="cart-summary__clear"
+              type="button"
+              disabled={removing || removeItem.isPending}
+              onClick={() => setPending({ ids: allItems.flatMap((item) => (item.id ? [item.id] : [])), label: t("cart:clear.label") })}
+            >
+              <TrashIcon />{" "}{t("cart:clear.button")}
+            </button>
             <Link className="kt-btn kt-btn--outline kt-btn--block" to={PRODUCT_PATHS.list}>{t("cart:summary.keepBrowsing")}</Link>
           </aside>
         </div>

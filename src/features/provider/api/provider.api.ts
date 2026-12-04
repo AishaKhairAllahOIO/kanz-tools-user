@@ -1,7 +1,7 @@
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
 import type { ApiSuccess } from "@shared/api/api.types";
 import { USE_MOCK } from "@app/config/app.config";
-import type { CreatePublicationInput, OwnUnit, OwnerEarnings, PublicationRequest } from "../types/provider.types";
+import type { ConditionGrade, CreatePublicationInput, OwnUnit, OwnerEarnings, PublicationRequest } from "../types/provider.types";
 
 interface Page<T> {
   items: T[];
@@ -23,4 +23,15 @@ export const providerApi = {
 
   getEarnings: async (): Promise<OwnerEarnings> =>
     unwrap(await axiosClient.get<ApiSuccess<OwnerEarnings>>("/owner/earnings", { params: { pageSize: 5 } })),
+
+  /** Only before the tool reaches the company; the backend resets the approval so it is reviewed again. */
+  updateUnit: async (unitId: string, input: { title?: string; description?: string; conditionGrade?: ConditionGrade }): Promise<OwnUnit> =>
+    unwrap(await axiosClient.patch<ApiSuccess<OwnUnit>>(`/units/${unitId}`, input)),
+
+  /** Soft removal: the unit becomes RETIRED. Refused while it has active bookings or is in company custody. */
+  retireUnit: async (unitId: string): Promise<{ retired: boolean }> =>
+    unwrap(await axiosClient.delete<ApiSuccess<{ retired: boolean }>>(`/units/${unitId}`)),
+
+  requestPriceChange: async (unitId: string, requestedPrice: number): Promise<unknown> =>
+    unwrap(await axiosClient.post<ApiSuccess<unknown>>(`/units/${unitId}/price-reviews`, { requestedPrice })),
 };

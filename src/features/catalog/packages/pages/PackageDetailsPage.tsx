@@ -2,41 +2,37 @@ import { Link, useParams } from "react-router";
 import { useDocumentTitle } from "@shared/hooks/useDocumentTitle";
 import { LoadingState } from "@shared/components/LoadingState";
 import { RetryState } from "@shared/components/RetryState";
-import { BoxIcon, CartIcon, PinIcon, ReceiptIcon, WrenchIcon } from "@shared/components/icons";
+import { BoxIcon, CartIcon, WrenchIcon } from "@shared/components/icons";
 import { useAddCartLine } from "@features/booking/cart";
-import { DetailTopBar } from "@features/catalog";
-import { ProductArtwork } from "@features/catalog/products";
-import { LANDING_PATHS } from "@features/landing/routes";
+import { BackButton } from "@shared/components/FeaturePage";
+import { ImageGallery } from "@features/catalog/components/ImageGallery";
 import { formatMoney } from "@shared/utils/formatCurrency";
+import { customPackageEditPath } from "../custom/routes/custom.paths";
 import { PACKAGE_PATHS } from "../routes/packages.paths";
 import { usePackage } from "../hooks/usePackage";
 import { usePackageToolInfo } from "../hooks/usePackageToolInfo";
 import { useTranslation } from "react-i18next";
 
-export function PackageDetailsPage() {
+export function PackageDetailsPage({ custom = false }: { custom?: boolean } = {}) {
   const { t } = useTranslation();
   const { packageId } = useParams();
-  const packageQuery = usePackage(packageId ?? "");
+  const packageQuery = usePackage(packageId ?? "", custom);
   const toolInfo = usePackageToolInfo();
   const addToCart = useAddCartLine();
   const item = packageQuery.data;
   useDocumentTitle(item?.name ?? t("catalog:package.details"));
 
   const lines = (item?.items ?? []).map((line) => ({ line, info: toolInfo.get(line.variantId) }));
-  const coverImage = lines.map(({ info }) => info?.image).find(Boolean);
+  const galleryImages = [...new Set(lines.flatMap(({ info }) => info?.images ?? []))].slice(0, 8).map((url, index) => ({ id: `${index}:${url}`, url }));
   const priced = lines.length > 0 && lines.every(({ info }) => info?.dailyPrice !== undefined);
   const total = priced ? lines.reduce((sum, { line, info }) => sum + (info?.dailyPrice ?? 0) * line.quantity, 0) : 0;
 
   return (
     <main className="kt-scope kt-page pd-page">
-      <DetailTopBar
-        backTo={PACKAGE_PATHS.list}
-        crumbs={[
-          { label: t("catalog:detail.home"), to: LANDING_PATHS.home },
-          { label: t("catalog:detail.packages"), to: PACKAGE_PATHS.list },
-          { label: item?.name ?? t("catalog:package.details") },
-        ]}
-      />
+      <div className="pd-topbar">
+        {item && <h1 className="pd-info__title pd-page__title">{item.name}</h1>}
+        <BackButton fallback={custom ? "/account?tab=packages" : PACKAGE_PATHS.list} />
+      </div>
 
       {packageQuery.isPending && <LoadingState label={t("catalog:package.loading")} />}
       {packageQuery.isError && (
@@ -45,29 +41,22 @@ export function PackageDetailsPage() {
 
       {item && (
         <>
-          <div className="pd-hero">
-            <div className="pd-gallery">
-              <div className="pd-gallery__main pd-gallery__main--package">
-                {coverImage ? (
-                  <ProductArtwork name={item.name ?? ""} media={[{ id: "cover", url: coverImage, mediaType: "IMAGE" }]} />
-                ) : (
-                  <BoxIcon width={120} height={120} aria-hidden="true" />
-                )}
-              </div>
-            </div>
+          <ImageGallery
+            name={item.name ?? ""}
+            images={galleryImages}
+            fallback={<div className="pd-gallery__empty"><BoxIcon width={120} height={120} aria-hidden="true" /></div>}
+          />
 
-            <div className="pd-info">
-              <h1 className="pd-info__title">{item.name}</h1>
-
-              {priced && total > 0 && (
-                <div className="pd-price">
-                  <strong>{formatMoney(total.toFixed(2))}</strong>
-                  <span>{t("catalog:unit.perDay")}</span>
-                  <small>{t("catalog:detail.packagePriceHint")}</small>
-                </div>
+          <div className="pd-body">
+            <div className="pd-body__main">
+              {item.description && (
+                <section className="pd-section" aria-labelledby="pd-package-details">
+                  <h2 id="pd-package-details" className="pd-section__title">{t("catalog:detail.packageDetails")}</h2>
+                  <dl className="pd-facts">
+                    <div><dt>{t("catalog:detail.description")}</dt><dd>{item.description}</dd></div>
+                  </dl>
+                </section>
               )}
-
-              {item.description && <p className="pd-info__desc">{item.description}</p>}
 
               {item.supportsTechnician && (
                 <div className="pd-note pd-note--tech">
@@ -79,30 +68,7 @@ export function PackageDetailsPage() {
                 </div>
               )}
 
-              <div className="pd-buybox">
-                <div className="pd-buybox__actions">
-                  <button
-                    className="kt-btn pd-buybox__add"
-                    type="button"
-                    disabled={!item.id || addToCart.isPending}
-                    onClick={() => item.id && addToCart.mutate({ lineType: "CURATED", packageId: item.id })}
-                  >
-                    <CartIcon width={20} height={20} />
-                    {addToCart.isSuccess ? t("catalog:package.added") : t("catalog:package.addToCart")}
-                  </button>
-                </div>
-                {addToCart.isError && <p className="kt-alert" role="alert">{t("catalog:package.addFailed")}</p>}
-              </div>
-
-              <ul className="pd-trust">
-                <li><PinIcon width={22} height={22} /><div><strong>{t("catalog:detail.trustDelivery")}</strong><span>{t("catalog:detail.trustDeliveryHint")}</span></div></li>
-                <li><ReceiptIcon width={22} height={22} /><div><strong>{t("catalog:detail.trustDeposit")}</strong><span>{t("catalog:detail.trustDepositHint")}</span></div></li>
-                <li><BoxIcon width={22} height={22} /><div><strong>{t("catalog:detail.trustCheck")}</strong><span>{t("catalog:detail.trustCheckHint")}</span></div></li>
-              </ul>
-            </div>
-          </div>
-
-          <section className="pd-section" aria-labelledby="pd-contents">
+              <section className="pd-section" aria-labelledby="pd-contents">
             <h2 id="pd-contents" className="pd-section__title">{t("catalog:detail.packageContents")}</h2>
             {lines.length ? (
               <ul className="pd-contents">
@@ -123,7 +89,38 @@ export function PackageDetailsPage() {
                 <Link className="kt-btn kt-btn--outline" to={PACKAGE_PATHS.list}>{t("catalog:package.backToPackages")}</Link>
               </div>
             )}
-          </section>
+              </section>
+            </div>
+
+            <aside className="pd-body__side">
+              <section className="pd-section pd-side-card" aria-labelledby="pd-price-title">
+                <h2 id="pd-price-title" className="pd-section__title">{t("catalog:detail.priceTitle")}</h2>
+              {priced && total > 0 && (
+                <div className="pd-price">
+                  <strong>{formatMoney(total.toFixed(2))}</strong>
+                  <span>{t("catalog:unit.perDay")}</span>
+                  <small>{t("catalog:detail.packagePriceHint")}</small>
+                </div>
+              )}
+
+              <div className="pd-buybox">
+                <div className="pd-buybox__actions">
+                  <button
+                    className="kt-btn pd-buybox__add"
+                    type="button"
+                    disabled={!item.id || addToCart.isPending}
+                    onClick={() => item.id && addToCart.mutate({ lineType: "CURATED", packageId: item.id, ...(custom ? { customPackage: true } : {}) })}
+                  >
+                    <CartIcon width={20} height={20} />
+                    {addToCart.isSuccess ? t("catalog:package.added") : t("catalog:package.addToCart")}
+                  </button>
+                  {custom && item.id && <Link className="kt-btn kt-btn--outline" to={customPackageEditPath(item.id)}>{t("catalog:custom.panel.edit")}</Link>}
+                </div>
+                {addToCart.isError && <p className="kt-alert" role="alert">{t("catalog:package.addFailed")}</p>}
+              </div>
+              </section>
+            </aside>
+          </div>
 
         </>
       )}

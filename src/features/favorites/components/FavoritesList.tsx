@@ -2,12 +2,11 @@ import { Link } from "react-router";
 import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { StatePanel } from "@shared/components/StatePanel";
 import { HeartIcon } from "@shared/components/icons";
-import { PACKAGE_PATHS } from "@features/catalog/packages/routes";
+import { PACKAGE_PATHS } from "@features/catalog/packages/routes/packages.paths";
 import { usePackages } from "@features/catalog/packages";
-import { formatRating, useUnitRatings } from "@features/reviews";
 import { packageToCard, usePackageToolInfo } from "@features/catalog/packages";
 import { ProductCard } from "@features/catalog";
-import { PRODUCT_PATHS } from "@features/catalog/products/routes";
+import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
 import { useCatalogUnits } from "@features/catalog/products";
 import { unitToCard } from "@features/catalog/products";
 import { useFavoritesStore } from "../store/favorites.store";
@@ -27,7 +26,6 @@ export function FavoritesList() {
 
   const units = (unitsQuery.data ?? []).filter((unit) => unit.id && favoriteUnits.includes(unit.id));
   const packages = (packagesQuery.data ?? []).filter((item) => item.id && favoritePackages.includes(item.id));
-  const ratings = useUnitRatings(units.map((unit) => unit.id ?? ""));
   const shown = units.length + packages.length;
 
   return (
@@ -82,8 +80,8 @@ export function FavoritesList() {
         <section aria-label={t("favorites:toolsLabel")} className="favorites-section">
           <h2 className="favorites-section__title">{t("favorites:tools")}</h2>
           <div className="catalog-grid">
-            {units.map((unit, index) => (
-              <ProductCard key={unit.id} variant="tool" card={{ ...unitToCard(unit), rating: ratings[index]?.summary ? formatRating(ratings[index]!.summary!.average) : undefined, ratingValue: ratings[index]?.summary?.average }} />
+            {units.map((unit) => (
+              <ProductCard key={unit.id} variant="tool" card={unitToCard(unit)} />
             ))}
           </div>
         </section>

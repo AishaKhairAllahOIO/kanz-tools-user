@@ -57,7 +57,8 @@
     "perDay": "لليوم ×",
     "day": "يوم",
     "remove": "إزالة",
-    "removeItem": "إزالة {{name}}"
+    "removeItem": "إزالة {{name}}",
+    "count": "{{count}} أداة"
   },
   "summary": {
     "title": "ملخص السلة",

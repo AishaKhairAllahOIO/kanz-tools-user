@@ -1,7 +1,10 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { notificationsApi } from "../api/notifications.api";
 
+import { USE_MOCK } from "@app/config/app.config";
+
 const KEY = ["notifications"] as const;
+const POLL_MS = 30_000;
 
 export const useNotifications = () =>
   useInfiniteQuery({
@@ -9,6 +12,19 @@ export const useNotifications = () =>
     queryFn: ({ pageParam }) => notificationsApi.list(pageParam),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
+    refetchInterval: POLL_MS,
+    refetchOnWindowFocus: true,
+  });
+
+/** Unread count for the header badge; polled while the tab is visible and refreshed when it regains focus. */
+export const useUnreadCount = (enabled: boolean) =>
+  useQuery({
+    queryKey: [...KEY, "unread"] as const,
+    queryFn: notificationsApi.unreadCount,
+    enabled: enabled && !USE_MOCK,
+    refetchInterval: POLL_MS,
+    refetchOnWindowFocus: true,
+    staleTime: 10_000,
   });
 
 export function useMarkNotificationRead() {

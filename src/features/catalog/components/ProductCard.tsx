@@ -1,13 +1,15 @@
 import type { DragEvent } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { toast } from "@shared/hooks/toast.store";
-import { useCartDragStore } from "@features/booking/cart";
+import { useCartDragStore } from "@features/booking/cart/store/cartDrag.store";
 import { CARD_LABELS } from "@features/landing";
-import { FavoriteButton, type FavoriteTarget } from "@features/favorites";
+import { FavoriteButton, type FavoriteTarget } from "@features/favorites/components/FavoriteButton";
 import { BoxIcon, WrenchIcon } from "@shared/components/icons";
 import starPartial from "@assets/landing/cards/star-partial.svg";
 import starFull from "@assets/landing/cards/star-full.svg";
 import { useMediaSrc } from "@shared/hooks/useMediaSrc";
+import { useInView } from "@shared/hooks/useInView";
+import { formatRating, useCombinedRating } from "@features/reviews";
 import { useTranslation } from "react-i18next";
 
 const PLACEHOLDER_ICON = { package: BoxIcon, tool: WrenchIcon } as const;
@@ -40,6 +42,8 @@ export interface ProductCardView {
   cutout?: boolean;
   rating?: string;
   ratingValue?: number;
+  /** Units whose reviews give the card its star average (loaded once the card is near the viewport). */
+  ratingUnitIds?: readonly string[];
   chips?: readonly string[];
   moreChip?: string;
   saving?: string;
@@ -47,6 +51,11 @@ export interface ProductCardView {
   priceLabel?: string;
   deposit?: string;
   detailsTo?: string;
+  /** Replaces the default "Details" label (e.g. "Edit" on a saved custom package). */
+  detailsLabel?: string;
+  /** Adds a small destructive action under the buttons (custom packages: remove). */
+  onRemove?: () => void;
+  removeLabel?: string;
   favorite?: FavoriteTarget;
   onAdd?: () => void;
   onDropAdd?: () => void;
@@ -61,17 +70,27 @@ interface ProductCardProps {
 export function ProductCard({ variant, card }: ProductCardProps) {
   const { t } = useTranslation();
   const Placeholder = PLACEHOLDER_ICON[variant];
+  const navigate = useNavigate();
   const startDrag = useCartDragStore((state) => state.start);
   const endDrag = useCartDragStore((state) => state.end);
-  const { name, summary, image, rating, ratingValue = DEFAULT_RATING_STARS, chips, moreChip, saving, price, priceLabel, deposit } = card;
+  const { name, summary, image, chips, moreChip, saving, price, priceLabel, deposit } = card;
   const offer = saving || price || deposit;
   const canDrag = Boolean(card.onDropAdd);
   const photo = useMediaSrc(image);
+  const [articleRef, nearViewport] = useInView<HTMLElement>();
+  const live = useCombinedRating(card.ratingUnitIds ?? [], nearViewport);
+  const rating = live ? formatRating(live.average) : card.rating;
+  const ratingValue = live?.average ?? card.ratingValue ?? DEFAULT_RATING_STARS;
 
   return (
     <article
+      ref={articleRef}
       className={`kt-card kt-card--${variant}${rating && deposit ? " kt-card--full" : ""}`}
       draggable={canDrag}
+      onClick={card.detailsTo ? (event) => {
+        if ((event.target as HTMLElement).closest("a, button")) return;
+        void navigate(card.detailsTo!);
+      } : undefined}
       onDragStart={canDrag ? (event) => {
         event.dataTransfer.effectAllowed = "copy";
         event.dataTransfer.setData("text/plain", card.name);
@@ -149,7 +168,7 @@ export function ProductCard({ variant, card }: ProductCardProps) {
         </div>
       )}
 
-      <div className="kt-card__actions">
+      <div className={`kt-card__actions${card.onRemove ? " kt-card__actions--stack" : ""}`}>
         {card.onAdd && (
           <button type="button" className="kt-card__button kt-card__button--solid" disabled={card.busy} onClick={card.onAdd}>
             {CARD_LABELS.addToCart}
@@ -157,12 +176,15 @@ export function ProductCard({ variant, card }: ProductCardProps) {
         )}
         {card.detailsTo ? (
           <Link to={card.detailsTo} className={`kt-card__button kt-card__button--outline${card.onAdd ? "" : " kt-card__button--wide"}`}>
-            {CARD_LABELS.details}
+            {card.detailsLabel ?? CARD_LABELS.details}
           </Link>
         ) : (
           <button type="button" className={`kt-card__button kt-card__button--outline${card.onAdd ? "" : " kt-card__button--wide"}`}>
             {CARD_LABELS.details}
           </button>
+        )}
+        {card.onRemove && (
+          <button type="button" className="kt-card__button kt-card__button--danger" onClick={card.onRemove}>{card.removeLabel}</button>
         )}
       </div>
     </article>

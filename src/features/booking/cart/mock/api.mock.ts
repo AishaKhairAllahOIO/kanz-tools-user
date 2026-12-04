@@ -1,7 +1,7 @@
 import type { Cart, CartItemUpdate, CartLineInput, CartLineItem, TechnicianRequest } from "../types/cart.types";
 import { mockCart } from "./data";
-import { mockCatalogUnitApprovalTimes, mockCatalogUnits } from "@features/catalog/products";
-import { mockPackages } from "@features/catalog/packages";
+import { mockCatalogUnitApprovalTimes, mockCatalogUnits } from "@features/catalog/products/mock/productDetails.data";
+import { mockPackages } from "@features/catalog/packages/mock/data";
 
 const cart: Cart = {
   ...mockCart,

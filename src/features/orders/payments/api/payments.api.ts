@@ -25,7 +25,6 @@ export const paymentsApiReal = {
       ),
     )),
 };
-import { USE_MOCK } from "@app/config/app.config";
-import { paymentsApiMock } from "../mock/api.mock";
+import { selectApi } from "@shared/api/selectApi";
 
-export const paymentsApi = USE_MOCK ? paymentsApiMock : paymentsApiReal;
+export const paymentsApi = selectApi(paymentsApiReal, () => import("../mock/api.mock").then((m) => m.paymentsApiMock));

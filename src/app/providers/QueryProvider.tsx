@@ -5,6 +5,8 @@ import { ApiError } from "@shared/api/ErrorClient";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
+      staleTime: 60_000,
+      refetchOnWindowFocus: false,
       retry: (failureCount, error) => {
         if (error instanceof ApiError && error.status !== null) {
           if (error.status === 429) return failureCount < 3;

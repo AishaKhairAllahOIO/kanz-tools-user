@@ -334,9 +334,10 @@
 }
 .products-filter__reset:disabled { color: #b4bac5; cursor: default; }
 
+/* Cards stretch edge to edge so the grid lines up with the title, filter button and search field above it. */
 .products-page .catalog-grid {
-  grid-template-columns: repeat(auto-fill, 324px);
-  justify-content: center;
+  grid-template-columns: repeat(auto-fill, minmax(min(324px, 100%), 1fr));
+  justify-content: stretch;
   gap: 30px;
 }
 .products-page .kt-card--tool .kt-card__deposit { justify-content: flex-start; }
@@ -384,3 +385,8 @@
   .products-empty__title { font-size: 26px; }
   .products-empty__text { font-size: 16px; }
 }
+
+.products-page__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.products-page__head .products-page__title { flex: 1; }
+.products-page__action { flex: none; }
+.products-page__title { padding-inline: 0; }

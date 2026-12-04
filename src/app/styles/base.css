@@ -470,10 +470,10 @@
     background: #edf2f2;
   }
 
-  .product-artwork-shape {
-    width: min(86%, 20rem);
-    height: auto;
-    overflow: visible;
+  .product-artwork-empty {
+    display: grid;
+    place-items: center;
+    color: #9aa5b1;
   }
 
   .product-artwork img {

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import { useCartDragStore } from "@features/booking/cart";
 import { Outlet, useLocation } from "react-router";
-import { LANDING_PATHS } from "@features/landing/routes";
+import { LANDING_PATHS } from "@features/landing/routes/landing.paths";
 import { AppHeader } from "./AppHeader";
 import { SiteFooter } from "./SiteFooter";
 import { useHashScroll } from "./sectionScroll";

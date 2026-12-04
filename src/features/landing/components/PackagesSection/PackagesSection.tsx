@@ -1,10 +1,9 @@
 import { Link, useNavigate } from "react-router";
 import { PACKAGE_PHOTO } from "@features/landing/utils/cardPhotos";
 import { LANDING_ROW_SIZE, PACKAGES_CONTENT } from "@features/landing/utils/landing.content";
-import { PACKAGE_PATHS } from "@features/catalog/packages/routes";
+import { PACKAGE_PATHS } from "@features/catalog/packages/routes/packages.paths";
 import { packageToCard } from "@features/catalog/packages";
-import { usePackages, usePackageToolInfo, usePackageRatings } from "@features/catalog/packages";
-import { ratingToCard } from "@features/reviews";
+import { usePackages, usePackageToolInfo } from "@features/catalog/packages";
 import { useAddToCartAndOpen } from "@features/booking/cart";
 import { useAddCartLine } from "@features/booking/cart";
 import { ProductCard, type ProductCardView } from "@features/catalog";
@@ -17,11 +16,9 @@ export function PackagesSection() {
   const cart = useAddToCartAndOpen();
   const quickAdd = useAddCartLine();
   const packages = (packagesQuery.data ?? []).slice(0, LANDING_ROW_SIZE);
-  const ratingOf = usePackageRatings(packages);
   const views: ProductCardView[] = packages.length
     ? packages.map((item) => ({
         ...packageToCard(item, toolInfo),
-        ...ratingToCard(ratingOf(item)),
         busy: cart.isPending,
         onDropAdd: () => {
           if (item.id) quickAdd.mutate({ lineType: "CURATED", packageId: item.id });

@@ -1,0 +1,76 @@
+/* Help center, privacy, terms and refund pages */
+.info-main { display: grid; gap: 16px; width: 100%; min-width: 0; }
+.info-card {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 24px;
+  animation: order-in .45s cubic-bezier(.2,.7,.2,1) both;
+}
+.info-card__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #fff4e5;
+  color: var(--kt-prime);
+  font-weight: 700;
+  font-size: 15px;
+}
+.info-card__body { display: grid; gap: 8px; min-width: 0; }
+.info-card__title { margin: 0; font-size: 18px; color: var(--kt-sec-100); }
+.info-card p { margin: 0; line-height: 1.9; color: var(--kt-azure-36); }
+.info-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-radius: var(--kt-radius-12);
+  background: var(--kt-sec-100);
+  color: #fff;
+}
+.info-contact > div:first-child { display: grid; gap: 4px; }
+.info-contact span { color: #cbd5e1; font-size: 14px; }
+.info-contact__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.info-contact .kt-btn--outline { color: #fff; border-color: rgba(255, 255, 255, .5); background: transparent; }
+.info-contact .kt-btn--outline:hover { background: rgba(255, 255, 255, .12); }
+
+@media (max-width: 800px) {
+  .info-card { padding: 16px; }
+}
+
+.info-faq { gap: 0; padding: 0; overflow: hidden; }
+.info-faq__q {
+  position: relative;
+  padding: 18px 24px;
+  padding-inline-end: 56px;
+  color: var(--kt-sec-100);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.info-faq__q::-webkit-details-marker { display: none; }
+.info-faq__q::after {
+  content: "+";
+  position: absolute;
+  inset-inline-end: 20px;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fff4e5;
+  color: var(--kt-prime);
+  font-size: 20px;
+  line-height: 1;
+}
+.info-faq[open] .info-faq__q::after { content: "\2212"; }
+.info-faq__q:hover { color: var(--kt-prime); }
+.info-faq__a { margin: 0; padding: 0 24px 20px; line-height: 1.9; color: var(--kt-azure-36); }

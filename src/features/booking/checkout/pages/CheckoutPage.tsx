@@ -5,8 +5,8 @@ import { FeaturePage } from "@shared/components/FeaturePage";
 import { formatMoney } from "@shared/utils/formatCurrency";
 import { useAddresses } from "@features/profile/addresses";
 import { isServedArea } from "@features/profile/addresses";
-import { PROFILE_PATHS } from "@features/profile/routes";
-import { ADDRESSES_PATHS } from "@features/profile/addresses/routes";
+import { PROFILE_PATHS } from "@features/profile/routes/profile.paths";
+import { ADDRESSES_PATHS } from "@features/profile/addresses/routes/addresses.paths";
 import { cartApi } from "@features/booking/cart";
 import { cartKeys } from "@features/booking/cart";
 import type { Cart } from "@features/booking/cart";
@@ -15,9 +15,9 @@ import { useUpdateCartItem } from "@features/booking/cart";
 import type { PaymentMethod } from "../types/checkout.types";
 import { useCreateCheckoutQuote } from "../hooks/useCreateCheckoutQuote";
 import { useConfirmCheckoutOrder } from "../hooks/useConfirmCheckoutOrder";
-import { CART_PATHS } from "@features/booking/cart/routes";
-import { PACKAGE_PATHS } from "@features/catalog/packages/routes";
-import { ProductArtwork } from "@features/catalog/products";
+import { CART_PATHS } from "@features/booking/cart/routes/cart.paths";
+import { PACKAGE_PATHS } from "@features/catalog/packages/routes/packages.paths";
+import { ProductArtwork, useUnitMedia } from "@features/catalog/products";
 import { toApiError } from "@shared/api/ErrorClient";
 import { describeCheckoutError } from "../utils/checkoutErrors";
 import { createIdempotencyKey } from "@shared/api/AxiosClient";
@@ -26,7 +26,7 @@ import { toast } from "@shared/hooks/toast.store";
 import { ordersKeys } from "@features/orders";
 import { Select } from "@shared/ui/Select";
 import { DateTimePicker } from "@shared/ui/DateTimePicker";
-import { getCartPeriod, useCartPeriodStore, useRemoveCartItem } from "@features/booking/cart";
+import { getCartPeriod, getChosenPeriod, useCartPeriodStore, useRemoveCartItem } from "@features/booking/cart";
 import { useUnitAvailability } from "@features/booking/availability";
 import { useTranslation } from "react-i18next";
 
@@ -45,8 +45,8 @@ export function CheckoutPage() {
   const createQuote = useCreateCheckoutQuote();
   const confirmOrder = useConfirmCheckoutOrder();
   const setCartPeriod = useCartPeriodStore((state) => state.setPeriod);
-  const [startAt, setStartAt] = useState(() => toLocalInput(getCartPeriod().start));
-  const [endAt, setEndAt] = useState(() => toLocalInput(getCartPeriod().end));
+  const [startAt, setStartAt] = useState(() => (getChosenPeriod() ? toLocalInput(getCartPeriod().start) : ""));
+  const [endAt, setEndAt] = useState(() => (getChosenPeriod() ? toLocalInput(getCartPeriod().end) : ""));
   const [addressId, setAddressId] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("CASH");
   const [errorMessage, setErrorMessage] = useState("");
@@ -73,6 +73,7 @@ export function CheckoutPage() {
     [lines],
   );
   const itemCount = cartItems.length;
+  const mediaOf = useUnitMedia(cartItems.map((item) => item.unitId));
   const removeItem = useRemoveCartItem();
   const periodValid = !Number.isNaN(new Date(startAt).getTime()) && !Number.isNaN(new Date(endAt).getTime());
   const availabilityOf = useUnitAvailability(
@@ -105,6 +106,10 @@ export function CheckoutPage() {
     if (addressOutOfZone) return;
     if (hasBooked) {
       setErrorMessage(t("cart:availability.notice"));
+      return;
+    }
+    if (!periodValid) {
+      setErrorMessage(t("checkout:errors.periodMissing"));
       return;
     }
     if (new Date(endAt) <= new Date(startAt)) {
@@ -312,7 +317,7 @@ export function CheckoutPage() {
                       <div className={`co-item${blocked ? " co-item--blocked" : ""}`} key={item.unitId}>
                         <ProductArtwork
                           name={item.unit?.variant?.name ?? name}
-                          media={item.unit?.media}
+                          media={mediaOf(item.unitId, item.unit?.media)}
                           className="co-item__art"
                         />
                         <div className="co-item__text">
@@ -357,6 +362,7 @@ export function CheckoutPage() {
       )}
       <LazyConfirmDialog
         open={confirmOpen}
+        tone="danger"
         title={t("checkout:confirm.title")}
         description={t("checkout:confirm.description")}
         confirmLabel={t("checkout:confirm.submit")}
@@ -364,6 +370,7 @@ export function CheckoutPage() {
         onConfirm={() => void handleConfirmOrder()}
         onCancel={() => setConfirmOpen(false)}
       >
+        <p className="kt-alert kt-alert--warning kt-dialog__warning" role="note">{t("checkout:confirm.irreversible")}</p>
         {quote && (
           <dl className="feature-price-list kt-dialog__summary">
             <div><dt>{t("checkout:confirm.toolsCount")}</dt><dd>{itemCount}</dd></div>

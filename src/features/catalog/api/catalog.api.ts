@@ -1,14 +1,14 @@
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
 import type { ApiSuccess } from "@shared/api/api.types";
 import { mediaUrl, type RawMedia } from "@shared/api/media";
-import type { Category } from "@features/catalog/categories";
-import type { Package } from "@features/catalog/packages";
+import type { Category } from "@features/catalog/categories/types/category.types";
+import type { Package } from "@features/catalog/packages/types/package.types";
 import type {
   CatalogUnit,
   Product,
   ProductDetails,
   ProductVariant,
-} from "@features/catalog/products";
+} from "@features/catalog/products/types/product.types";
 import { t } from "@shared/i18n";
 
 interface CursorPage<T> {

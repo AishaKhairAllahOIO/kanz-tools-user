@@ -1,8 +1,7 @@
 import { Link, useNavigate } from "react-router";
 import { TOOL_PHOTO } from "@features/landing/utils/cardPhotos";
-import { formatRating, useUnitRatings } from "@features/reviews";
 import { POPULAR_TOOLS_CONTENT } from "@features/landing/utils/landing.content";
-import { PRODUCT_PATHS } from "@features/catalog/products/routes";
+import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
 import { unitToCard } from "@features/catalog/products";
 import { useAddToCartAndOpen } from "@features/booking/cart";
 import { useAddCartLine } from "@features/booking/cart";
@@ -16,23 +15,17 @@ export function PopularToolsSection() {
   const cart = useAddToCartAndOpen();
   const quickAdd = useAddCartLine();
   const units = unitsQuery.data ?? [];
-  const ratings = useUnitRatings(units.map((unit) => unit.id ?? ""));
   const views: ProductCardView[] = units.length
-    ? units.map((unit, index) => {
-        const summary = ratings[index]?.summary;
-        return {
-          ...unitToCard(unit),
-          rating: summary ? formatRating(summary.average) : undefined,
-          ratingValue: summary?.average,
-          busy: cart.isPending,
-          onDropAdd: () => {
-            if (unit.id) quickAdd.mutate({ lineType: "CUSTOM", items: [{ unitId: unit.id }] });
-          },
-          onAdd: () => {
-            if (unit.id) void cart.add({ lineType: "CUSTOM", items: [{ unitId: unit.id }] });
-          },
-        };
-      })
+    ? units.map((unit) => ({
+        ...unitToCard(unit),
+        busy: cart.isPending,
+        onDropAdd: () => {
+          if (unit.id) quickAdd.mutate({ lineType: "CUSTOM", items: [{ unitId: unit.id }] });
+        },
+        onAdd: () => {
+          if (unit.id) void cart.add({ lineType: "CUSTOM", items: [{ unitId: unit.id }] });
+        },
+      }))
     : cards.map((card) => ({ ...card, image: TOOL_PHOTO, cutout: true, detailsTo: PRODUCT_PATHS.list, onAdd: () => void navigate(PRODUCT_PATHS.list) }));
 
   return (

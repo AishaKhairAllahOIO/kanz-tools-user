@@ -1,5 +1,5 @@
 import type { Category } from "../types/category.types";
-import { fetchCatalogUnits, unitsToCategories } from "@features/catalog";
+import { fetchCatalogUnits, unitsToCategories } from "@features/catalog/api/catalog.api";
 
 export const categoriesApiReal = {
   getAll: async (): Promise<Category[]> => unitsToCategories(await fetchCatalogUnits()),
@@ -12,8 +12,7 @@ export const categoriesApiReal = {
     return category;
   },
 };
-import { USE_MOCK } from "@app/config/app.config";
-import { categoriesApiMock } from "../mock/api.mock";
+import { selectApi } from "@shared/api/selectApi";
 import { t } from "@shared/i18n";
 
-export const categoriesApi = USE_MOCK ? categoriesApiMock : categoriesApiReal;
+export const categoriesApi = selectApi(categoriesApiReal, () => import("../mock/api.mock").then((m) => m.categoriesApiMock));

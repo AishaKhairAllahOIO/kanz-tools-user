@@ -1,6 +1,6 @@
-import type { PropsWithChildren } from "react";
+import type { PropsWithChildren, ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { LANDING_PATHS } from "@features/landing/routes";
+import { LANDING_PATHS } from "@features/landing/routes/landing.paths";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useTranslation } from "react-i18next";
 
@@ -10,6 +10,8 @@ interface FeaturePageProps extends PropsWithChildren {
   hideTitle?: boolean;
   backTo?: string;
   hideBack?: boolean;
+  /** A control on the description row, at the opposite end from the text (e.g. "mark all as read"). */
+  headAction?: ReactNode;
 }
 
 export function BackButton({ fallback }: { fallback: string }) {
@@ -30,7 +32,7 @@ export function BackButton({ fallback }: { fallback: string }) {
   );
 }
 
-export function FeaturePage({ title, description, hideTitle, backTo, hideBack, children }: FeaturePageProps) {
+export function FeaturePage({ title, description, hideTitle, backTo, hideBack, headAction, children }: FeaturePageProps) {
   useDocumentTitle(title);
 
   return (
@@ -46,7 +48,12 @@ export function FeaturePage({ title, description, hideTitle, backTo, hideBack, c
             <h1 className="kt-page__title">{title}</h1>
             {!hideBack && <BackButton fallback={backTo ?? LANDING_PATHS.home} />}
           </div>
-          {description && <p className="kt-page__desc">{description}</p>}
+          {(description || headAction) && (
+            <div className="kt-page__descrow">
+              {description && <p className="kt-page__desc">{description}</p>}
+              {headAction}
+            </div>
+          )}
         </header>
       )}
       {children}

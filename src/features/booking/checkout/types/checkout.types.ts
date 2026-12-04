@@ -67,7 +67,7 @@ export interface CheckoutOrderConfirmation {
     method: PaymentMethod;
     amount: Money;
     currency: "SYP";
-    status: "PENDING";
+    status: "PENDING" | "PAID" | "FAILED";
   };
 }
 

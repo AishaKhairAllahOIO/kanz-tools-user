@@ -1,5 +1,5 @@
 import type { CatalogUnit } from "../types/product.types";
-import type { ProductCardView } from "@features/catalog";
+import type { ProductCardView } from "@features/catalog/components/ProductCard";
 import { formatMoney } from "@shared/utils/formatCurrency";
 import { PRODUCT_PATHS } from "../routes/products.paths";
 import { t } from "@shared/i18n";
@@ -16,6 +16,7 @@ export function unitToCard(unit: CatalogUnit): ProductCardView {
     id: unit.id ?? "",
     favorite: unit.id ? { kind: "unit", id: unit.id } : undefined,
     name: unit.title ?? unit.variant?.name ?? "",
+    ratingUnitIds: unit.id ? [unit.id] : undefined,
     summary: unit.description ?? unit.variant?.name,
     image: unit.media?.find((item) => item.mediaType === "IMAGE" && item.url)?.url,
     price: daily ? formatMoney(daily) : undefined,

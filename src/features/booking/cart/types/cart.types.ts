@@ -1,6 +1,6 @@
-import type { CatalogUnit } from "../../../core/contracts/product.types";
-import type { Money } from "../../../../shared/utils/formatCurrency";
-import type { Package } from "../../../core/contracts/package.types";
+import type { CatalogUnit } from "@features/catalog/products";
+import type { Money } from "@shared/utils/formatCurrency";
+import type { Package } from "@features/catalog/packages";
 
 export interface CartLineItemInput {
   unitId: string;
@@ -10,7 +10,6 @@ export interface CartLineInput {
   lineType: "CURATED" | "CUSTOM";
   packageId?: string;
   items?: CartLineItemInput[];
-  /** ISO date-times. Optional: checkout lets the user change them. */
   rentalStart?: string;
   rentalEnd?: string;
 }
@@ -42,13 +41,11 @@ export interface Cart {
   technicianRequested?: boolean;
   technicianStartAt?: string | null;
   technicianEndAt?: string | null;
-  /** Fee of the active technician setting; null when none is configured. */
   technicianFee?: Money | null;
 }
 
 export interface TechnicianRequest {
   requested: boolean;
-  /** ISO date-times, required when `requested` is true. */
   start?: string;
   end?: string;
 }

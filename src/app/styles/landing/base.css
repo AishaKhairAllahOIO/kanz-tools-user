@@ -1,8 +1,3 @@
-/*
- * Scoped reset for the Figma-driven landing + header.
- * Everything is wrapped in :where() so it adds no specificity and never
- * fights the component classes below it.
- */
 :where(.kt-scope),
 :where(.kt-scope) :where(*, *::before, *::after) {
   box-sizing: border-box;

@@ -1,16 +1,17 @@
-import { ORDER_STATUS_HINT, ORDER_STATUS_LABEL, ORDER_STEPS } from "../lib/orderStatus";
-import { formatDateTime } from "../lib/format";
+import { ORDER_STATUS_HINT, ORDER_STATUS_LABEL, ORDER_STEPS } from "../utils/orderStatus";
+import { formatDateTime } from "../utils/format";
 import type { OrderDetail } from "../types/order.types";
+import { useTranslation } from "react-i18next";
 
-/** Horizontal progress: finished steps are filled, the current one pulses, the rest are muted. */
 export function OrderTimeline({ order }: { order: OrderDetail }) {
+  const { t } = useTranslation();
   const reachedAt = new Map(order.history.map((entry) => [entry.toStatus, entry.createdAt]));
   const currentIndex = ORDER_STEPS.indexOf(order.status);
   const cancelled = order.status === "CANCELLED";
 
   return (
     <>
-    <ol className="order-timeline" aria-label="مراحل الطلب">
+    <ol className="order-timeline" aria-label={t("orders:timeline.label")}>
       {ORDER_STEPS.map((step, index) => {
         const done = !cancelled && index < currentIndex;
         const current = !cancelled && index === currentIndex;

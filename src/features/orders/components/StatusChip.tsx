@@ -1,4 +1,4 @@
-import { ORDER_STATUS_LABEL, orderTone } from "../lib/orderStatus";
+import { ORDER_STATUS_LABEL, orderTone } from "../utils/orderStatus";
 import type { OrderStatus } from "../types/order.types";
 
 export function StatusChip({ status }: { status: OrderStatus }) {

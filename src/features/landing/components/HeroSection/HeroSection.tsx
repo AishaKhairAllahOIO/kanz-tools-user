@@ -1,11 +1,13 @@
 import { Link } from "react-router";
-import { HERO_CONTENT } from "../../content/landing.content";
-import toolsImage from "../../../../assets/landing/hero/tools.webp";
-import shadowWide from "../../../../assets/landing/hero/shadow-wide.svg";
-import shadowLong from "../../../../assets/landing/hero/shadow-long.svg";
-import iconPrice from "../../../../assets/landing/hero/icon-price.svg";
-import iconTrusted from "../../../../assets/landing/hero/icon-trusted.svg";
-import iconSupport from "../../../../assets/landing/hero/icon-support.svg";
+import { HERO_CONTENT } from "@features/landing/utils/landing.content";
+import { TypewriterTitle } from "./TypewriterTitle";
+import { typingDuration } from "./typing";
+import toolsImage from "@assets/landing/hero/tools.webp";
+import shadowWide from "@assets/landing/hero/shadow-wide.svg";
+import shadowLong from "@assets/landing/hero/shadow-long.svg";
+import iconPrice from "@assets/landing/hero/icon-price.svg";
+import iconTrusted from "@assets/landing/hero/icon-trusted.svg";
+import iconSupport from "@assets/landing/hero/icon-support.svg";
 
 type ShadowProps = { variant: "wide" | "long-back" | "long-front"; src: string };
 
@@ -27,7 +29,12 @@ export function HeroSection() {
   const { titleLines, offer, cta, badges } = HERO_CONTENT;
 
   return (
-    <section id="landing-home" className="kt-hero" aria-labelledby="landing-hero-title">
+    <section
+      id="landing-home"
+      className="kt-hero"
+      aria-labelledby="landing-hero-title"
+      style={{ "--kt-type-end": `${typingDuration(titleLines)}ms` } as React.CSSProperties}
+    >
       <div className="kt-hero__canvas">
         <Shadow variant="wide" src={shadowWide} />
         <Shadow variant="long-back" src={shadowLong} />
@@ -40,13 +47,7 @@ export function HeroSection() {
         </div>
 
         <div className="kt-hero__content">
-          <h1 id="landing-hero-title" className="kt-hero__title">
-            {titleLines.map((line) => (
-              <span key={line} className="kt-hero__title-line" dir="auto">
-                {line}
-              </span>
-            ))}
-          </h1>
+          <TypewriterTitle id="landing-hero-title" lines={titleLines} />
 
           <div className="kt-hero__actions">
             <span className="kt-hero__offer" dir="auto">

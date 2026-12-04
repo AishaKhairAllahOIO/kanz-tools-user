@@ -33,7 +33,6 @@
     min-height: 100vh;
   }
 
-  /* One selection colour everywhere: soft brand orange with dark text reads on light and dark sections. */
   ::selection {
     background-color: #ffd9a3;
     color: #17313c;
@@ -68,15 +67,6 @@
     padding-block-start: 3.75rem;
   }
 
-  .app-header {
-    position: fixed;
-    z-index: 1000;
-    inset-block-start: 0;
-    inset-inline: 0;
-    background: var(--color-header-base);
-    color: var(--color-white-base);
-  }
-
   .app-main {
     height: calc(100vh - 3.75rem);
     height: calc(100dvh - 3.75rem);
@@ -92,17 +82,6 @@
   .auth-layout-inner > * {
     direction: rtl;
   }
-
-
-
-
-
-
-
-
-
-
-
 
   .auth-layout {
     background: var(--color-surface-base);
@@ -328,7 +307,6 @@
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--kt-focus);
     outline-offset: 2px;
-    box-shadow: 0 0 0 5px var(--color-focus-halo);
   }
 
   .landing-hero {
@@ -448,10 +426,6 @@
     color: var(--color-secondary-base);
     font-size: .8rem;
     font-weight: 700;
-  }
-
-  .feature-section-spaced {
-    margin-block-start: 1.25rem;
   }
 
   .feature-price-list {
@@ -710,13 +684,6 @@
       position: static;
     }
 
-
-
-  }
-
-  @media (min-width: 641px) and (max-width: 900px) {
-
-
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -730,26 +697,10 @@
     }
   }
 
-  .account-identity {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    border-radius: .875rem;
-    padding: 1.15rem 1.25rem;
-    background: var(--color-header-base);
-    color: var(--color-white-base);
-  }
-
   @keyframes notification-pulse {
     to {
       opacity: .45;
     }
   }
-
-
-
-
-
 
 }

@@ -1,59 +1,53 @@
 import { Link, useNavigate } from "react-router";
-import { useSession } from "../../../core/session/useSession";
-import { useLogout } from "../../../auth/hooks/useLogout";
-import { INFO_PATHS } from "../../../info/.routes/info.paths";
-import { FOOTER_CONTENT } from "../../content/landing.content";
-import { AUTH_PATHS } from "../../../auth/.routes/auth.paths";
-import { PACKAGE_PATHS } from "../../../core/packages/.routes/packages.paths";
-import { PRODUCT_PATHS } from "../../../products/.routes/products.paths";
-import { PROFILE_PATHS } from "../../../profile/.routes/profile.paths";
-import logo from "../../../../assets/shared/kanz-logo.svg";
-import mailIcon from "../../../../assets/landing/footer/mail.svg";
-import phoneIcon from "../../../../assets/landing/footer/phone.svg";
-import pinIcon from "../../../../assets/landing/footer/map-pin.svg";
-import linkedinIcon from "../../../../assets/landing/footer/linkedin.svg";
-import facebookIcon from "../../../../assets/landing/footer/facebook.svg";
-import instagramIcon from "../../../../assets/landing/footer/instagram.svg";
+import { useSession } from "@features/auth";
+import { useLogout } from "@features/auth";
+import { INFO_PATHS } from "@features/info/routes";
+import { FOOTER_CONTENT, type FooterLinkItem } from "@features/landing/utils/landing.content";
+import { AUTH_PATHS } from "@features/auth/routes";
+import { PACKAGE_PATHS } from "@features/catalog/packages/routes";
+import { PRODUCT_PATHS } from "@features/catalog/products/routes";
+import { PROFILE_PATHS } from "@features/profile/routes";
+import logo from "@assets/shared/kanz-logo.svg";
+import mailIcon from "@assets/landing/footer/mail.svg";
+import phoneIcon from "@assets/landing/footer/phone.svg";
+import pinIcon from "@assets/landing/footer/map-pin.svg";
+import linkedinIcon from "@assets/landing/footer/linkedin.svg";
+import facebookIcon from "@assets/landing/footer/facebook.svg";
+import instagramIcon from "@assets/landing/footer/instagram.svg";
 
-/** Where each footer label leads; labels without a destination stay plain text. */
 const FOOTER_TARGETS: Record<string, string> = {
-  "الأسئلة الشائعة": "/#landing-faq",
-  "تسجيل الدخول": AUTH_PATHS.login,
-  "إنشاء حساب": AUTH_PATHS.register,
-  "مركز المساعدة": INFO_PATHS.help,
-  "سياسة الخصوصية": INFO_PATHS.privacy,
-  "الشروط والأحكام": INFO_PATHS.terms,
-  "سياسة الإلغاء والاسترداد": INFO_PATHS.refund,
-  "طلباتي": `${PROFILE_PATHS.account}?tab=orders`,
-  "أدواتي": `${PROFILE_PATHS.account}?tab=tools`,
-  "مفضلاتي": `${PROFILE_PATHS.account}?tab=favorites`,
-  "عناويني": `${PROFILE_PATHS.account}?tab=addresses`,
-  "السباكة": PRODUCT_PATHS.list,
-  "الكهرباء": PRODUCT_PATHS.list,
-  "الدهان": PRODUCT_PATHS.list,
-  "النجارة": PRODUCT_PATHS.list,
-  "التنظيف": PRODUCT_PATHS.list,
-  "صيانة الأجهزة": PRODUCT_PATHS.list,
-  "الرئيسية": "/#landing-home",
-  "خدماتنا": PRODUCT_PATHS.list,
-  "من نحن": "/#landing-about",
-  "الباقات": PACKAGE_PATHS.list,
-  "المنتجات": PRODUCT_PATHS.list,
+  faq: "/#landing-faq",
+  login: AUTH_PATHS.login,
+  register: AUTH_PATHS.register,
+  helpCenter: INFO_PATHS.help,
+  privacy: INFO_PATHS.privacy,
+  terms: INFO_PATHS.terms,
+  refund: INFO_PATHS.refund,
+  orders: `${PROFILE_PATHS.account}?tab=orders`,
+  tools: `${PROFILE_PATHS.account}?tab=tools`,
+  favorites: `${PROFILE_PATHS.account}?tab=favorites`,
+  addresses: `${PROFILE_PATHS.account}?tab=addresses`,
+  plumbing: PRODUCT_PATHS.list,
+  electrical: PRODUCT_PATHS.list,
+  painting: PRODUCT_PATHS.list,
+  carpentry: PRODUCT_PATHS.list,
+  cleaning: PRODUCT_PATHS.list,
+  appliances: PRODUCT_PATHS.list,
+  home: "/#landing-home",
+  services: PRODUCT_PATHS.list,
+  about: "/#landing-about",
+  packages: PACKAGE_PATHS.list,
+  products: PRODUCT_PATHS.list,
 };
 
-const LOGOUT_LABEL = "تسجيل الخروج";
-
-/** Every footer entry is the same kind of link: orange on hover, nudged, underlined from the right. */
-function FooterLink({ label, className, onLogout }: { label: string; className: string; onLogout: () => void }) {
-  const text = label.trim();
+function FooterLink({ link, className, onLogout }: { link: FooterLinkItem; className: string; onLogout: () => void }) {
   const linkClass = `${className} kt-footer__link--active`;
-  if (text === LOGOUT_LABEL) {
-    return <button type="button" className={`${linkClass} kt-footer__link--button`} onClick={onLogout} dir="auto">{label}</button>;
+  if (link.id === "logout") {
+    return <button type="button" className={`${linkClass} kt-footer__link--button`} onClick={onLogout} dir="auto">{link.label}</button>;
   }
-  return <Link className={linkClass} to={FOOTER_TARGETS[text] ?? "/"} dir="auto">{label}</Link>;
+  return <Link className={linkClass} to={FOOTER_TARGETS[link.id] ?? "/"} dir="auto">{link.label}</Link>;
 }
 
-/** "البريد الاكتروني:kanztools@gmail.com" → "kanztools@gmail.com" */
 const afterColon = (text: string) => text.slice(text.indexOf(":") + 1).trim();
 
 export function FooterSection() {
@@ -77,8 +71,8 @@ export function FooterSection() {
             <h2 className="kt-footer__heading" dir="auto">{help.title}</h2>
             <ul className="kt-footer__list kt-footer__list--help">
               {help.links.map((link, i) => (
-                <li key={link} className={`kt-footer__item kt-footer__item--help${i === 3 ? " kt-footer__item--fixed" : ""}`}>
-                  <FooterLink label={link} className="kt-footer__link" onLogout={handleLogout} />
+                <li key={link.id} className={`kt-footer__item kt-footer__item--help${i === 3 ? " kt-footer__item--fixed" : ""}`}>
+                  <FooterLink link={link} className="kt-footer__link" onLogout={handleLogout} />
                 </li>
               ))}
             </ul>
@@ -88,8 +82,8 @@ export function FooterSection() {
             <h2 className="kt-footer__heading" dir="auto">{account.title}</h2>
             <ul className="kt-footer__list kt-footer__list--account">
               {account.links.map((link) => (
-                <li key={link} className="kt-footer__item kt-footer__item--account">
-                  <FooterLink label={link} className="kt-footer__link" onLogout={handleLogout} />
+                <li key={link.id} className="kt-footer__item kt-footer__item--account">
+                  <FooterLink link={link} className="kt-footer__link" onLogout={handleLogout} />
                 </li>
               ))}
             </ul>
@@ -99,8 +93,8 @@ export function FooterSection() {
             <h2 className="kt-footer__heading" dir="auto">{services.title}</h2>
             <ul className="kt-footer__list kt-footer__list--grid">
               {services.links.map((link) => (
-                <li key={link} className="kt-footer__item kt-footer__item--grid">
-                  <FooterLink label={link} className="kt-footer__link" onLogout={handleLogout} />
+                <li key={link.id} className="kt-footer__item kt-footer__item--grid">
+                  <FooterLink link={link} className="kt-footer__link" onLogout={handleLogout} />
                 </li>
               ))}
             </ul>
@@ -110,8 +104,8 @@ export function FooterSection() {
             <h2 className="kt-footer__heading" dir="auto">{quickLinks.title}</h2>
             <ul className="kt-footer__list kt-footer__list--grid kt-footer__list--quick">
               {quickLinks.links.map((link) => (
-                <li key={link} className="kt-footer__item kt-footer__item--grid">
-                  <FooterLink label={link} className="kt-footer__link" onLogout={handleLogout} />
+                <li key={link.id} className="kt-footer__item kt-footer__item--grid">
+                  <FooterLink link={link} className="kt-footer__link" onLogout={handleLogout} />
                 </li>
               ))}
             </ul>
@@ -140,7 +134,7 @@ export function FooterSection() {
                 </span>
               </li>
               <li className="kt-footer__contact-row kt-footer__contact-row--end">
-                <span className="kt-footer__contact-text" dir="auto">{contact.address}</span>
+                <a className="kt-footer__contact-text kt-footer__contact-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`} target="_blank" rel="noopener noreferrer" dir="auto">{contact.address}</a>
                 <img loading="lazy" decoding="async" className="kt-footer__contact-icon" src={pinIcon} alt="" />
               </li>
             </ul>

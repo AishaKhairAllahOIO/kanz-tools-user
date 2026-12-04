@@ -1,6 +1,6 @@
 import { forwardRef, useId, useRef, type ClipboardEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { AUTH_CONSTANTS } from "../../types/auth.types";
+import { AUTH_CONSTANTS } from "@features/auth/types/auth.types";
 
 interface OtpInputProps {
   label: string;

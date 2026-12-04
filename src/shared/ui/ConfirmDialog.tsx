@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { t as translate } from "@shared/i18n";
 
 export interface ConfirmDialogProps {
   open: boolean;
   title: string;
   description?: ReactNode;
-  /** Summary rows (items, totals, warnings). */
   children?: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
@@ -14,22 +15,19 @@ export interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
-/**
- * Native <dialog>: showModal() gives focus trapping, inert background and Esc for free.
- * Dismissal is blocked while `loading` so a submit cannot be abandoned half-way.
- */
 export default function ConfirmDialog({
   open,
   title,
   description,
   children,
   confirmLabel,
-  cancelLabel = "إلغاء",
+  cancelLabel = translate("common:cancel"),
   tone = "primary",
   loading = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
@@ -48,7 +46,7 @@ export default function ConfirmDialog({
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       onCancel={(event) => {
-        event.preventDefault(); // we control closing through `open`
+        event.preventDefault();
         if (!loading) onCancel();
       }}
       onClick={(event) => {
@@ -67,7 +65,7 @@ export default function ConfirmDialog({
             disabled={loading}
             aria-busy={loading}
           >
-            {loading ? "جارٍ التنفيذ…" : confirmLabel}
+            {loading ? t("common:running") : confirmLabel}
           </button>
           <button type="button" className="kt-btn kt-btn--outline" onClick={onCancel} disabled={loading}>
             {cancelLabel}

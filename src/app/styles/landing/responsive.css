@@ -1,9 +1,3 @@
-/*
- * Responsive behaviour. Figma only defines the 1440px desktop frame, so:
- *  - ≥ 1440px  : exact Figma layout, centred.
- *  - 1024–1439 : the same 1440px canvas, scaled to the viewport (useCanvasZoom).
- *  - < 1024px  : sections reflow (rules below). Desktop values are untouched above that.
- */
 @media (max-width: 1023px) {
   .kt-landing {
     --kt-gutter: 24px;
@@ -16,7 +10,6 @@
     align-items: stretch;
   }
 
-  /* Wave: stays behind the features strip, anchored above the footer */
   .kt-landing__canvas > .kt-wave {
     top: auto;
     bottom: 266px;
@@ -25,7 +18,6 @@
     object-fit: cover;
   }
 
-  /* Hero */
   .kt-hero {
     width: 100%;
     height: auto;
@@ -104,7 +96,6 @@
     transform: none;
   }
 
-  /* Steps */
   .kt-steps {
     flex-wrap: wrap;
     gap: 24px;
@@ -121,14 +112,12 @@
     white-space: normal;
   }
 
-  /* Banners keep their aspect ratio */
   .kt-banner {
     width: calc(100% - 2 * var(--kt-gutter));
     margin-inline: auto;
     margin-top: 48px;
   }
 
-  /* Packages and popular tools */
   .kt-packages,
   .kt-tools {
     width: 100%;
@@ -143,8 +132,10 @@
     margin-top: 48px;
   }
 
-  .kt-packages__inner {
-    width: 100%;
+  .kt-packages__head,
+  .kt-tools__head {
+    height: auto;
+    flex-wrap: wrap;
   }
 
   .kt-packages__title,
@@ -158,16 +149,11 @@
     gap: 24px;
   }
 
-  /* "عرض الكل" goes back into the flow under the cards on small screens */
   .kt-packages__more,
   .kt-tools__more {
-    position: static;
-    align-self: center;
-    height: auto;
-    padding: 12px 16px;
+    width: auto;
   }
 
-  /* Testimonials */
   .kt-reviews {
     width: 100%;
     height: auto;
@@ -208,7 +194,6 @@
     width: 100%;
   }
 
-  /* FAQ */
   .kt-faq {
     width: 100%;
     margin-top: 48px;
@@ -231,7 +216,6 @@
     white-space: normal;
   }
 
-  /* Feature strip */
   .kt-features {
     flex-wrap: wrap;
     justify-content: center;
@@ -266,7 +250,6 @@
     white-space: normal;
   }
 
-  /* Footer */
   .kt-footer {
     width: 100%;
     height: auto;
@@ -326,9 +309,8 @@
   }
 }
 
-/* Phones: keep decorative offsets inside the viewport (no sideways scroll). */
 @media (max-width: 719px) {
   .kt-steps__badge,
   .kt-steps__badge-art { right: -8px; }
-  .kt-packages__title { margin-inline-end: 0; white-space: normal; max-width: 100%; }
+  .kt-packages__title { white-space: normal; max-width: 100%; }
 }

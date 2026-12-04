@@ -2,16 +2,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { resetPasswordSchema, type ResetPasswordFormValues } from "../../schemas/auth.schema";
-import { useResetPassword } from "../../hooks/useResetPassword";
-import { applyServerErrors, useResetOnEdit } from "../../lib/authFlow";
-import { toApiError } from "../../../../shared/api/axiosError";
-import { Button } from "../../../../shared/ui/Button";
-import { useSessionStore } from "../../../core/session/session.store";
+import { resetPasswordSchema, type ResetPasswordFormValues } from "@features/auth/schemas/auth.schema";
+import { useResetPassword } from "@features/auth/hooks/useResetPassword";
+import { applyServerErrors, useResetOnEdit } from "@features/auth/utils/authFlow";
+import { toApiError } from "@shared/api/ErrorClient";
+import { Button } from "@shared/ui/Button";
+import { useSessionStore } from "@features/auth/store/auth.store";
 import { AuthApiError } from "../AuthApiError";
 import { AuthPasswordInput } from "../AuthPasswordInput";
-import { AUTH_CONSTANTS } from "../../types/auth.types";
-import { AUTH_PATHS } from "../../.routes/auth.paths";
+import { AUTH_CONSTANTS } from "@features/auth/types/auth.types";
+import { AUTH_PATHS } from "@features/auth/routes/auth.paths";
 
 const FIELDS = ["password", "passwordConfirmation"] as const;
 
@@ -52,7 +52,6 @@ export function ResetPasswordForm({ resetToken }: ResetPasswordFormProps) {
       const error = toApiError(caught);
       applyServerErrors(error, setError, { fields: FIELDS });
       if (error.code === "RESET_TOKEN_INVALID") {
-        // The grant expired or was used: restart the flow and say why.
         useSessionStore.getState().clearResetToken();
         navigate(AUTH_PATHS.login, { replace: true, state: { resetExpired: true } });
       }

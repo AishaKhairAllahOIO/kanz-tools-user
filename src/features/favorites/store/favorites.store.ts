@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { toast } from "../../../shared/toast/toast.store";
+import { toast } from "@shared/hooks/toast.store";
+import { t } from "@shared/i18n";
 
 export type FavoriteKind = "unit" | "package";
 
@@ -13,10 +14,6 @@ interface FavoritesState {
 
 const field = { unit: "units", package: "packages" } as const;
 
-/**
- * Favourites are kept on this device. The backend has no favourites endpoint yet, so this
- * store is the single place to swap for an API-backed implementation later.
- */
 export const useFavoritesStore = create<FavoritesState>()(
   persist(
     (set) => ({
@@ -41,10 +38,6 @@ export function useIsFavorite(kind: FavoriteKind, id: string | undefined): boole
   return useFavoritesStore((state) => (id ? state[field[kind]].includes(id) : false));
 }
 
-/**
- * Optimistic toggle: the UI flips instantly; if the device cannot persist the change
- * (storage full / blocked) the previous snapshot is restored and the user is told.
- */
 export function toggleFavorite(kind: FavoriteKind, id: string): void {
   const { units, packages, toggle } = useFavoritesStore.getState();
   toggle(kind, id);
@@ -54,6 +47,6 @@ export function toggleFavorite(kind: FavoriteKind, id: string): void {
     window.localStorage.removeItem(probe);
   } catch {
     useFavoritesStore.setState({ units, packages });
-    toast.error("تعذر حفظ المفضلة على هذا الجهاز.");
+    toast.error(t("favorites:saveFailed"));
   }
 }

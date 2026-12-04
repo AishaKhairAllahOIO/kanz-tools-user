@@ -1,36 +1,7 @@
-import { axiosClient, unwrap } from "../../../shared/api/axiosClient";
-import type { ApiSuccess } from "../../../shared/api/api.types";
-
-export type PublicationStatus = "PENDING" | "APPROVED" | "REJECTED";
-export type ConditionGrade = "EXCELLENT" | "GOOD" | "FAIR" | "DAMAGED";
-
-export interface PublicationRequest {
-  id: string;
-  title: string;
-  description: string | null;
-  conditionGrade: ConditionGrade | null;
-  rentalPrice: string;
-  status: PublicationStatus;
-  rejectionReason: string | null;
-  unitId: string | null;
-  createdAt: string;
-  mediaIds: string[];
-}
-
-/** Exactly what POST /publication-requests accepts (the backend rejects any other field). */
-export interface CreatePublicationInput {
-  title: string;
-  description?: string;
-  conditionGrade?: ConditionGrade;
-  rentalPrice: number;
-  mediaIds: string[];
-}
-
-export interface OwnerEarnings {
-  totals: { pending: string; approved: string; processing: string; paid: string; failed: string };
-  payouts: Array<{ id: string; amount: string; currency?: string; status: string; createdAt: string }>;
-  nextCursor: string | null;
-}
+import { axiosClient, unwrap } from "@shared/api/AxiosClient";
+import type { ApiSuccess } from "@shared/api/api.types";
+import { USE_MOCK } from "@app/config/app.config";
+import type { CreatePublicationInput, OwnUnit, OwnerEarnings, PublicationRequest } from "../types/provider.types";
 
 interface Page<T> {
   items: T[];
@@ -43,6 +14,12 @@ export const providerApi = {
 
   createRequest: async (input: CreatePublicationInput): Promise<PublicationRequest> =>
     unwrap(await axiosClient.post<ApiSuccess<PublicationRequest>>("/publication-requests", input)),
+
+  listMyUnits: async (): Promise<OwnUnit[]> => {
+    if (USE_MOCK) return [];
+    const page = unwrap(await axiosClient.get<ApiSuccess<Page<OwnUnit>>>("/units/mine"));
+    return page.items ?? [];
+  },
 
   getEarnings: async (): Promise<OwnerEarnings> =>
     unwrap(await axiosClient.get<ApiSuccess<OwnerEarnings>>("/owner/earnings", { params: { pageSize: 5 } })),

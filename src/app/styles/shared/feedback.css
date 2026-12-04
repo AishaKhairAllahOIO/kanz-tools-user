@@ -1,7 +1,5 @@
-/* Toasts, confirm dialog, cart badge. Motion uses transform/opacity only. */
 .kt-toaster {
   position: fixed;
-  /* Opposite corner to the cart drop zone (which sits at inline-end), so they never overlap. */
   inset-block-end: 24px;
   inset-inline-start: 24px;
   z-index: 1000;
@@ -68,11 +66,9 @@
   .kt-toast, .kt-dialog[open], .kt-cart-badge--pop { animation: none; }
 }
 
-/* Drag to cart */
 .kt-card[draggable="true"] { cursor: grab; }
 .kt-card--dragging { opacity: 0.6; }
 .kt-card[draggable="true"]:active { cursor: grabbing; }
-/* Off-screen node the browser turns into the drag preview (the product photo only). */
 .kt-drag-ghost {
   position: fixed;
   top: -400px;

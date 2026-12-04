@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from "react-router";
 import { VerifyOtpForm } from "../components/verify-otp-form/VerifyOtpForm";
 import { AUTH_CONSTANTS, type OtpPurpose } from "../types/auth.types";
-import { AUTH_PATHS } from "../.routes/auth.paths";
+import { AUTH_PATHS } from "../routes/auth.paths";
 
 type VerifyOtpLocationState = {
   [AUTH_CONSTANTS.navigationStateKeys.phone]?: string;

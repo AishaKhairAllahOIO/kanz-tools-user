@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchCatalogUnitsPreview } from "../../core/api/catalog.real";
-import { USE_MOCK } from "../../../shared/config/env";
-import { LANDING_ROW_SIZE } from "../content/landing.content";
+import { fetchCatalogUnitsPreview } from "@features/catalog";
+import { USE_MOCK } from "@app/config/app.config";
+import { LANDING_ROW_SIZE } from "../utils/landing.content";
 
-/** Public catalog: guests see real units too. */
 export function useLandingUnits(limit = LANDING_ROW_SIZE) {
   return useQuery({
     queryKey: ["landing", "units", limit],

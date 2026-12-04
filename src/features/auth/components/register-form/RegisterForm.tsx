@@ -7,16 +7,16 @@ import {
   registerSchema,
   toInternationalPhone,
   type RegisterFormValues,
-} from "../../schemas/auth.schema";
-import { useRegister } from "../../hooks/useRegister";
-import { applyServerErrors, goToOtp, useResetOnEdit } from "../../lib/authFlow";
-import { toApiError } from "../../../../shared/api/axiosError";
-import { Input } from "../../../../shared/ui/Input";
-import { Button } from "../../../../shared/ui/Button";
+} from "@features/auth/schemas/auth.schema";
+import { useRegister } from "@features/auth/hooks/useRegister";
+import { applyServerErrors, goToOtp, useResetOnEdit } from "@features/auth/utils/authFlow";
+import { toApiError } from "@shared/api/ErrorClient";
+import { Input } from "@shared/ui/Input";
+import { Button } from "@shared/ui/Button";
 import { AuthApiError } from "../AuthApiError";
 import { AuthPasswordInput } from "../AuthPasswordInput";
 import { AuthPhoneInput } from "../AuthPhoneInput";
-import { AUTH_CONSTANTS } from "../../types/auth.types";
+import { AUTH_CONSTANTS } from "@features/auth/types/auth.types";
 
 const FIELDS = ["fullName", "phone", "password", "passwordConfirmation"] as const;
 
@@ -45,9 +45,6 @@ export function RegisterForm() {
       });
     } catch (caught) {
       const apiError = toApiError(caught);
-      // The backend commits the account before sending the WhatsApp code. If delivery fails the
-      // account already exists, so retrying "register" would only say "already registered":
-      // continue to the OTP screen, where the code can be re-sent.
       if (apiError.code === "OTP_DELIVERY_FAILED") {
         goToOtp(navigate, { phone, purpose: AUTH_CONSTANTS.purposes.register, resendAvailableIn: 3 });
         return;

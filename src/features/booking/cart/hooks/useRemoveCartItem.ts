@@ -1,10 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "../../../../shared/toast/toast.store";
+import { toast } from "@shared/hooks/toast.store";
 import { cartKeys } from "../api/cart.keys";
 import { cartApi } from "../api/cart.api";
 import type { Cart } from "../types/cart.types";
+import { useTranslation } from "react-i18next";
 
 export function useRemoveCartItem() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -25,7 +27,7 @@ export function useRemoveCartItem() {
     },
     onError: (_error, _itemId, context) => {
       queryClient.setQueryData(cartKeys.detail(), context?.snapshot);
-      toast.error("تعذرت الإزالة، أُعيد العنصر إلى السلة.");
+      toast.error(t("cart:remove.failed"));
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: cartKeys.all }),
   });

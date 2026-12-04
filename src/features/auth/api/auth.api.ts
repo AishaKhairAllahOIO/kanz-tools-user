@@ -1,6 +1,6 @@
 
-import { axiosClient, unwrap } from "../../../shared/api/axiosClient";
-import type { ApiSuccess } from "../../../shared/api/api.types";
+import { axiosClient, unwrap } from "@shared/api/AxiosClient";
+import type { ApiSuccess } from "@shared/api/api.types";
 import {
   loginBodySchema,
   logoutResultSchema,
@@ -110,7 +110,7 @@ export const authApiReal = {
     )),
 };
 
-import { USE_MOCK } from "../../../shared/config/env";
+import { USE_MOCK } from "@app/config/app.config";
 import { authApiMock } from "../mock/api.mock";
 
 export const authApi = USE_MOCK ? authApiMock : authApiReal;

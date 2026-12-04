@@ -1,14 +1,13 @@
-/* Footer — Figma "footer" (14:8473), x 1 · y 4864 · 1440 × 348 */
 .kt-footer {
   display: flex;
   align-items: flex-start;
   justify-content: center;
   width: 100%;
-  height: 348px;
+  height: 380px;
   margin-top: 82px;
-  margin-bottom: 30px; /* #fafafa strip under the footer, y 5047 → 5078 */
+  margin-bottom: 30px;
   padding: 32px 0;
-  border-radius: var(--kt-radius-12);
+  border-radius: var(--kt-radius-12) var(--kt-radius-12) 0 0;
   background: var(--kt-gray-50);
 }
 
@@ -123,7 +122,7 @@
   font-size: 16px;
   font-weight: 400;
   line-height: 24px;
-  color: var(--kt-azure-36);
+  color: var(--kt-sec-50);
   text-align: right;
   white-space: nowrap;
 }
@@ -136,10 +135,9 @@
 .kt-footer__link--alt {
   font-family: var(--kt-font-plex);
   line-height: 1;
-  color: var(--kt-azure-36);
+  color: var(--kt-sec-50);
 }
 
-/* Brand block */
 .kt-footer__brand {
   display: flex;
   flex: none;
@@ -159,7 +157,6 @@
   width: 100%;
 }
 
-/* Logo — Figma 78 × 63 */
 .kt-footer__logo {
   width: 78px;
   height: 63px;
@@ -204,7 +201,6 @@
   width: 100%;
 }
 
-/* All rows share one right edge and one 18px icon column, so the icons line up. */
 .kt-footer__contact-row {
   display: flex;
   flex: none;
@@ -265,10 +261,9 @@
   width: 36px;
   height: 36px;
   border-radius: 33554400px;
-  background: var(--kt-grey-94);
+  background: rgba(141, 166, 196, 0.15);
 }
 
-/* ---------- Footer interactions ---------- */
 .kt-footer__link--active,
 .kt-footer__contact-link {
   position: relative;
@@ -277,7 +272,6 @@
   transition: color 0.2s ease, transform 0.25s ease;
 }
 
-/* Links: turn orange, nudge toward the start of the line and draw an underline from the right. */
 .kt-footer__link--active::after,
 .kt-footer__contact-link::after {
   content: "";
@@ -315,7 +309,6 @@
   border-radius: 4px;
 }
 
-/* Logo */
 .kt-footer__logo-link {
   display: block;
   transition: transform 0.3s ease;
@@ -325,7 +318,6 @@
   transform: scale(1.06) rotate(-2deg);
 }
 
-/* Contact rows: the icon lifts with the text. */
 .kt-footer__contact-row {
   transition: transform 0.25s ease;
 }
@@ -344,10 +336,9 @@
   transform: scale(1.15);
 }
 
-/* Social buttons: lift, fill orange, glyph turns white. */
 .kt-footer__social-button {
   cursor: pointer;
-  transition: transform 0.25s ease, background-color 0.2s ease, box-shadow 0.25s ease;
+  transition: transform 0.25s ease, background-color 0.2s ease;
 }
 
 .kt-footer__social-button img {
@@ -357,7 +348,6 @@
 .kt-footer__social-button:hover,
 .kt-footer__social-button:focus-visible {
   background: var(--kt-orange-50);
-  box-shadow: 0 6px 14px rgba(255, 136, 0, 0.35);
   transform: translateY(-3px);
 }
 
@@ -388,7 +378,6 @@
   }
 }
 
-/* Logout is a button but must read exactly like the other links. */
 .kt-footer__link--button {
   padding: 0;
   border: 0;

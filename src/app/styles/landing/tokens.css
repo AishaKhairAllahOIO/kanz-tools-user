@@ -1,58 +1,48 @@
 
-/*
- * Landing / header design tokens.
- * Source: Figma file "KANZ TOOLS" (variables returned by get_variable_defs).
- * Names mirror the Figma variable names; values are copied verbatim.
- */
 :root {
-  /* Colors — Figma variables */
-  --kt-prime: #ff8b00; /* kanz/prime */
-  --kt-sec-100: #2d3748; /* kanz/sec100 */
-  --kt-sec-50: #43526b; /* kanz/sec50 */
-  --kt-gray-50: #f2f9ff; /* kanz/gray 50 */
-  --kt-white-100: #ebf6ff; /* kanz/white 100 */
-  --kt-blue-100: #8da6c4; /* kanz/blue 100 */
-  --kt-blue-50: #a9c7eb; /* kanz/blue 50 */
-  --kt-green-50: #64b6ac; /* kanz/green 50 */
-  --kt-teal-50: #6bc7c7; /* green 50 */
-  --kt-white: #f7f7ff; /* white */
-  --kt-white-solid: #ffffff; /* color/white/solid */
-  --kt-azure-11: #0f172a; /* color/azure/11 */
-  --kt-azure-23: #2c3648; /* color/azure/23 (Ebony Clay) */
-  --kt-azure-36: #465772; /* color/azure/36 (Fiord) */
-  --kt-azure-79: #a4c5ed; /* color/azure/79 (Cornflower) */
-  --kt-cyan-60: #6bc8c7; /* color/cyan/60 (Downy) */
-  --kt-orange-50: #ff8800; /* color/orange/50 2 (Pizazz) */
-  --kt-grey-16: #27272a; /* color/grey/16 (Shark) */
-  --kt-grey-53: #888888; /* color/grey/53 */
-  --kt-grey-60: #999999; /* color/grey/60 */
-  --kt-grey-94: #e5f1fb; /* color/grey/94 (Selago) */
-  --kt-grey-95: #fdf6ea; /* color/grey/95 (Old Lace) */
-  --kt-grey-97: #f4f9fd; /* color/grey/97 2 (Polar) */
-  --kt-grey-98: #fafafa; /* color/grey/98 */
-  --kt-red: #ae4021; /* red */
+  --kt-prime: #ff8b00;
+  --kt-sec-100: #2d3748;
+  --kt-sec-50: #43526b;
+  --kt-gray-50: #f2f9ff;
+  --kt-white-100: #ebf6ff;
+  --kt-blue-100: #8da6c4;
+  --kt-blue-50: #a9c7eb;
+  --kt-green-50: #64b6ac;
+  --kt-teal-50: #6bc7c7;
+  --kt-white: #f7f7ff;
+  --kt-white-solid: #ffffff;
+  --kt-azure-11: #0f172a;
+  --kt-azure-23: #2c3648;
+  --kt-azure-36: #465772;
+  --kt-azure-79: #a4c5ed;
+  --kt-cyan-60: #6bc8c7;
+  --kt-orange-50: #ff8800;
+  --kt-grey-16: #27272a;
+  --kt-grey-53: #888888;
+  --kt-grey-60: #999999;
+  --kt-grey-94: #e5f1fb;
+  --kt-grey-95: #fdf6ea;
+  --kt-grey-97: #f4f9fd;
+  --kt-grey-98: #fafafa;
+  --kt-red: #ae4021;
 
-  /* Colors — used in the design without a Figma variable (values copied as drawn) */
   --kt-navy-900: #101c2d;
   --kt-feature-caption: #6d6d6d;
   --kt-black: #000000;
   --kt-on-glass: rgba(255, 255, 255, 0.1);
   --kt-card-shadow: rgba(65, 64, 102, 0.21);
 
-  /* Radius / stroke / spacing — Figma variables */
-  --kt-radius-8: 8px; /* corner radius/8 */
-  --kt-radius-12: 12px; /* corner radius/12 */
-  --kt-stroke-1: 1px; /* stroke weight/1 */
-  --kt-stroke-2: 2px; /* stroke weight/2 */
-  --kt-space-xxxs: 2px; /* item spacing/xxxs */
-  --kt-space-xs: 8px; /* item spacing/xs */
-  --kt-space-s: 16px; /* item spacing/s */
+  --kt-radius-8: 8px;
+  --kt-radius-12: 12px;
+  --kt-stroke-1: 1px;
+  --kt-stroke-2: 2px;
+  --kt-space-xxxs: 2px;
+  --kt-space-xs: 8px;
+  --kt-space-s: 16px;
 
-  /* Typography */
-  --kt-font-plex: var(--font-sans); /* Changa */
+  --kt-font-plex: var(--font-sans);
   --kt-font-inter: var(--font-sans);
 
-  /* Layout */
   --kt-canvas-width: 1440px;
   --kt-header-height: 89px;
 }

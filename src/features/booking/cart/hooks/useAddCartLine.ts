@@ -1,14 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router";
-import { AUTH_PATHS } from "../../../auth/.routes/auth.paths";
-import { useSession } from "../../../core/session/useSession";
-import { toast } from "../../../../shared/toast/toast.store";
+import { AUTH_PATHS } from "@features/auth/routes";
+import { useSession } from "@features/auth";
+import { toast } from "@shared/hooks/toast.store";
 import { cartKeys } from "../api/cart.keys";
 import { cartApi } from "../api/cart.api";
 import type { Cart, CartLineInput } from "../types/cart.types";
+import { useTranslation } from "react-i18next";
 
-/** Guests browse freely; the first add-to-cart sends them to login. */
 export function useAddCartLine() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const session = useSession();
   const navigate = useNavigate();
@@ -16,7 +17,6 @@ export function useAddCartLine() {
 
   const mutation = useMutation({
     mutationFn: (payload: CartLineInput) => cartApi.addLine(payload),
-    // Optimistic: show the new line (and badge count) immediately, roll back on failure.
     onMutate: async (payload) => {
       await queryClient.cancelQueries({ queryKey: cartKeys.all });
       const snapshot = queryClient.getQueryData<Cart>(cartKeys.detail());
@@ -35,9 +35,9 @@ export function useAddCartLine() {
     },
     onError: (_error, _payload, context) => {
       queryClient.setQueryData(cartKeys.detail(), context?.snapshot);
-      toast.error("تعذرت الإضافة إلى السلة، تم التراجع. حاول مرة أخرى.");
+      toast.error(t("cart:add.failed"));
     },
-    onSuccess: () => toast.success("أُضيف إلى السلة"),
+    onSuccess: () => toast.success(t("cart:add.success")),
     onSettled: () => queryClient.invalidateQueries({ queryKey: cartKeys.all }),
   });
 

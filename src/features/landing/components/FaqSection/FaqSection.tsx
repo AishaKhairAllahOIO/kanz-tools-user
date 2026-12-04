@@ -1,11 +1,17 @@
 import { useState } from "react";
-import { FAQ_CONTENT } from "../../content/landing.content";
-import chevron from "../../../../assets/landing/faq/chevron.svg";
+import { FAQ_CONTENT } from "@features/landing/utils/landing.content";
+import chevron from "@assets/landing/faq/chevron.svg";
 
 export function FaqSection() {
   const { title, items } = FAQ_CONTENT;
-  // One answer open at a time; clicking the open one closes it again.
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(() => new Set());
+
+  const toggle = (id: string) =>
+    setOpenIds((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   return (
     <section id="landing-faq" className="kt-faq" aria-labelledby="landing-faq-title">
@@ -17,7 +23,7 @@ export function FaqSection() {
 
       <div className="kt-faq__list" data-reveal-group>
         {items.map((item, index) => {
-          const open = openId === item.id;
+          const open = openIds.has(item.id);
           return (
             <div
               key={item.id}
@@ -29,7 +35,7 @@ export function FaqSection() {
                 id={`faq-trigger-${item.id}`}
                 aria-expanded={open}
                 aria-controls={`faq-panel-${item.id}`}
-                onClick={() => setOpenId(open ? null : item.id)}
+                onClick={() => toggle(item.id)}
               >
                 <span className="kt-faq__chevron-slot">
                   <span className="kt-faq__chevron-box">

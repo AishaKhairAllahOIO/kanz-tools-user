@@ -1,40 +1,47 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router";
-import { FeaturePage } from "../../../shared/components/FeaturePage";
-import { PageSkeleton } from "../../../shared/components/PageSkeleton";
-import { StatePanel } from "../../../shared/components/StatePanel";
-import { formatMoney } from "../../../shared/utils/formatCurrency";
-import { formatDate } from "../../../shared/utils/formatDate";
-import { ORDERS_PATHS } from "../.routes/orders.paths";
+import { FeaturePage } from "@shared/components/FeaturePage";
+import { PageSkeleton } from "@shared/components/PageSkeleton";
+import { StatePanel } from "@shared/components/StatePanel";
+import { formatMoney } from "@shared/utils/formatCurrency";
+import { formatDate } from "@shared/utils/formatDate";
+import { ORDERS_PATHS } from "../routes/orders.paths";
 import { OrderTimeline } from "../components/OrderTimeline";
 import { PaymentCard } from "../components/PaymentCard";
 import { StatusChip } from "../components/StatusChip";
 import { useOrder } from "../hooks/useOrders";
-import { formatPeriod, orderDisplayId } from "../lib/format";
-import { INSURANCE_LABEL, ITEM_STATUS_LABEL } from "../lib/orderStatus";
+import { formatPeriod, orderDisplayId } from "../utils/format";
+import { INSURANCE_LABEL, ITEM_STATUS_LABEL } from "../utils/orderStatus";
+import { useTranslation } from "react-i18next";
+import { RatingStars, ReviewDialog, useMyReviews } from "@features/reviews";
 
 export function OrderDetailPage() {
+  const { t } = useTranslation();
   const { orderId = "" } = useParams();
   const query = useOrder(orderId);
   const order = query.data;
+  const reviewable = order?.status === "CLOSED";
+  const myReviews = useMyReviews(reviewable);
+  const [reviewing, setReviewing] = useState<{ itemId: string; unitId: string } | null>(null);
 
   if (query.isPending) {
     return (
-      <FeaturePage title="تفاصيل الطلب" backTo={ORDERS_PATHS.list}>
-        <PageSkeleton label="جارٍ تحميل الطلب" count={3} />
+      <FeaturePage title={t("orders:detail.title")} backTo={ORDERS_PATHS.list}>
+        <PageSkeleton label={t("orders:detail.loading")} count={3} />
       </FeaturePage>
     );
   }
   if (query.isError || !order) {
     return (
-      <FeaturePage title="تفاصيل الطلب">
+      <FeaturePage title={t("orders:detail.title")}>
         <StatePanel
           variant="error"
-          title="تعذر تحميل الطلب"
-          description="ربما الطلب غير موجود أو حدثت مشكلة في الاتصال."
+          title={t("orders:detail.loadFailed")}
+          description={t("orders:detail.loadFailedHint")}
           actions={
             <>
-              <button className="kt-btn" type="button" onClick={() => void query.refetch()}>حاول مرة أخرى</button>
-              <Link className="kt-btn kt-btn--outline" to={ORDERS_PATHS.list}>كل الطلبات</Link>
+              <button className="kt-btn" type="button" onClick={() => void query.refetch()}>{t("orders:detail.retry")}</button>
+              <Link className="kt-btn kt-btn--outline" to={ORDERS_PATHS.list}>{t("orders:detail.allOrders")}</Link>
             </>
           }
         />
@@ -43,7 +50,6 @@ export function OrderDetailPage() {
   }
 
   const technicianFee = Number(order.technicianFee) > 0;
-  // One cart-wide period and one delivery address per order: show each once, not per line.
   const starts = order.lines.map((line) => new Date(line.rentalStart).getTime());
   const ends = order.lines.map((line) => new Date(line.rentalEnd).getTime());
   const period = order.lines.length
@@ -53,13 +59,12 @@ export function OrderDetailPage() {
 
   return (
     <FeaturePage
-      title="تفاصيل الطلب"
+      title={t("orders:detail.title")}
       backTo={ORDERS_PATHS.list}
     >
       <section className="kt-panel order-card order-status-card" aria-labelledby="order-status-title">
         <div className="order-card__head">
-          <h2 id="order-status-title" className="order-card__title">
-            حالة الطلب <span className="order-card__code" dir="ltr">{orderDisplayId(order.orderNumber || order.id)}</span>
+          <h2 id="order-status-title" className="order-card__title">{t("orders:detail.status")}{" "}<span className="order-card__code" dir="ltr">{orderDisplayId(order.orderNumber || order.id)}</span>
           </h2>
           <StatusChip status={order.status} />
         </div>
@@ -72,17 +77,31 @@ export function OrderDetailPage() {
           {order.lines.map((line) => (
             <section className="kt-panel order-card" key={line.id}>
               <div className="order-card__head">
-                <h2 className="order-card__title">{line.lineName ?? (line.packageType === "CUSTOM" ? "باقة مخصصة" : "باقة")}</h2>
+                <h2 className="order-card__title">{line.lineName ?? (line.packageType === "CUSTOM" ? t("orders:detail.customPackage") : t("orders:detail.package"))}</h2>
               </div>
               <ul className="order-items">
                 {line.items.map((item, index) => (
                   <li key={item.id} className="order-item">
                     <div>
-                      <strong>أداة {index + 1}</strong>
+                      <strong>{t("orders:detail.tool")}{" "}{index + 1}</strong>
                       <span className="order-row__meta">{INSURANCE_LABEL[item.insuranceStatus]}</span>
                     </div>
                     <span className="order-chip order-chip--wait">{ITEM_STATUS_LABEL[item.status]}</span>
                     <span>{formatMoney(item.rentalPrice)}</span>
+                    {reviewable && (
+                      <span className="order-item__rate">
+                        {myReviews.data?.get(item.id) ? (
+                          <>
+                            <span>{t("reviews:yourRating")}</span>
+                            <RatingStars value={myReviews.data.get(item.id)!.rating} size={16} />
+                          </>
+                        ) : (
+                          <button className="kt-btn kt-btn--outline" type="button" disabled={myReviews.isPending} onClick={() => setReviewing({ itemId: item.id, unitId: item.unitId })}>
+                            {t("reviews:rateAction")}
+                          </button>
+                        )}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -92,36 +111,44 @@ export function OrderDetailPage() {
 
         <aside className="order-layout__side">
           <section className="kt-panel order-card" aria-labelledby="order-summary-title">
-            <h2 id="order-summary-title" className="order-card__title">ملخص الفاتورة</h2>
+            <h2 id="order-summary-title" className="order-card__title">{t("orders:detail.invoice")}</h2>
             <dl className="order-facts">
-              <div><dt>الإيجار</dt><dd>{formatMoney(order.rentalTotal)}</dd></div>
-              <div><dt>التأمين (مسترد)</dt><dd>{formatMoney(order.insuranceTotal)}</dd></div>
-              <div><dt>التوصيل</dt><dd>{formatMoney(order.deliveryFee)}</dd></div>
+              <div><dt>{t("orders:detail.rental")}</dt><dd>{formatMoney(order.rentalTotal)}</dd></div>
+              <div><dt>{t("orders:detail.insurance")}</dt><dd>{formatMoney(order.insuranceTotal)}</dd></div>
+              <div><dt>{t("orders:detail.delivery")}</dt><dd>{formatMoney(order.deliveryFee)}</dd></div>
               {order.technicianRequested && (
-                <div><dt>فني التركيب</dt><dd>{technicianFee ? formatMoney(order.technicianFee) : "مطلوب"}</dd></div>
+                <div><dt>{t("orders:detail.technician")}</dt><dd>{technicianFee ? formatMoney(order.technicianFee) : t("orders:detail.required")}</dd></div>
               )}
-              <div className="order-facts__total"><dt>الإجمالي</dt><dd>{formatMoney(order.totalAmount)}</dd></div>
+              <div className="order-facts__total"><dt>{t("orders:detail.total")}</dt><dd>{formatMoney(order.totalAmount)}</dd></div>
             </dl>
             {order.technicianRequested && (
-              <p className="order-card__note">طلبت فنيًا مع هذا الطلب، وسيتواصل معك الفريق لتحديد الموعد.</p>
+              <p className="order-card__note">{t("orders:detail.technicianNote")}</p>
             )}
           </section>
           <PaymentCard order={order} />
           <section className="kt-panel order-card" aria-labelledby="order-info-title">
-            <h2 id="order-info-title" className="order-card__title">معلومات التوصيل</h2>
+            <h2 id="order-info-title" className="order-card__title">{t("orders:detail.deliveryInfo")}</h2>
             <dl className="order-facts order-facts--stack">
-              <div><dt>تاريخ الطلب</dt><dd>{formatDate(order.createdAt)}</dd></div>
-              {period && <div><dt>مدة الإيجار</dt><dd>{period}</dd></div>}
+              <div><dt>{t("orders:detail.orderDate")}</dt><dd>{formatDate(order.createdAt)}</dd></div>
+              {period && <div><dt>{t("orders:detail.rentalPeriod")}</dt><dd>{period}</dd></div>}
               {address && (
                 <div>
-                  <dt>عنوان التوصيل</dt>
-                  <dd>{[address.city, address.area, address.street].filter(Boolean).join("، ")}</dd>
+                  <dt>{t("orders:detail.deliveryAddress")}</dt>
+                  <dd>{[address.city, address.area, address.street].filter(Boolean).join(t("orders:detail.separator"))}</dd>
                 </div>
               )}
             </dl>
           </section>
         </aside>
       </div>
+
+      <ReviewDialog
+        open={Boolean(reviewing)}
+        orderId={order.id}
+        orderItemId={reviewing?.itemId ?? ""}
+        unitId={reviewing?.unitId ?? ""}
+        onClose={() => setReviewing(null)}
+      />
     </FeaturePage>
   );
 }

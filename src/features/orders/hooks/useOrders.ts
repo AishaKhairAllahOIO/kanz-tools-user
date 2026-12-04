@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { USE_MOCK } from "../../../shared/config/env";
+import { USE_MOCK } from "@app/config/app.config";
 import { ordersApi } from "../api/orders.api";
-import { isOrderFinished } from "../lib/orderStatus";
+import { isOrderFinished } from "../utils/orderStatus";
 import type { OrderPage, OrderStatus } from "../types/order.types";
 
 export const ordersKeys = {
@@ -20,7 +20,6 @@ export function useOrders(status?: OrderStatus) {
   });
 }
 
-/** Detail refreshes itself while the order is still moving, so the status timeline stays live. */
 export function useOrder(orderId: string) {
   return useQuery({
     queryKey: ordersKeys.detail(orderId),

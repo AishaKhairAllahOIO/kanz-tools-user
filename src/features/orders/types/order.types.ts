@@ -1,6 +1,5 @@
-import type { Money } from "../../core/contracts/product.types";
+import type { Money } from "@features/catalog/products";
 
-/** Mirrors the backend contract (customer-orders.openapi.ts). */
 export type OrderStatus =
   | "PENDING" | "ASSIGNED" | "SENT" | "RECEIVED" | "IN_RENTAL"
   | "RETURNED" | "QUALITY_CHECKED" | "CLOSED" | "CANCELLED";

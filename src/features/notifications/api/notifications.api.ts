@@ -1,5 +1,5 @@
-import { axiosClient, unwrap } from "../../../shared/api/axiosClient";
-import type { ApiSuccess } from "../../../shared/api/api.types";
+import { axiosClient, unwrap } from "@shared/api/AxiosClient";
+import type { ApiSuccess } from "@shared/api/api.types";
 
 export interface AppNotification {
   id: string;

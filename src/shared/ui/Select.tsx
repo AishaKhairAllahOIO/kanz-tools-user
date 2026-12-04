@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { t } from "@shared/i18n";
 
 export interface SelectOption {
   value: string;
   label: string;
-  /** Secondary line under the label (e.g. the street of an address). */
   description?: string;
   disabled?: boolean;
 }
@@ -18,8 +18,7 @@ interface Props {
   describedBy?: string;
 }
 
-/** App-styled dropdown (the native <select> list cannot be styled). Keyboard: arrows, Enter/Space, Esc, Home/End. */
-export function Select({ label, value, options, onChange, placeholder = "اختر", invalid, describedBy }: Props) {
+export function Select({ label, value, options, onChange, placeholder = t("common:select"), invalid, describedBy }: Props) {
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);

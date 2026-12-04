@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router";
 import { ForgotPasswordForm } from "../components/forgot-password-form/ForgotPasswordForm";
-import { goToOtp } from "../lib/authFlow";
+import { goToOtp } from "../utils/authFlow";
 import { AUTH_CONSTANTS } from "../types/auth.types";
 
 export function ForgotPasswordPage() {

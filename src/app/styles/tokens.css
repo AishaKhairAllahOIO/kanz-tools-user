@@ -1,11 +1,10 @@
 :root {
-  --kt-focus: #ff8800; /* single focus / selection accent across the app */
+  --kt-focus: #ff8800;
   --color-primary-base: #ffb020;
   --color-primary-text: #9c4a00;
   --color-primary-foreground: #17313c;
 
   --color-secondary-base: #17313c;
-
 
   --color-surface-base: #e4ecee;
   --color-surface-page: #f7faf9;

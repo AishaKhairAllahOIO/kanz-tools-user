@@ -1,6 +1,6 @@
 import type { Cart } from "../types/cart.types";
-import { mockCatalogUnits } from "../../../products/details/mock/data";
-import { mockPackages } from "../../../core/packages/mock/data";
+import { mockCatalogUnits } from "@features/catalog/products";
+import { mockPackages } from "@features/catalog/packages";
 
 export const mockCart: Cart = {
   id: "90000000-0000-4000-8000-000000000001",

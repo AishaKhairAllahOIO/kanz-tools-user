@@ -8,7 +8,6 @@
   flex: none;
 }
 
-/* Figma: -scale-y-100 + rotate-180 on the first testimonial star = horizontal mirror. */
 .kt-stars__star--flipped {
   transform: rotate(180deg) scaleY(-1);
 }

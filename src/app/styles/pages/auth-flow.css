@@ -1,5 +1,3 @@
-/* Auth screens — Figma section "auth" (frames 2110–2114, 1440×940).
-   Brand mark on the left, heading + white card on the right, grey-blue canvas. */
 
 .auth-layout { position: relative; background: #e8edf2; min-height: 100vh; }
 
@@ -17,7 +15,6 @@
 .auth-brand img { width: min(100%, 22.7rem); height: auto; }
 @media (max-width: 62rem) { .auth-brand { display: none; } .auth-layout-inner { justify-content: center; } }
 
-/* ── Screen: heading on top, card below ── */
 .auth-screen {
   direction: rtl;
   width: min(100%, 28.8rem);
@@ -46,7 +43,6 @@
 .auth-hint { margin: 0; color: #888; font-size: .75rem; }
 .auth-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ── Fields ── */
 .auth-card .ui-field { gap: .4rem; }
 .auth-card .ui-field label { color: #555; font-size: .875rem; font-weight: 500; }
 .auth-card .ui-field input {
@@ -60,7 +56,6 @@
   transition: border-color .2s ease, background-color .2s ease;
 }
 .auth-card .ui-field label { transition: color .2s ease; }
-/* Chrome autofill paints its own blue: keep the field colour */
 .auth-card .ui-field input:-webkit-autofill,
 .auth-card .ui-field input:-webkit-autofill:focus {
   -webkit-box-shadow: 0 0 0 1000px #f1f1f1 inset;
@@ -84,7 +79,6 @@
   border-radius: 50%; background: currentColor; color: #fff; font-size: .7rem; font-weight: 700;
 }
 
-/* Eye toggle sits inside the password field (Figma comment: "عين جوا الحقول") */
 .auth-password-input input { padding-inline-end: 2.75rem; }
 .auth-password-toggle {
   min-width: 0; min-height: 0; width: auto; height: auto; padding: 0;
@@ -95,7 +89,6 @@
 .auth-password-toggle:focus-visible { outline: 2px solid var(--kt-focus); outline-offset: 2px; border-radius: 4px; }
 .auth-password-input .ui-input-adornment-end { inset-inline-end: .85rem; }
 
-/* ── OTP boxes ── */
 .auth-otp-meta { display: grid; gap: .25rem; }
 .otp-inputs { display: flex; gap: .625rem; direction: ltr; justify-content: space-between; }
 .otp-field { display: grid; gap: .5rem; }
@@ -111,7 +104,6 @@
 .auth-field-error .otp-input,
 .auth-field-error .otp-input:focus { border-color: var(--color-error-base, #dc2626); background: #f1f1f1; }
 
-/* ── Buttons & links ── */
 .auth-card .ui-button {
   width: 100%; height: 46px; min-height: 0; border: 0; border-radius: 8px;
   background: var(--kt-focus); color: #fff; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
@@ -144,7 +136,6 @@
 .auth-forgot-link-anchor:focus-visible, .auth-resend-button:focus-visible, .auth-switch a:focus-visible,
 .auth-password-toggle:focus-visible, .auth-card .ui-button:focus-visible { outline: 2px solid var(--kt-focus); outline-offset: 2px; border-radius: 6px; }
 
-/* ── Feedback ── */
 .auth-api-error, .auth-success, .auth-attempt-lock { margin: 0; padding: .65rem .85rem; border-radius: 10px; text-align: center; font-size: .875rem; }
 .auth-api-error { border: 1px solid rgb(220 38 38 / .35); background: #fff5f5; color: var(--color-error-base, #dc2626); }
 .auth-success { border: 1px solid rgb(22 163 74 / .35); background: #f0fdf4; color: #15803d; }

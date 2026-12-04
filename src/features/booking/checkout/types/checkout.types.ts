@@ -1,4 +1,4 @@
-import type { Money } from "../../../core/contracts/product.types";
+import type { Money } from "@features/catalog/products";
 
 export type PaymentMethod = "CASH" | "ONLINE_MOCK";
 

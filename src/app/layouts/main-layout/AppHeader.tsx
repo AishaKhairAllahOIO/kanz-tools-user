@@ -1,31 +1,31 @@
 import type { CSSProperties, MouseEvent } from "react";
 import { Link, useLocation } from "react-router";
-import { useSession } from "../../../features/core/session/useSession";
-import { LANDING_PATHS } from "../../../features/landing/.routes/landing.paths";
-import { AUTH_PATHS } from "../../../features/auth/.routes/auth.paths";
-import { CART_PATHS } from "../../../features/booking/cart/.routes/cart.paths";
-import { NOTIFICATIONS_PATHS } from "../../../features/notifications/.routes/notifications.paths";
+import { useSession } from "@features/auth";
+import { LANDING_PATHS } from "@features/landing/routes";
+import { AUTH_PATHS } from "@features/auth/routes";
+import { CART_PATHS } from "@features/booking/cart/routes";
+import { NOTIFICATIONS_PATHS } from "@features/notifications/routes";
 import { LANDING_SECTIONS, scrollToSection, useActiveLandingSection } from "./sectionScroll";
-import { PROFILE_PATHS } from "../../../features/profile/.routes/profile.paths";
-import { CartBadge } from "../../../features/booking/cart/components/CartBadge";
-import userIcon from "../../../assets/header/header-user.svg";
-import cartIcon from "../../../assets/header/header-cart.svg";
+import { PROFILE_PATHS } from "@features/profile/routes";
+import { CartBadge } from "@features/booking/cart";
+import userIcon from "@assets/header/header-user.svg";
+import cartIcon from "@assets/header/header-cart.svg";
+import { useTranslation } from "react-i18next";
+import { t as translate } from "@shared/i18n";
 
-// Copy is taken verbatim from the Figma header (node 14:8537).
 const HEADER_CONTENT = {
-  login: "تسجيل الدخول",
-  profile: "الملف الشخصي",
-  cart: "السلة",
-  notifications: "الإشعارات",
-  logo: "كنز تولز",
+  login: translate("layout:header.login"),
+  profile: translate("layout:header.profile"),
+  cart: translate("layout:header.cart"),
+  notifications: translate("layout:header.notifications"),
+  logo: translate("layout:header.logo"),
 } as const;
 
-// Visual order in the Figma header, left to right. Every item scrolls to a landing section.
 const NAV_LINKS = [
-  { section: "about", label: "من نحن" },
-  { section: "catalog", label: "المنتجات" },
-  { section: "packages", label: "الباقات" },
-  { section: "home", label: "الرئيسية" },
+  { section: "about", label: translate("layout:nav.about") },
+  { section: "catalog", label: translate("layout:nav.products") },
+  { section: "packages", label: translate("layout:nav.packages") },
+  { section: "home", label: translate("layout:nav.home") },
 ] as const;
 
 const CATALOG_PREFIXES = ["/products", "/variants", "/units", "/categories"];
@@ -33,12 +33,12 @@ const CATALOG_PREFIXES = ["/products", "/variants", "/units", "/categories"];
 type IconKey = "profile" | "notifications" | "cart";
 
 export function AppHeader() {
+  const { t } = useTranslation();
   const session = useSession();
   const { pathname } = useLocation();
   const isLandingPage = pathname === LANDING_PATHS.home;
   const isCatalogPage = CATALOG_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   const spy = useActiveLandingSection(isLandingPage);
-  // Auth screens keep "الرئيسية" lit, as in the design.
   const onAuthPage = (Object.values(AUTH_PATHS) as string[]).includes(pathname);
   const activeNav = isLandingPage ? spy : isCatalogPage ? "catalog" : onAuthPage ? "home" : null;
 
@@ -50,7 +50,6 @@ export function AppHeader() {
         ? "profile"
         : null;
 
-  /** Signed-out visitors are sent to the login form, then back to where the icon leads. */
   const iconTarget = (target: string) =>
     session ? target : `${AUTH_PATHS.login}?redirect=${encodeURIComponent(target)}`;
 
@@ -103,7 +102,7 @@ export function AppHeader() {
             </div>
           </div>
 
-          <nav className="kt-header__nav" aria-label="القائمة الرئيسية">
+          <nav className="kt-header__nav" aria-label={t("layout:header.mainNav")}>
             {NAV_LINKS.map(({ section, label }) => {
               const isCurrent = activeNav === section;
               return (

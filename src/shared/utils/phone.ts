@@ -1,13 +1,8 @@
-/**
- * Country code shown in front of every phone field and prepended before calling the API.
- * Defaults to Syria; override with VITE_PHONE_COUNTRY_CODE (for example "+1" to sign in with the
- * backend's development accounts, which use +1 202 555 01xx numbers).
- */
+
 const configuredCode = (import.meta.env.VITE_PHONE_COUNTRY_CODE as string | undefined)?.trim();
 
 export const PHONE_COUNTRY_CODE = configuredCode && /^\+[1-9]\d{0,3}$/.test(configuredCode) ? configuredCode : "+963";
 
-/** Kept for existing imports. */
 export const SYRIA_PHONE_PREFIX = PHONE_COUNTRY_CODE;
 
 const COUNTRY_DIGITS = PHONE_COUNTRY_CODE.slice(1);

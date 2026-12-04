@@ -18,5 +18,11 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // Cross-folder imports go through the path aliases (@app, @shared, @features, @assets).
+      'no-restricted-imports': ['error', {
+        patterns: [{ group: ['../../*', '../../../*'], message: 'Use a path alias (@app, @shared, @features, @assets) instead of climbing folders.' }],
+      }],
+    },
   },
 ])

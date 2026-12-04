@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { cartKeys } from "../../cart/api/cart.keys";
+import { cartKeys } from "@features/booking/cart";
 import { checkoutApi } from "../api/checkout.api";
 import type { ConfirmOrderVariables } from "../types/checkout.types";
 

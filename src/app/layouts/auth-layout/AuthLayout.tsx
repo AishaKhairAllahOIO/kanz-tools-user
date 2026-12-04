@@ -1,15 +1,11 @@
 import { Link, Outlet, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { AppHeader } from "../main-layout/AppHeader";
-import { AuthHeading } from "../../../features/auth/components/AuthHeading";
-import { AUTH_SCREENS } from "../../../features/auth/.routes/auth.screens";
-import { useDocumentTitle } from "../../../shared/hooks/useDocumentTitle";
-import logo from "../../../assets/shared/kanz-logo.svg";
+import { AuthHeading } from "@features/auth";
+import { AUTH_SCREENS } from "@features/auth/routes";
+import { useDocumentTitle } from "@shared/hooks/useDocumentTitle";
+import logo from "@assets/shared/kanz-logo.svg";
 
-/**
- * Shared frame of every auth screen (Figma "auth"): brand mark on the left,
- * heading + white card on the right. The route's page only renders the form.
- */
 export function AuthLayout() {
   const { t } = useTranslation("auth");
   const { pathname } = useLocation();

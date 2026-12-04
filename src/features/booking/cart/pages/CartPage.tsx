@@ -1,54 +1,70 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { LazyConfirmDialog } from "../../../../shared/ui/LazyConfirmDialog";
-import { FeaturePage } from "../../../../shared/components/FeaturePage";
-import { PageSkeleton } from "../../../../shared/components/PageSkeleton";
-import { StatePanel } from "../../../../shared/components/StatePanel";
-import { CartIcon, TrashIcon } from "../../../../shared/components/icons";
-import { formatDate } from "../../../../shared/utils/formatDate";
-import { formatMoney } from "../../../../shared/utils/formatCurrency";
-import { PACKAGE_PATHS } from "../../../core/packages/.routes/packages.paths";
-import { ProductArtwork } from "../../../products/components/ProductArtwork";
-import { PRODUCT_PATHS } from "../../../products/.routes/products.paths";
-import { CHECKOUT_PATHS } from "../../checkout/.routes/checkout.paths";
-import { cartEstimate, itemDailyPrice, itemEstimate, rentalDays } from "../lib/cartTotals";
+import { LazyConfirmDialog } from "@shared/ui/LazyConfirmDialog";
+import { FeaturePage } from "@shared/components/FeaturePage";
+import { PageSkeleton } from "@shared/components/PageSkeleton";
+import { StatePanel } from "@shared/components/StatePanel";
+import { CartIcon, TrashIcon } from "@shared/components/icons";
+import { formatDate } from "@shared/utils/formatDate";
+import { formatMoney } from "@shared/utils/formatCurrency";
+import { PACKAGE_PATHS } from "@features/catalog/packages/routes";
+import { ProductArtwork } from "@features/catalog/products";
+import { PRODUCT_PATHS } from "@features/catalog/products/routes";
+import { CHECKOUT_PATHS } from "@features/booking/checkout/routes";
+import { cartEstimate, itemDailyPrice, itemEstimate, rentalDays } from "../utils/cartTotals";
+import { useCartAvailability } from "@features/booking/availability";
 import { useCart } from "../hooks/useCart";
 import { useRemoveCartItem } from "../hooks/useRemoveCartItem";
 import { TechnicianPanel } from "../components/TechnicianPanel";
+import { useTranslation } from "react-i18next";
 
 export function CartPage() {
+  const { t } = useTranslation();
   const cartQuery = useCart();
   const removeItem = useRemoveCartItem();
-  // Removal always goes through a confirmation; `pending` holds what is about to be removed.
   const [pending, setPending] = useState<{ ids: string[]; label: string } | null>(null);
-  const confirmRemove = () => {
-    pending?.ids.forEach((id) => removeItem.mutate(id));
+  const [removing, setRemoving] = useState(false);
+  // One after another: parallel DELETEs on the same cart contend in the backend and leave items behind.
+  const confirmRemove = async () => {
+    const ids = pending?.ids ?? [];
     setPending(null);
+    setRemoving(true);
+    try {
+      for (const id of ids) await removeItem.mutateAsync(id);
+    } catch {
+      // useRemoveCartItem already reports the failure and restores the cart
+    } finally {
+      setRemoving(false);
+    }
   };
   const lines = (cartQuery.data?.lines ?? []).filter((line) => line.items?.length);
   const allItems = lines.flatMap((line) => line.items ?? []);
   const technicianFee = cartQuery.data?.technicianRequested ? cartQuery.data.technicianFee : null;
   const estimate = cartEstimate(allItems, technicianFee);
-  // One rental period for the whole cart (the app keeps every line on the same dates).
   const starts = allItems.flatMap((item) => (item.startAt ? [item.startAt] : []));
   const ends = allItems.flatMap((item) => (item.endAt ? [item.endAt] : []));
   const periodStart = starts.length ? starts.reduce((a, b) => (a < b ? a : b)) : undefined;
   const periodEnd = ends.length ? ends.reduce((a, b) => (a > b ? a : b)) : undefined;
   const firstItemStart = allItems.find((item) => item.startAt)?.startAt;
+  const availabilityOf = useCartAvailability(
+    allItems.length > 0,
+    allItems.map((item) => `${item.id}:${item.startAt}:${item.endAt}`).join("|"),
+  );
+  const hasBooked = allItems.some((item) => availabilityOf(item.unitId)?.available === false);
 
   return (
     <FeaturePage
-      title="سلة الإيجار"
-      description="راجع أدواتك قبل اختيار موعد التوصيل."
+      title={t("cart:page.title")}
+      description={t("cart:page.subtitle")}
     >
-      {cartQuery.isPending && <PageSkeleton label="جارٍ تحميل السلة" count={2} />}
+      {cartQuery.isPending && <PageSkeleton label={t("cart:page.loading")} count={2} />}
 
       {cartQuery.isError && (
         <StatePanel
           variant="error"
-          title="تعذر تحميل السلة"
-          description="تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى."
-          actions={<button className="kt-btn" type="button" onClick={() => void cartQuery.refetch()}>حاول مرة أخرى</button>}
+          title={t("cart:page.loadFailed")}
+          description={t("cart:page.loadFailedHint")}
+          actions={<button className="kt-btn" type="button" onClick={() => void cartQuery.refetch()}>{t("cart:page.retry")}</button>}
         />
       )}
 
@@ -56,12 +72,12 @@ export function CartPage() {
         <StatePanel
           variant="empty"
           icon={<CartIcon />}
-          title="سلتك فارغة"
-          description="أضف أداة أو باقة لتبدأ الحجز."
+          title={t("cart:page.emptyTitle")}
+          description={t("cart:page.emptyHint")}
           actions={(
             <>
-              <Link className="kt-btn" to={PRODUCT_PATHS.list}>تصفح المنتجات</Link>
-              <Link className="kt-btn kt-btn--outline" to={PACKAGE_PATHS.list}>عرض الباقات</Link>
+              <Link className="kt-btn" to={PRODUCT_PATHS.list}>{t("cart:page.browseProducts")}</Link>
+              <Link className="kt-btn kt-btn--outline" to={PACKAGE_PATHS.list}>{t("cart:page.viewPackages")}</Link>
             </>
           )}
         />
@@ -70,54 +86,73 @@ export function CartPage() {
       {lines.length > 0 && (
         <div className="cart-layout">
           <div className="cart-lines">
+            <div className="cart-toolbar">
+              <button
+                className="kt-btn kt-btn--outline cart-toolbar__clear"
+                type="button"
+                disabled={removing || removeItem.isPending}
+                onClick={() => setPending({ ids: allItems.flatMap((item) => (item.id ? [item.id] : [])), label: t("cart:clear.label") })}
+              >
+                <TrashIcon />{" "}{t("cart:clear.button")}
+              </button>
+            </div>
             {lines.map((line, index) => {
               const items = line.items ?? [];
               const isPackage = line.lineType === "CURATED";
               return (
-                <section className="kt-panel" key={line.id ?? index} aria-label={line.package?.name ?? "أدوات مختارة"}>
+                <section className="kt-panel" key={line.id ?? index} aria-label={line.package?.name ?? t("cart:line.selectedTools")}>
                   <header className="cart-line__head">
                     <div className="cart-line__title">
-                      <span className="kt-tag">{isPackage ? "باقة" : "أدوات مختارة"}</span>
-                      <h2 className="kt-panel__title">{line.package?.name ?? "طلب أدوات مخصص"}</h2>
+                      <span className="kt-tag">{isPackage ? t("cart:line.package") : t("cart:line.selectedTools")}</span>
+                      <h2 className="kt-panel__title">{line.package?.name ?? t("cart:line.customOrder")}</h2>
                     </div>
                     {isPackage && (
                       <button
                         className="kt-btn kt-btn--danger"
                         type="button"
-                        disabled={removeItem.isPending}
-                        onClick={() => setPending({ ids: items.flatMap((item) => (item.id ? [item.id] : [])), label: line.package?.name ?? "الباقة" })}
-                      >
-                        إزالة الباقة
-                      </button>
+                        disabled={removing || removeItem.isPending}
+                        onClick={() => setPending({ ids: items.flatMap((item) => (item.id ? [item.id] : [])), label: line.package?.name ?? t("cart:line.packageLabel") })}
+                      >{t("cart:line.removePackage")}</button>
                     )}
                   </header>
 
                   <ul className="cart-items">
                     {items.map((item) => {
-                      const name = item.unit?.title ?? item.unit?.variant?.name ?? "وحدة للإيجار";
+                      const name = item.unit?.title ?? item.unit?.variant?.name ?? t("cart:line.unitsToRent");
                       const daily = itemDailyPrice(item);
                       const total = itemEstimate(item);
+                      const checked = availabilityOf(item.unitId);
+                      const blocked = checked?.available === false;
                       return (
-                        <li className="cart-item" key={item.id ?? item.unitId}>
+                        <li className={`cart-item${blocked ? " cart-item--blocked" : ""}`} key={item.id ?? item.unitId}>
                           <ProductArtwork name={item.unit?.variant?.name ?? name} media={item.unit?.media} className="cart-item__art" />
                           <div className="cart-item__body">
                             <strong className="cart-item__name">{name}</strong>
                             {daily && (
-                              <span className="cart-item__meta">{formatMoney(daily)} لليوم × {rentalDays(item)} يوم</span>
+                              <span className="cart-item__meta">{formatMoney(daily)}{" "}{t("cart:line.perDay")}{" "}{rentalDays(item)}{" "}{t("cart:line.day")}</span>
                             )}
+                            {blocked && <span className="cart-item__booked" role="status">{checked.label}</span>}
                           </div>
                           <div className="cart-item__side">
                             {total !== undefined && <span className="cart-item__total">{formatMoney(total)}</span>}
+                            {blocked && isPackage && (
+                              <button
+                                className="cart-remove"
+                                type="button"
+                                disabled={removing || removeItem.isPending}
+                                onClick={() => setPending({ ids: items.flatMap((entry) => (entry.id ? [entry.id] : [])), label: line.package?.name ?? t("cart:line.packageLabel") })}
+                              >
+                                <TrashIcon />{" "}{t("cart:availability.removePackageBooked")}</button>
+                            )}
                             {!isPackage && item.id && (
                               <button
                                 className="cart-remove"
                                 type="button"
-                                disabled={removeItem.isPending}
+                                disabled={removing || removeItem.isPending}
                                 onClick={() => item.id && setPending({ ids: [item.id], label: name })}
-                                aria-label={`إزالة ${name}`}
+                                aria-label={t("cart:line.removeItem", { name })}
                               >
-                                <TrashIcon /> إزالة
-                              </button>
+                                <TrashIcon />{" "}{t("cart:line.remove")}</button>
                             )}
                           </div>
                         </li>
@@ -130,36 +165,37 @@ export function CartPage() {
             {cartQuery.data && <TechnicianPanel cart={cartQuery.data} firstItemStart={firstItemStart} />}
           </div>
 
-          <aside className="kt-panel cart-summary" aria-label="ملخص السلة">
-            <h2 className="kt-panel__title">ملخص السلة</h2>
+          <aside className="kt-panel cart-summary" aria-label={t("cart:summary.label")}>
+            <h2 className="kt-panel__title">{t("cart:summary.title")}</h2>
             <dl className="cart-summary__rows">
-              <div><dt>عدد الأدوات</dt><dd>{allItems.length}</dd></div>
-              <div><dt>عدد الطلبات</dt><dd>{lines.length}</dd></div>
+              <div><dt>{t("cart:summary.toolsCount")}</dt><dd>{allItems.length}</dd></div>
+              <div><dt>{t("cart:summary.ordersCount")}</dt><dd>{lines.length}</dd></div>
               {periodStart && periodEnd && (
                 <div className="cart-summary__period">
-                  <dt>مدة الإيجار</dt>
-                  <dd>من {formatDate(periodStart)} إلى {formatDate(periodEnd)}</dd>
+                  <dt>{t("cart:summary.duration")}</dt>
+                  <dd>{t("cart:summary.from")}{" "}{formatDate(periodStart)}{" "}{t("cart:summary.to")}{" "}{formatDate(periodEnd)}</dd>
                 </div>
               )}
-              {technicianFee && <div><dt>فني للتركيب</dt><dd>{formatMoney(technicianFee)}</dd></div>}
+              {technicianFee && <div><dt>{t("cart:summary.technician")}</dt><dd>{formatMoney(technicianFee)}</dd></div>}
               <div className="cart-summary__total">
-                <dt>الإجمالي التقديري</dt>
+                <dt>{t("cart:summary.estimatedTotal")}</dt>
                 <dd>{estimate === undefined ? "—" : formatMoney(estimate)}</dd>
               </div>
             </dl>
-            <p className="kt-panel__text">يظهر السعر النهائي بعد اختيار العنوان والمدة والتحقق من التوفر.</p>
-            <Link className="kt-btn kt-btn--block" to={CHECKOUT_PATHS.checkout}>إتمام الحجز</Link>
-            <Link className="kt-btn kt-btn--outline kt-btn--block" to={PRODUCT_PATHS.list}>متابعة التصفح</Link>
+            <p className="kt-panel__text">{t("cart:summary.priceNote")}</p>
+            {hasBooked && <p className="kt-alert kt-alert--warning" role="alert">{t("cart:availability.notice")}</p>}
+            <Link className="kt-btn kt-btn--block" to={CHECKOUT_PATHS.checkout}>{t("cart:summary.checkout")}</Link>
+            <Link className="kt-btn kt-btn--outline kt-btn--block" to={PRODUCT_PATHS.list}>{t("cart:summary.keepBrowsing")}</Link>
           </aside>
         </div>
       )}
       <LazyConfirmDialog
         open={pending !== null}
         tone="danger"
-        title="إزالة من السلة؟"
-        description={pending ? `سيتم إزالة «${pending.label}» من سلتك.` : undefined}
-        confirmLabel="نعم، أزل"
-        onConfirm={confirmRemove}
+        title={t("cart:confirm.title")}
+        description={pending ? t("cart:confirm.message", { label: pending.label }) : undefined}
+        confirmLabel={t("cart:confirm.yes")}
+        onConfirm={() => void confirmRemove()}
         onCancel={() => setPending(null)}
       />
     </FeaturePage>

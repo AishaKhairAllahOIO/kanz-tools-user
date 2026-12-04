@@ -1,7 +1,7 @@
-import { STEPS_CONTENT } from "../../content/landing.content";
-import badgeThree from "../../../../assets/landing/steps/badge-3.svg";
-import badgeTwo from "../../../../assets/landing/steps/badge-2.svg";
-import badgeOne from "../../../../assets/landing/steps/badge-1.svg";
+import { STEPS_CONTENT } from "@features/landing/utils/landing.content";
+import badgeThree from "@assets/landing/steps/badge-3.svg";
+import badgeTwo from "@assets/landing/steps/badge-2.svg";
+import badgeOne from "@assets/landing/steps/badge-1.svg";
 
 export function StepsSection() {
   const { useAndReturn, book, pick } = STEPS_CONTENT;

@@ -1,11 +1,10 @@
-/* "How it works" strip — Figma "Frame 1686554782" (14:8442), x 0 · y 799 · 1442 × 171.618 */
 .kt-steps {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 81px;
   width: 100%;
-  min-height: 292px; /* "landing page 7": full-width band, y 728 → 1020 */
+  min-height: 292px;
   margin-top: 0;
   padding: 16px;
   background: linear-gradient(90deg, #f4f5fe 0%, #aac7eb 100%);
@@ -36,7 +35,6 @@
   height: 132px;
 }
 
-/* Step 1 (right card): its copy sits 20px right of centre, as drawn. */
 .kt-steps__card:not(.kt-steps__card--first):not(.kt-steps__card--second) {
   justify-content: center;
   height: 132px;
@@ -66,7 +64,6 @@
   white-space: nowrap;
 }
 
-/* The numbered hexagon sits on the card's top-right corner, outside the card box. */
 .kt-steps__badge-art {
   position: absolute;
   top: -35.7px;

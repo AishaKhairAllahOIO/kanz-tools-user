@@ -1,4 +1,3 @@
-/* Testimonials — Figma "Frame 1686554923" (14:8496), x 0 · y 3569 · 1440 × 558 */
 .kt-reviews {
   display: flex;
   flex-direction: column;
@@ -56,7 +55,6 @@
   width: 1183px;
 }
 
-/* Card */
 .kt-review {
   display: flex;
   flex: none;
@@ -115,7 +113,6 @@
   pointer-events: none;
 }
 
-/* Avatar variants */
 .kt-review--tareqWide .kt-review__avatar-slot {
   width: 91px;
 }
@@ -188,7 +185,6 @@
   gap: 0;
 }
 
-/* Quote */
 .kt-review__quote-slot {
   display: flex;
   flex: none;

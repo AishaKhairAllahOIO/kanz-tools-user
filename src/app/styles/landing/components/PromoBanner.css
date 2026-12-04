@@ -1,50 +1,234 @@
-/* Promo banners — Figma "landing page": rent banner y 1050 · 1185 × 267, tools banner y 2975 · 1185 × 375.
-   Everything inside is in % of the banner box so the artwork scales with it. */
 .kt-banner {
   position: relative;
   z-index: 1;
-  width: 1185px;
   margin-top: 80px;
+  container-type: inline-size;
 }
 
 .kt-banner--rent {
-  margin-top: 39px; /* steps band ends at y 1020, banner starts at 1059 */
-  aspect-ratio: 1185 / 267;
+  width: 1183px;
+  margin-top: 39px;
+  aspect-ratio: 1183 / 267;
 }
 
 .kt-banner--tools {
+  width: 1185px;
   aspect-ratio: 1185 / 375;
 }
 
-.kt-banner__art {
+.kt-banner__stage {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
+  overflow: hidden;
+}
+
+.kt-banner__over {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
 
-/* The rent artwork has tools overflowing the banner box: 80px above it and 83px below it. */
-.kt-banner--rent .kt-banner__art {
-  top: -30%;
-  height: 161%;
+.kt-banner--rent .kt-banner__over {
+  --u: calc(100cqw / 1183);
 }
 
-/* Invisible hit area over the artwork's "احجز الان" button (206 × 44). */
-.kt-banner__cta {
+.kt-banner--rent .kt-banner__stage {
+  --u: calc(100cqw / 1183);
+  border-radius: calc(46 * var(--u));
+  background: #040205;
+}
+
+.kt-banner--tools .kt-banner__stage {
+  --u: calc(100cqw / 1185);
+  border-radius: calc(12 * var(--u));
+  background: linear-gradient(94.017deg, #214586 17.085%, #0b1830 98.913%);
+}
+
+.kt-b {
   position: absolute;
-  left: 78.3%;
-  width: 17.4%;
-  border-radius: var(--kt-radius-8);
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  pointer-events: none;
 }
 
-.kt-banner--rent .kt-banner__cta {
-  top: 59.6%;
-  height: 16.5%;
+.kt-b img {
+  display: block;
+  max-width: none;
 }
 
-.kt-banner--tools .kt-banner__cta {
-  top: 76.8%;
-  height: 11.7%;
+.kt-b--center,
+.kt-b--blend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kt-b--blend {
+  mix-blend-mode: hard-light;
+}
+
+.kt-banner__sparks {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.48;
+}
+
+.kt-banner__sparks--tilt {
+  flex: none;
+  width: calc(339 * var(--u));
+  height: calc(424 * var(--u));
+  transform: rotate(-27.08deg);
+}
+
+.kt-banner__tool {
+  flex: none;
+  object-fit: cover;
+}
+
+.kt-banner__tool--grinder {
+  width: calc(194.708 * var(--u));
+  height: calc(99.688 * var(--u));
+  transform: rotate(-178.01deg) scaleY(-1);
+}
+
+.kt-banner__tool--jigsaw {
+  width: calc(155.881 * var(--u));
+  height: calc(116.911 * var(--u));
+  transform: rotate(-20.54deg);
+}
+
+.kt-banner__tool--drill {
+  width: calc(201.046 * var(--u));
+  height: calc(178.674 * var(--u));
+  transform: rotate(-122.52deg) scaleY(-1);
+}
+
+.kt-banner__tool--hammer {
+  width: calc(281.122 * var(--u));
+  height: calc(187.415 * var(--u));
+  transform: rotate(-179.22deg) scaleY(-1);
+}
+
+.kt-banner__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: rotate(180deg) scaleY(-1);
+}
+
+.kt-b--shape {
+  transform: rotate(180deg) scaleY(-1);
+}
+
+.kt-b--shape img {
+  position: absolute;
+  left: -0.11%;
+  top: -0.12%;
+  width: 100.21%;
+  height: 100.22%;
+}
+
+.kt-banner__rule {
+  background: #fff;
+}
+
+.kt-banner__logo {
+  object-fit: contain;
+}
+
+.kt-bt {
+  margin: 0;
+  width: auto;
+  height: auto;
+  translate: -100% -50%;
+  font-size: calc(var(--fs) * var(--u));
+  line-height: 1;
+  text-align: right;
+  white-space: pre;
+}
+
+.kt-bt--title { font-weight: 700; color: var(--kt-gray-50); }
+.kt-bt--sub { font-weight: 400; color: var(--kt-white-100); }
+.kt-bt--discount { font-weight: 700; color: var(--kt-prime); }
+.kt-bt--title2 { font-weight: 700; color: #fff; }
+.kt-bt--tagline { font-weight: 400; line-height: 1.15; color: #fff; }
+.kt-bt--lead { font-weight: 400; line-height: 1.15; color: var(--kt-gray-50); }
+
+.kt-tone-prime { color: var(--kt-prime); }
+.kt-tone-teal { color: var(--kt-teal-50); }
+.kt-tone-small { font-size: 0.25em; }
+
+.kt-type-rest {
+  position: relative;
+  color: transparent;
+}
+
+.kt-type-caret::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.47em;
+  width: max(2px, 0.035em);
+  height: 0.78em;
+  border-radius: 2px;
+  background: var(--kt-prime);
+  animation: kt-caret-blink 0.9s steps(1) infinite;
+}
+
+.kt-type-caret.is-done::before {
+  animation: kt-caret-blink 0.9s steps(1) 3, kt-caret-out 300ms ease 2.7s forwards;
+}
+
+.kt-banner__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--kt-prime);
+  border-radius: calc(10 * var(--u));
+  background: var(--kt-prime);
+  font-size: calc(18 * var(--u));
+  font-weight: 400;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+  text-decoration: none;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 calc(12 * var(--u));
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s ease,
+    filter 0.2s ease,
+    visibility 0s;
+}
+
+.kt-banner[data-typed] .kt-banner__cta {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+.kt-banner[data-typed] .kt-banner__cta:hover,
+.kt-banner[data-typed] .kt-banner__cta:focus-visible {
+  filter: brightness(1.07);
+  transform: translateY(-2px);
+}
+
+.kt-banner__cta:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.kt-banner__cta:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-banner__cta { transition: none; }
+  .kt-type-caret::before { display: none; }
 }

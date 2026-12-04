@@ -1,7 +1,7 @@
 import { forwardRef, useState, type InputHTMLAttributes } from "react";
-import { EyeIcon, EyeOffIcon } from "../../../shared/components/icons";
+import { EyeIcon, EyeOffIcon } from "@shared/components/icons";
 import { useTranslation } from "react-i18next";
-import { Input } from "../../../shared/ui/Input";
+import { Input } from "@shared/ui/Input";
 
 interface AuthPasswordInputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;

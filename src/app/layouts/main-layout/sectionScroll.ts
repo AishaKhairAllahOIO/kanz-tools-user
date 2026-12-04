@@ -14,13 +14,11 @@ function scroller(): HTMLElement | null {
   return document.querySelector<HTMLElement>(".app-main");
 }
 
-/** Y of the line below the fixed header, in viewport pixels. */
 function topLine(main: HTMLElement): number {
   const header = document.querySelector<HTMLElement>(".kt-header");
   return Math.max(header?.getBoundingClientRect().bottom ?? 0, main.getBoundingClientRect().top);
 }
 
-/** Scrolls the app's scroll container so the section starts right under the header. Returns false until it exists. */
 export function scrollToSection(id: string, smooth = true): boolean {
   const main = scroller();
   if (!main) return false;
@@ -35,7 +33,6 @@ export function scrollToSection(id: string, smooth = true): boolean {
   return true;
 }
 
-/** Which landing section the reader is in: the last one whose top has passed the header. */
 export function useActiveLandingSection(enabled: boolean): LandingSection | null {
   const [active, setActive] = useState<LandingSection | null>("home");
 
@@ -75,7 +72,6 @@ export function useActiveLandingSection(enabled: boolean): LandingSection | null
   return enabled ? active : null;
 }
 
-/** After navigation to "/#section" (from any page), waits for the section to mount and scrolls to it. */
 export function useHashScroll(pathname: string, hash: string, key: string) {
   useEffect(() => {
     if (!hash) return;

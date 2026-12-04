@@ -1,13 +1,13 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
-import { useCartDragStore } from "../../../features/booking/cart/dnd/cartDrag.store";
+import { useCartDragStore } from "@features/booking/cart";
 import { Outlet, useLocation } from "react-router";
-import { LANDING_PATHS } from "../../../features/landing/.routes/landing.paths";
+import { LANDING_PATHS } from "@features/landing/routes";
 import { AppHeader } from "./AppHeader";
 import { SiteFooter } from "./SiteFooter";
 import { useHashScroll } from "./sectionScroll";
-import { Toaster } from "../../../shared/toast/Toaster";
+import { Toaster } from "@shared/components/Toaster";
 
-const loadDropZone = () => import("../../../features/booking/cart/dnd/CartDropZone");
+const loadDropZone = () => import("@features/booking/cart/components/CartDropZone");
 const CartDropZone = lazy(loadDropZone);
 
 const mainScrollPositions = new Map<string, number>();
@@ -24,7 +24,6 @@ export function MainLayout() {
     if (!main) return;
 
     const locationKey = location.key;
-    // A "/#section" link scrolls to its section itself; only reset when we arrive from another page.
     const samePage = lastPathname.current === location.pathname;
     lastPathname.current = location.pathname;
     if (!(location.hash && samePage)) main.scrollTop = location.hash ? 0 : (mainScrollPositions.get(locationKey) ?? 0);
@@ -46,7 +45,6 @@ export function MainLayout() {
 
   useHashScroll(location.pathname, location.hash, location.key);
 
-  // Fetch the drop-zone chunk up front so it appears the instant a drag starts.
   useEffect(() => {
     void loadDropZone();
   }, []);

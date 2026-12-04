@@ -1,4 +1,3 @@
-/* Page shell — Figma "landing page" (14:8411), 1440 × 5212 */
 .kt-landing {
   direction: ltr;
   width: 100%;
@@ -10,7 +9,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* Never narrower than the design frame (it is zoomed down below that), full width above it. */
   width: max(100%, var(--kt-canvas-width));
   overflow: hidden;
   background: var(--kt-grey-98);

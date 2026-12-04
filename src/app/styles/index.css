@@ -23,10 +23,13 @@
 @import "./landing/responsive.css";
 @import "./pages/auth-flow.css";
 @import "./pages/cart.css";
+@import "./pages/checkout.css";
+@import "./pages/product-detail.css";
 @import "./pages/products.css";
 @import "./pages/account.css";
 @import "./pages/addresses.css";
 @import "./pages/orders.css";
+@import "./pages/reviews.css";
 @import "./shared/feedback.css";
 @import "./landing/reveal.css";
 

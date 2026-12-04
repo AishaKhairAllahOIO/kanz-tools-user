@@ -6,11 +6,9 @@ interface StatePanelProps {
   title: string;
   description?: string;
   icon?: ReactNode;
-  /** Buttons / links rendered under the text. */
   actions?: ReactNode;
 }
 
-/** Empty and error states share one calm, centred panel. */
 export function StatePanel({ variant, title, description, icon, actions }: StatePanelProps) {
   return (
     <section className={`kt-state kt-state--${variant}`} role={variant === "error" ? "alert" : undefined}>

@@ -101,7 +101,6 @@
   cursor: not-allowed;
 }
 
-/* Not sticky: it re-anchored while the page above it changed height (picker, technician panel) and looked like it jumped. */
 .cart-summary {
   position: static;
 }
@@ -165,7 +164,6 @@
   }
 }
 
-/* Technician request */
 .tech-panel__head {
   display: flex;
   align-items: center;
@@ -257,3 +255,10 @@
 }
 
 .checkout-address-error { margin: 6px 0 0; font-size: 14px; }
+
+.cart-item--blocked .cart-item__art { opacity: 0.5; }
+.cart-item__booked { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: #fdece8; color: #b3261e; font-size: 13px; font-weight: 700; }
+
+.cart-toolbar { display: flex; justify-content: flex-end; }
+.cart-toolbar__clear { display: inline-flex; align-items: center; gap: 6px; color: #b3261e; border-color: #f0c4bf; }
+.cart-toolbar__clear:hover:not(:disabled) { background: #fdece8; }

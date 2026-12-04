@@ -1,14 +1,15 @@
 import { Link, useNavigate } from "react-router";
-import { FeaturePage } from "../../../shared/components/FeaturePage";
-import { PageSkeleton } from "../../../shared/components/PageSkeleton";
-import { StatePanel } from "../../../shared/components/StatePanel";
-import { formatDateTime } from "../../orders/lib/format";
-import { orderDetailsPath, ORDERS_PATHS } from "../../orders/.routes/orders.paths";
+import { FeaturePage } from "@shared/components/FeaturePage";
+import { PageSkeleton } from "@shared/components/PageSkeleton";
+import { StatePanel } from "@shared/components/StatePanel";
+import { formatDateTime } from "@features/orders";
+import { orderDetailsPath, ORDERS_PATHS } from "@features/orders/routes";
 import { useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from "../hooks/useNotifications";
 import type { AppNotification } from "../api/notifications.api";
+import { useTranslation } from "react-i18next";
 
-/** Notifications from GET /notifications; opening one marks it read and, for orders, goes to the order. */
 export function NotificationsPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const query = useNotifications();
   const markRead = useMarkNotificationRead();
@@ -22,31 +23,29 @@ export function NotificationsPage() {
   }
 
   return (
-    <FeaturePage title="الإشعارات" description="هنا تصلك تحديثات طلباتك وحجوزاتك.">
-      {query.isPending && <PageSkeleton label="جارٍ تحميل الإشعارات" count={3} />}
+    <FeaturePage title={t("notifications:title")} description={t("notifications:subtitle")}>
+      {query.isPending && <PageSkeleton label={t("notifications:loading")} count={3} />}
       {query.isError && (
         <StatePanel
           variant="error"
-          title="تعذر تحميل الإشعارات"
-          description="تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى."
-          actions={<button className="kt-btn" type="button" onClick={() => void query.refetch()}>حاول مرة أخرى</button>}
+          title={t("notifications:loadFailed")}
+          description={t("notifications:loadFailedHint")}
+          actions={<button className="kt-btn" type="button" onClick={() => void query.refetch()}>{t("notifications:retry")}</button>}
         />
       )}
       {query.isSuccess && items.length === 0 && (
         <StatePanel
           variant="empty"
-          title="لا توجد إشعارات"
-          description="سنخبرك هنا عند تغيّر حالة طلبك أو اقتراب موعد الإرجاع."
-          actions={<Link className="kt-btn" to={ORDERS_PATHS.list}>تتبع طلباتي</Link>}
+          title={t("notifications:emptyTitle")}
+          description={t("notifications:emptyHint")}
+          actions={<Link className="kt-btn" to={ORDERS_PATHS.list}>{t("notifications:trackOrders")}</Link>}
         />
       )}
 
       {items.length > 0 && (
         <>
           {unread > 0 && (
-            <button type="button" className="kt-btn kt-btn--outline notif-readall" disabled={markAll.isPending} onClick={() => markAll.mutate()}>
-              تحديد الكل كمقروء ({unread})
-            </button>
+            <button type="button" className="kt-btn kt-btn--outline notif-readall" disabled={markAll.isPending} onClick={() => markAll.mutate()}>{t("notifications:markAllRead", { count: unread })}</button>
           )}
           <ul className="notif-list">
             {items.map((item) => (
@@ -64,7 +63,7 @@ export function NotificationsPage() {
           </ul>
           {query.hasNextPage && (
             <button className="kt-btn kt-btn--outline" type="button" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
-              {query.isFetchingNextPage ? "جارٍ التحميل..." : "عرض المزيد"}
+              {query.isFetchingNextPage ? t("notifications:loading2") : t("notifications:loadMore")}
             </button>
           )}
         </>

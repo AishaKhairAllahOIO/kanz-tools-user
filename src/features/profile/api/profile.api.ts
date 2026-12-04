@@ -1,5 +1,5 @@
-import { axiosClient, unwrap } from "../../../shared/api/axiosClient";
-import type { ApiSuccess } from "../../../shared/api/api.types";
+import { axiosClient, unwrap } from "@shared/api/AxiosClient";
+import type { ApiSuccess } from "@shared/api/api.types";
 import { z } from "zod";
 import { PROFILE_ENDPOINTS } from "./profile.endpoints";
 import {
@@ -73,7 +73,7 @@ export const profileApiReal = {
     );
   },
 };
-import { USE_MOCK } from "../../../shared/config/env";
+import { USE_MOCK } from "@app/config/app.config";
 import { profileApiMock } from "../mock/api.mock";
 
 export const profileApi = USE_MOCK ? profileApiMock : profileApiReal;

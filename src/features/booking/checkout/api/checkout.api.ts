@@ -3,8 +3,8 @@ import {
   createIdempotencyKey,
   unwrap,
   withIdempotencyKey,
-} from "../../../../shared/api/axiosClient";
-import type { ApiSuccess } from "../../../../shared/api/api.types";
+} from "@shared/api/AxiosClient";
+import type { ApiSuccess } from "@shared/api/api.types";
 import { CHECKOUT_ENDPOINTS } from "./checkout.endpoints";
 import {
   checkoutOrderConfirmationSchema,
@@ -38,7 +38,7 @@ export const checkoutApiReal = {
       ),
     )),
 };
-import { USE_MOCK } from "../../../../shared/config/env";
+import { USE_MOCK } from "@app/config/app.config";
 import { checkoutApiMock } from "../mock/api.mock";
 
 export const checkoutApi = USE_MOCK ? checkoutApiMock : checkoutApiReal;

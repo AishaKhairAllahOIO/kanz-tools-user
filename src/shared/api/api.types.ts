@@ -3,18 +3,6 @@ export interface ApiSuccess<T, M = undefined> {
   meta?: M;
 }
 
-export interface PageMeta {
-  page: number;
-  perPage: number;
-  total: number;
-  lastPage: number;
-}
-
-export interface CursorMeta {
-  nextCursor: string | null;
-  hasMore: boolean;
-}
-
 export interface ApiFieldErrorObject {
   field: string;
   message: string;

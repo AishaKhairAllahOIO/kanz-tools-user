@@ -5,11 +5,9 @@ interface AuthImageProps {
   mediaId?: string;
   alt?: string;
   className?: string;
-  /** Shown while loading and when there is no image. */
   fallback?: React.ReactNode;
 }
 
-/** Stored image fetched with the user's token (own pending uploads are private; <img src> cannot send it). */
 export function AuthImage({ mediaId, alt = "", className, fallback }: AuthImageProps) {
   const query = useQuery({
     queryKey: ["media", "blob", mediaId],

@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useDocumentTitle } from "../../../shared/hooks/useDocumentTitle";
+import { useDocumentTitle } from "@shared/hooks/useDocumentTitle";
 import {
   FaqSection,
   FeaturesSection,

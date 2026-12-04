@@ -1,4 +1,3 @@
-/* Orders: list, detail, timeline, payment. Same tokens as the rest of the inner pages. */
 .order-filters { display: flex; gap: 8px; overflow-x: auto; padding-block-end: 4px; }
 .order-filter {
   padding: 8px 16px; border: 1px solid var(--color-border-base); border-radius: 999px;
@@ -18,7 +17,6 @@
 
 .order-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
 .order-layout__main, .order-layout__side { display: grid; gap: 16px; }
-/* Not sticky: with two cards it re-anchored while the page scrolled and looked like it jumped. */
 .order-card { display: grid; gap: 16px; padding: 20px; animation: order-in .45s cubic-bezier(.2,.7,.2,1) both; }
 .order-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .order-card__title { margin: 0; font-size: 18px; color: var(--kt-sec-100); }
@@ -33,7 +31,7 @@
 
 .order-items { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .order-item {
-  display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center;
+  display: grid; grid-template-columns: 1fr repeat(3, auto); gap: 12px; align-items: center;
   padding: 12px 14px; border-radius: 12px; background: var(--kt-grey-95, #f5f5f7);
 }
 .order-item > div { display: grid; gap: 2px; }
@@ -57,7 +55,7 @@
 }
 .order-timeline__step.is-done .order-timeline__dot { background: var(--kt-prime); border-color: var(--kt-prime); color: #fff; }
 .order-timeline__step.is-current .order-timeline__dot {
-  border-color: var(--kt-prime); color: var(--kt-prime); animation: order-pulse 1.8s ease-out infinite;
+  border-color: var(--kt-prime); background: #fff4e5; color: var(--kt-prime);
 }
 .order-timeline__step.is-cancelled .order-timeline__dot { background: #b3261e; border-color: #b3261e; color: #fff; }
 .order-timeline__step.is-done, .order-timeline__step.is-current { color: var(--kt-sec-100); }
@@ -72,22 +70,13 @@
 .order-meta dd { margin: 0; font-weight: 600; line-height: 1.6; }
 
 @keyframes order-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@keyframes order-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(255, 150, 0, .45); }
-  100% { box-shadow: 0 0 0 10px rgba(255, 150, 0, 0); }
-}
 @media (prefers-reduced-motion: reduce) {
   .order-card { animation: none; }
-  .order-timeline__step.is-current .order-timeline__dot { animation: none; }
 }
 @media (max-width: 900px) {
   .order-layout { grid-template-columns: 1fr; }
 }
-/* Account orders tab rows are links now */
-a.profile-list__item { color: inherit; text-decoration: none; transition: transform .2s, border-color .2s; }
-a.profile-list__item:hover { transform: translateY(-2px); border-color: var(--kt-prime); }
 
-/* Static info pages (help, privacy, terms, refund) */
 .info-sections { display: grid; gap: 16px; max-width: 820px; }
 .info-card { display: grid; gap: 8px; padding: 20px; animation: order-in .45s cubic-bezier(.2,.7,.2,1) both; }
 .info-card__title { margin: 0; font-size: 18px; color: var(--kt-sec-100); }
@@ -100,3 +89,8 @@ a.profile-list__item:hover { transform: translateY(-2px); border-color: var(--kt
 .order-facts--stack > div { display: grid; gap: 2px; justify-content: stretch; }
 .order-facts--stack dd { line-height: 1.6; }
 .order-card__code { margin-inline-start: 8px; color: var(--kt-grey-53); font-size: 14px; font-weight: 700; letter-spacing: .04em; }
+
+@media (max-width: 480px) {
+  .order-item { grid-template-columns: 1fr auto; }
+  .order-item > :nth-child(3), .order-item > .order-item__rate { grid-column: 1 / -1; justify-self: start; }
+}

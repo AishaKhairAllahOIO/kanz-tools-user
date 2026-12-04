@@ -1,7 +1,7 @@
-import { FEATURES_CONTENT } from "../../content/landing.content";
-import supportIcon from "../../../../assets/landing/features/support.svg";
-import walletIcon from "../../../../assets/landing/features/wallet.svg";
-import verifiedIcon from "../../../../assets/landing/features/verified.svg";
+import { FEATURES_CONTENT } from "@features/landing/utils/landing.content";
+import supportIcon from "@assets/landing/features/support.svg";
+import walletIcon from "@assets/landing/features/wallet.svg";
+import verifiedIcon from "@assets/landing/features/verified.svg";
 
 export function FeaturesSection() {
   const { support, price, trusted } = FEATURES_CONTENT;

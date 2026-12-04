@@ -1,4 +1,4 @@
-import { getIntlLocale, getLanguage, type AppLanguage } from './local'
+import { getIntlLocale } from './local'
 
 export type Money = string;
 
@@ -32,7 +32,6 @@ function getFormatter(display: MoneyDisplay): Intl.NumberFormat {
             style: 'currency',
             currency: CURRENCY,
             currencyDisplay: display,
-            // Show decimals only when they exist: "50,000" and "50,000.50"
             minimumFractionDigits: 0,
             maximumFractionDigits: 2,
           });
@@ -50,20 +49,4 @@ export function formatMoney(value: Money | null | undefined, options: FormatMone
   const formatter = getFormatter(display);
   const formatDecimal = formatter.format as (decimal: string) => string;
   return formatDecimal(value);
-}
-
-
-export type RentalPeriodUnit = 'HOUR' | 'DAY';
-
-const PERIOD_LABELS: Record<AppLanguage, Record<RentalPeriodUnit, string>> = {
-  ar: { HOUR: 'ساعة', DAY: 'يوم' },
-  en: { HOUR: 'hour', DAY: 'day' },
-};
-
-export function getPeriodLabel(periodUnit: RentalPeriodUnit): string {
-  return PERIOD_LABELS[getLanguage()][periodUnit];
-}
-
-export function formatRentalPrice(amount: Money, periodUnit: RentalPeriodUnit, options: FormatMoneyOptions = {}): string {
-  return `${formatMoney(amount, options)} / ${getPeriodLabel(periodUnit)}`;
 }

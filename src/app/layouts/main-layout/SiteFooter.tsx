@@ -1,8 +1,7 @@
 import { useRef } from "react";
-import { FooterSection } from "../../../features/landing/components/FooterSection/FooterSection";
-import { useCanvasZoom } from "../../../features/landing/hooks/useCanvasZoom";
+import { FooterSection } from "@features/landing";
+import { useCanvasZoom } from "@features/landing";
 
-/** The landing page footer, reused on every inner page (scaled to fit like the landing canvas). */
 export function SiteFooter() {
   const canvasRef = useRef<HTMLDivElement>(null);
   useCanvasZoom(canvasRef);

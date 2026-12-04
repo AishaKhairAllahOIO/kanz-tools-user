@@ -1,9 +1,7 @@
 
 interface PageSkeletonProps {
   label: string;
-  /** Number of placeholder blocks. */
   count?: number;
-  /** "grid" mimics a card grid, "stack" a list of rows. */
   layout?: "grid" | "stack";
 }
 

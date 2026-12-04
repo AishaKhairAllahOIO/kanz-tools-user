@@ -1,7 +1,7 @@
-import { getCartPeriod } from "../lib/cartPeriod.store";
-import { axiosClient, unwrap } from "../../../../shared/api/axiosClient";
-import type { ApiSuccess } from "../../../../shared/api/api.types";
-import { fetchCatalogUnits, fetchPackage } from "../../../core/api/catalog.real";
+import { getCartPeriod } from "../utils/cartPeriod.store";
+import { axiosClient, unwrap } from "@shared/api/AxiosClient";
+import type { ApiSuccess } from "@shared/api/api.types";
+import { fetchCatalogUnits, fetchPackage } from "@features/catalog";
 import { CART_ENDPOINTS } from "./cart.endpoints";
 import type { Cart, CartLineInput, CartItemUpdate, TechnicianRequest } from "../types/cart.types";
 
@@ -67,7 +67,6 @@ function mapCart(raw: RawCart): Cart {
   };
 }
 
-// Items of one cart line share a rental period, so concurrent PATCHes would race.
 let updateQueue: Promise<unknown> = Promise.resolve();
 
 async function getCart(): Promise<Cart> {
@@ -85,7 +84,7 @@ export const cartApiReal = {
     };
 
     if (payload.lineType === "CURATED") {
-      if (!payload.packageId) throw new Error("الباقة غير محددة.");
+      if (!payload.packageId) throw new Error(t("cart:errors.packageMissing"));
       const [pkg, units] = await Promise.all([
         fetchPackage(payload.packageId),
         fetchCatalogUnits(),
@@ -101,7 +100,7 @@ export const cartApiReal = {
               !used.has(candidate.id),
           );
           if (!unit?.id || !item.id) {
-            throw new Error("لا تتوفر حاليًا وحدات كافية لكل أدوات هذه الباقة.");
+            throw new Error(t("cart:errors.packageStock"));
           }
           used.add(unit.id);
           selections.push({ packageItemId: item.id, unitId: unit.id });
@@ -153,7 +152,8 @@ export const cartApiReal = {
     await axiosClient.delete(CART_ENDPOINTS.ITEM(itemId));
   },
 };
-import { USE_MOCK } from "../../../../shared/config/env";
+import { USE_MOCK } from "@app/config/app.config";
 import { cartApiMock } from "../mock/api.mock";
+import { t } from "@shared/i18n";
 
 export const cartApi = USE_MOCK ? cartApiMock : cartApiReal;

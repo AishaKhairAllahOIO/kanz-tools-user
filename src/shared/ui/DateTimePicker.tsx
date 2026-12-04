@@ -1,8 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { t as translate } from "@shared/i18n";
 
-const MONTHS = ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"];
-// Week starts on Saturday, as in Syria.
-const WEEKDAYS = ["س", "ح", "ن", "ث", "ر", "خ", "ج"];
+const MONTHS = [translate("common:months.0"), translate("common:months.1"), translate("common:months.2"), translate("common:months.3"), translate("common:months.4"), translate("common:months.5"), translate("common:months.6"), translate("common:months.7"), translate("common:months.8"), translate("common:months.9"), translate("common:months.10"), translate("common:months.11")];
+const WEEKDAYS = [translate("common:weekdays.0"), translate("common:weekdays.1"), translate("common:weekdays.2"), translate("common:weekdays.3"), translate("common:weekdays.4"), translate("common:weekdays.5"), translate("common:weekdays.6")];
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
 const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5);
 
@@ -15,9 +16,9 @@ const parse = (value: string) => {
 const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 function format(d: Date | null) {
-  if (!d) return "اختر التاريخ والوقت";
+  if (!d) return translate("common:picker.placeholder");
   const hours = d.getHours() % 12 || 12;
-  return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} — ${pad(hours)}:${pad(d.getMinutes())} ${d.getHours() < 12 ? "ص" : "م"}`;
+  return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} — ${pad(hours)}:${pad(d.getMinutes())} ${d.getHours() < 12 ? translate("common:picker.am") : translate("common:picker.pm")}`;
 }
 
 interface TimeSelectProps {
@@ -27,7 +28,6 @@ interface TimeSelectProps {
   onChange: (value: number) => void;
 }
 
-/** Small custom dropdown (the browser's native <select> list cannot be styled). */
 function TimeSelect({ label, value, options, onChange }: TimeSelectProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -85,15 +85,13 @@ function TimeSelect({ label, value, options, onChange }: TimeSelectProps) {
 
 interface Props {
   label: string;
-  /** "YYYY-MM-DDTHH:mm" in local time (same shape as <input type="datetime-local">). */
   value: string;
   onChange: (value: string) => void;
-  /** Earliest selectable moment, same format. */
   min?: string;
 }
 
-/** Date + time picker styled for the app (replaces the browser's native popup). */
 export function DateTimePicker({ label, value, onChange, min }: Props) {
+  const { t } = useTranslation();
   const current = parse(value);
   const minDate = min ? parse(min) : null;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -122,7 +120,7 @@ export function DateTimePicker({ label, value, onChange, min }: Props) {
 
   const cells = useMemo(() => {
     const first = new Date(view.getFullYear(), view.getMonth(), 1);
-    const offset = (first.getDay() + 1) % 7; // Saturday = 0
+    const offset = (first.getDay() + 1) % 7;
     return Array.from({ length: 42 }, (_, i) => new Date(view.getFullYear(), view.getMonth(), 1 - offset + i));
   }, [view]);
 
@@ -167,9 +165,9 @@ export function DateTimePicker({ label, value, onChange, min }: Props) {
         <div className="kt-dtp__pop" role="dialog" aria-label={label}>
           <div className="kt-dtp__cal">
             <div className="kt-dtp__nav">
-              <button type="button" aria-label="الشهر السابق" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))}>→</button>
+              <button type="button" aria-label={t("common:picker.prevMonth")} onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))}>→</button>
               <strong>{MONTHS[view.getMonth()]} {view.getFullYear()}</strong>
-              <button type="button" aria-label="الشهر التالي" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))}>←</button>
+              <button type="button" aria-label={t("common:picker.nextMonth")} onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))}>←</button>
             </div>
             <div className="kt-dtp__grid" role="grid">
               {WEEKDAYS.map((d) => <span key={d} className="kt-dtp__dow">{d}</span>)}
@@ -193,19 +191,19 @@ export function DateTimePicker({ label, value, onChange, min }: Props) {
           </div>
 
           <div className="kt-dtp__time">
-            <span className="kt-dtp__time-label">الوقت</span>
-            <TimeSelect label="الساعة" value={hour12} options={HOURS} onChange={(h) => setTime(h, base.getMinutes(), isPm)} />
+            <span className="kt-dtp__time-label">{t("common:picker.time")}</span>
+            <TimeSelect label={t("common:picker.hour")} value={hour12} options={HOURS} onChange={(h) => setTime(h, base.getMinutes(), isPm)} />
             <span aria-hidden="true">:</span>
-            <TimeSelect label="الدقيقة" value={base.getMinutes() - (base.getMinutes() % 5)} options={MINUTES} onChange={(m) => setTime(hour12, m, isPm)} />
-            <div className="kt-dtp__ampm" role="group" aria-label="ص/م">
-              <button type="button" aria-pressed={!isPm} className={!isPm ? "is-selected" : ""} onClick={() => setTime(hour12, base.getMinutes(), false)}>ص</button>
-              <button type="button" aria-pressed={isPm} className={isPm ? "is-selected" : ""} onClick={() => setTime(hour12, base.getMinutes(), true)}>م</button>
+            <TimeSelect label={t("common:picker.minute")} value={base.getMinutes() - (base.getMinutes() % 5)} options={MINUTES} onChange={(m) => setTime(hour12, m, isPm)} />
+            <div className="kt-dtp__ampm" role="group" aria-label={t("common:picker.meridiem")}>
+              <button type="button" aria-pressed={!isPm} className={!isPm ? "is-selected" : ""} onClick={() => setTime(hour12, base.getMinutes(), false)}>{t("common:picker.am")}</button>
+              <button type="button" aria-pressed={isPm} className={isPm ? "is-selected" : ""} onClick={() => setTime(hour12, base.getMinutes(), true)}>{t("common:picker.pm")}</button>
             </div>
           </div>
 
           <div className="kt-dtp__foot">
-            <button type="button" onClick={() => commit(new Date())}>الآن</button>
-            <button type="button" className="kt-dtp__done" onClick={() => setOpen(false)}>تم</button>
+            <button type="button" onClick={() => commit(new Date())}>{t("common:picker.now")}</button>
+            <button type="button" className="kt-dtp__done" onClick={() => setOpen(false)}>{t("common:picker.done")}</button>
           </div>
         </div>
       )}

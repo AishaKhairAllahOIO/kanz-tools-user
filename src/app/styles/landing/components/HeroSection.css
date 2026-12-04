@@ -1,21 +1,14 @@
-/*
- * Hero — Figma "Desktop - 6" (14:8412), 1440 × 717, placed at y = 2.
- * The fixed 80px header covers the top 78px of that frame, so the visible
- * section is 639px tall and the 717px canvas is pulled up by 78px.
- * All coordinates below are the Figma coordinates inside the canvas.
- */
 .kt-hero {
   position: relative;
   width: 100%;
   height: 639px;
   overflow: hidden;
-  /* Studio backdrop (Figma hero, 1440 × 639 visible): full-bleed on wide screens. */
   background: var(--kt-navy-900) url("../../../../assets/landing/hero/hero-background.webp") center / cover no-repeat;
 }
 
 .kt-hero__canvas {
   position: absolute;
-  top: -36px; /* "landing page 7": the 639px hero sits directly under the 89px header */
+  top: -36px;
   left: 50%;
   width: var(--kt-canvas-width);
   height: 717px;
@@ -23,7 +16,6 @@
   overflow: hidden;
 }
 
-/* Floor shadows */
 .kt-hero__shadow {
   position: absolute;
   display: flex;
@@ -51,8 +43,8 @@
 }
 
 .kt-hero__shadow--wide {
-  top: 507.76px;
-  left: 479.3px;
+  top: 460.76px;
+  left: 484.3px;
   width: 173.519px;
   height: 62.441px;
 }
@@ -76,13 +68,13 @@
 }
 
 .kt-hero__shadow--long-back {
-  top: 544.53px;
-  left: 128px;
+  top: 497.53px;
+  left: 133px;
 }
 
 .kt-hero__shadow--long-front {
-  top: 478px;
-  left: 138.63px;
+  top: 431px;
+  left: 143.63px;
 }
 
 .kt-hero__shadow--long-back .kt-hero__shadow-tilt,
@@ -95,11 +87,10 @@
   width: 322.23px;
 }
 
-/* Tools photo (mirrored horizontally in Figma: rotate-180 + -scale-y-100) */
 .kt-hero__tools {
   position: absolute;
-  top: 181px;
-  left: 143px;
+  top: 158px;
+  left: 148px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -121,10 +112,9 @@
   pointer-events: none;
 }
 
-/* Copy block */
 .kt-hero__content {
   position: absolute;
-  top: 259px;
+  top: 257px;
   left: 133px;
   display: flex;
   flex-direction: column;
@@ -145,7 +135,7 @@
 
 .kt-hero__title-line {
   display: block;
-  line-height: 52px; /* Figma title box is 104px for two lines */
+  line-height: 52px;
 }
 
 .kt-hero__actions {
@@ -198,7 +188,6 @@
   white-space: nowrap;
 }
 
-/* Floating glass badges */
 .kt-badge {
   display: flex;
   align-items: center;
@@ -247,10 +236,9 @@
   justify-content: center;
 }
 
-/* "أسعار واضحة" — slot is relative to the copy block */
 .kt-hero__badge-slot--price {
-  top: -16px;
-  left: 7px;
+  top: -10px;
+  left: 8px;
   width: 155.239px;
   height: 61.756px;
 }
@@ -260,17 +248,15 @@
   transform: rotate(8.45deg);
 }
 
-/* "معدات موثوقة" — not rotated, relative to the copy block */
 .kt-hero__badge-trusted {
   position: absolute;
-  top: 141px;
+  top: 143.5px;
   left: 266px;
 }
 
-/* "دعم فني" — slot is relative to the canvas */
 .kt-hero__badge-slot--support {
-  top: 160px;
-  left: 630px;
+  top: 158px;
+  left: 626px;
   width: 117.775px;
   height: 52.567px;
 }
@@ -280,106 +266,134 @@
   transform: rotate(6.46deg);
 }
 
-/* ---------- Hero motion ----------
- * CSS-only, compositor properties only (opacity + individual translate/rotate/scale), so it
- * composes with the existing transforms and never shifts layout.
- * 1) copy block staggers in with a springy settle, 2) the tools drop in with a bounce,
- * 3) everything keeps gently alive: tools hover and tilt, badges bob out of phase,
- *    shadows breathe, the CTA pulses softly. */
-.kt-hero__title-line,
-.kt-hero__offer,
-.kt-hero__cta-slot,
-.kt-hero__badge-slot,
-.kt-hero__badge-trusted {
-  animation: kt-hero-in 760ms cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+.kt-hero {
+  --kt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --kt-land: 1250ms;
 }
 
-.kt-hero__title-line:nth-child(1) { animation-delay: 80ms; }
-.kt-hero__title-line:nth-child(2) { animation-delay: 200ms; }
-.kt-hero__title-line:nth-child(3) { animation-delay: 320ms; }
-.kt-hero__offer { animation-delay: 440ms; }
+.kt-hero__title-rest {
+  color: transparent;
+  position: relative;
+}
+
+.kt-hero__caret::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.47em;
+  width: 3px;
+  height: 0.78em;
+  border-radius: 2px;
+  background: var(--kt-prime);
+  animation: kt-caret-blink 0.9s steps(1) infinite;
+}
+
+.kt-hero__caret.is-done::before {
+  animation: kt-caret-blink 0.9s steps(1) 3, kt-caret-out 300ms ease 2.7s forwards;
+}
+
+@keyframes kt-caret-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes kt-caret-out {
+  to { opacity: 0; }
+}
+
+.kt-hero__offer,
 .kt-hero__cta-slot {
-  animation: kt-hero-in 760ms cubic-bezier(0.34, 1.4, 0.64, 1) 540ms backwards,
-    kt-cta-pulse 2.6s ease-in-out 1.6s infinite;
+  animation: kt-hero-in 640ms var(--kt-ease-out) calc(var(--kt-type-end, 0ms) - 150ms) backwards;
+}
+
+.kt-hero__cta-slot {
+  animation:
+    kt-hero-in 640ms var(--kt-ease-out) calc(var(--kt-type-end, 0ms) - 50ms) backwards,
+    kt-cta-pulse 3s ease-in-out calc(var(--kt-type-end, 0ms) + 1000ms) infinite;
 }
 
 .kt-hero__badge-slot--price {
-  animation: kt-pop-in 700ms cubic-bezier(0.34, 1.7, 0.64, 1) 900ms backwards,
-    kt-bob 3.8s ease-in-out 1.6s infinite alternate;
+  animation:
+    kt-pop-in 700ms var(--kt-ease-out) calc(var(--kt-type-end, 0ms) + 100ms) backwards,
+    kt-bob 4s ease-in-out calc(var(--kt-type-end, 0ms) + 900ms) infinite alternate;
 }
+
 .kt-hero__badge-slot--support {
-  animation: kt-pop-in 700ms cubic-bezier(0.34, 1.7, 0.64, 1) 1000ms backwards,
-    kt-bob 4.6s ease-in-out 1.9s infinite alternate-reverse;
+  animation:
+    kt-pop-in 700ms var(--kt-ease-out) 900ms backwards,
+    kt-bob 4.8s ease-in-out 1700ms infinite alternate-reverse;
 }
+
 .kt-hero__badge-trusted {
-  animation: kt-pop-in 700ms cubic-bezier(0.34, 1.7, 0.64, 1) 1100ms backwards,
-    kt-bob 4.2s ease-in-out 2.1s infinite alternate;
+  animation:
+    kt-pop-in 700ms var(--kt-ease-out) calc(var(--kt-type-end, 0ms) + 250ms) backwards,
+    kt-bob 4.4s ease-in-out calc(var(--kt-type-end, 0ms) + 1050ms) infinite alternate;
 }
 
 @keyframes kt-hero-in {
-  from { opacity: 0; translate: 0 28px; }
+  from { opacity: 0; translate: 0 12px; }
   to { opacity: 1; translate: 0 0; }
 }
 
 @keyframes kt-pop-in {
-  from { opacity: 0; scale: 0.4; translate: 0 14px; }
+  from { opacity: 0; scale: 0.88; translate: 0 10px; }
   to { opacity: 1; scale: 1; translate: 0 0; }
 }
 
 @keyframes kt-bob {
-  from { translate: 0 -5px; }
-  to { translate: 0 7px; }
+  from { translate: 0 0; }
+  to { translate: 0 -9px; }
 }
 
 @keyframes kt-cta-pulse {
   0%, 100% { scale: 1; }
-  50% { scale: 1.045; }
+  50% { scale: 1.04; }
 }
 
-/* Tools: drop in from the upper left with a bounce, then hover and tilt. */
 .kt-hero__tools-flip img {
-  animation: kt-tools-in 1300ms cubic-bezier(0.34, 1.45, 0.64, 1) 120ms backwards;
+  animation: kt-tools-in var(--kt-land) var(--kt-ease-out) 250ms backwards;
 }
 
 .kt-hero__tools {
-  animation: kt-tools-float 4.8s ease-in-out 1.5s infinite alternate;
+  animation: kt-tools-float 5.2s ease-in-out calc(250ms + var(--kt-land)) infinite alternate;
   will-change: translate, rotate;
 }
 
 @keyframes kt-tools-in {
-  from { opacity: 0; translate: -140px -90px; rotate: -14deg; scale: 0.8; }
-  60% { opacity: 1; }
-  to { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+  from { opacity: 0; translate: 0 -34px; scale: 0.96; }
+  45% { opacity: 1; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
 }
 
 @keyframes kt-tools-float {
-  0% { translate: 0 4px; rotate: -1.6deg; }
-  100% { translate: 8px -26px; rotate: 1.8deg; }
+  from { translate: 0 0; rotate: 0deg; }
+  to { translate: 0 -16px; rotate: 0.9deg; }
 }
 
-/* Shadows shrink and fade as the tools rise, and grow back as they settle. */
 .kt-hero__shadow-art {
-  animation: kt-shadow-in 900ms ease-out 300ms backwards,
-    kt-shadow-breathe 4.8s ease-in-out 1.5s infinite alternate;
+  animation:
+    kt-shadow-in var(--kt-land) var(--kt-ease-out) 100ms backwards,
+    kt-shadow-breathe 5.2s ease-in-out calc(250ms + var(--kt-land)) infinite alternate;
 }
 
 @keyframes kt-shadow-in {
-  from { opacity: 0; scale: 0.5; }
+  from { opacity: 0; scale: 1.18; }
   to { opacity: 1; scale: 1; }
 }
 
 @keyframes kt-shadow-breathe {
-  from { scale: 1.05; opacity: 1; }
-  to { scale: 0.78; opacity: 0.45; }
+  from { scale: 1; opacity: 1; }
+  to { scale: 0.9; opacity: 0.6; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kt-hero__title-line,
   .kt-hero__offer,
   .kt-hero__cta-slot,
   .kt-hero__badge-slot,
   .kt-hero__badge-trusted,
   .kt-hero__tools,
   .kt-hero__tools-flip img,
-  .kt-hero__shadow-art { animation: none; will-change: auto; }
+  .kt-hero__shadow-art,
+  .kt-hero__caret::before { animation: none; will-change: auto; }
+  .kt-hero__caret::before { display: none; }
 }

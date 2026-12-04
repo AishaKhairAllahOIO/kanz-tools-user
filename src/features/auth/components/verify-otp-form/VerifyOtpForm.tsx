@@ -3,19 +3,19 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { verifyOtpSchema, verifyResetOtpSchema, type VerifyOtpFormValues } from "../../schemas/auth.schema";
-import { AUTH_CONSTANTS, type OtpPurpose } from "../../types/auth.types";
-import { useVerifyOtp } from "../../hooks/useVerifyOtp";
-import { useVerifyResetOtp } from "../../hooks/useVerifyResetOtp";
-import { useResendOtp } from "../../hooks/useResendOtp";
-import { toApiError } from "../../../../shared/api/axiosError";
+import { verifyOtpSchema, verifyResetOtpSchema, type VerifyOtpFormValues } from "@features/auth/schemas/auth.schema";
+import { AUTH_CONSTANTS, type OtpPurpose } from "@features/auth/types/auth.types";
+import { useVerifyOtp } from "@features/auth/hooks/useVerifyOtp";
+import { useVerifyResetOtp } from "@features/auth/hooks/useVerifyResetOtp";
+import { useResendOtp } from "@features/auth/hooks/useResendOtp";
+import { toApiError } from "@shared/api/ErrorClient";
 import { OtpInput } from "./OtpInput";
 import { AuthApiError } from "../AuthApiError";
-import { Button } from "../../../../shared/ui/Button";
-import { useSessionStore } from "../../../core/session/session.store";
-import { formatCountdown, maskPhone } from "../../lib/phone";
-import { AUTH_PATHS } from "../../.routes/auth.paths";
-import { LANDING_PATHS } from "../../../landing/.routes/landing.paths";
+import { Button } from "@shared/ui/Button";
+import { useSessionStore } from "@features/auth/store/auth.store";
+import { formatCountdown, maskPhone } from "@features/auth/utils/phone";
+import { AUTH_PATHS } from "@features/auth/routes/auth.paths";
+import { LANDING_PATHS } from "@features/landing/routes";
 
 interface VerifyOtpFormProps {
   phone: string;
@@ -33,8 +33,8 @@ export function VerifyOtpForm({ phone, purpose, initialResendAvailableIn }: Veri
   const verification = isRegister ? verifyRegistration : verifyReset;
 
   const [countdown, setCountdown] = useState(initialResendAvailableIn || AUTH_CONSTANTS.resendCooldownSeconds);
-  // Too many wrong attempts: input and submit stay disabled until the server cooldown ends.
-  const [locked, setLocked] = useState(false);
+  const [lockFlag, setLocked] = useState(false);
+  const locked = lockFlag && countdown > 0;
 
   const { control, handleSubmit, setError, setValue, setFocus, formState: { errors, isSubmitting } } =
     useForm<VerifyOtpFormValues>({
@@ -43,10 +43,7 @@ export function VerifyOtpForm({ phone, purpose, initialResendAvailableIn }: Veri
     });
 
   useEffect(() => {
-    if (countdown <= 0) {
-      setLocked(false);
-      return;
-    }
+    if (countdown <= 0) return;
     const timer = window.setTimeout(() => setCountdown((value) => value - 1), 1000);
     return () => window.clearTimeout(timer);
   }, [countdown]);
@@ -74,7 +71,6 @@ export function VerifyOtpForm({ phone, purpose, initialResendAvailableIn }: Veri
         startCooldown(error.retryAfterSeconds, true);
       }
       if (error.code === "OTP_INVALID" || error.code === "OTP_EXPIRED" || error.code === "OTP_ALREADY_USED") {
-        // Shown on the boxes themselves; clear them so the user can retype right away.
         setError("otp", { type: "server", message: `errors.${error.code}` });
         setValue("otp", "", { shouldValidate: false });
         window.setTimeout(() => setFocus("otp"), 0);

@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import type { InputHTMLAttributes } from "react";
-import { PhoneNumberInput } from "../../../shared/ui/PhoneNumberInput";
+import { PhoneNumberInput } from "@shared/ui/PhoneNumberInput";
 
 interface AuthPhoneInputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;

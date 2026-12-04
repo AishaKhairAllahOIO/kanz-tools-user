@@ -1,23 +1,24 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { FeaturePage } from "../../../shared/components/FeaturePage";
-import { PageSkeleton } from "../../../shared/components/PageSkeleton";
-import { StatePanel } from "../../../shared/components/StatePanel";
-import { FavoritesList } from "../../favorites/components/FavoritesList";
-import { AddressesPanel } from "../components/AddressesPanel";
-import { HeartIcon, PinIcon, ReceiptIcon, WrenchIcon } from "../../../shared/components/icons";
-import { MyToolsPanel } from "../components/MyToolsPanel";
-import { OrdersPanel } from "../components/OrdersPanel";
+import { FeaturePage } from "@shared/components/FeaturePage";
+import { PageSkeleton } from "@shared/components/PageSkeleton";
+import { StatePanel } from "@shared/components/StatePanel";
+import { FavoritesList } from "@features/favorites";
+import { AddressesPanel } from "@features/profile/addresses";
+import { HeartIcon, PinIcon, ReceiptIcon, WrenchIcon } from "@shared/components/icons";
+import { MyToolsPanel } from "@features/provider";
+import { OrdersPanel } from "@features/orders";
 import { EditProfileDialog } from "../components/EditProfileDialog";
 import { ProfileHero } from "../components/ProfileHero";
 import { useMyProfile } from "../hooks/useMyProfile";
+import { t as translate } from "@shared/i18n";
 
 const TABS = [
-  { id: "orders", label: "طلباتي (السجل)", Icon: ReceiptIcon },
-  { id: "tools", label: "أدواتي للتأجير", Icon: WrenchIcon },
-  { id: "favorites", label: "المفضلة", Icon: HeartIcon },
-  { id: "addresses", label: "عناويني", Icon: PinIcon },
+  { id: "orders", label: translate("profile:tabs.orders"), Icon: ReceiptIcon },
+  { id: "tools", label: translate("profile:tabs.tools"), Icon: WrenchIcon },
+  { id: "favorites", label: translate("profile:tabs.favorites"), Icon: HeartIcon },
+  { id: "addresses", label: translate("profile:tabs.addresses"), Icon: PinIcon },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 const VALID_TABS: readonly string[] = TABS.map((item) => item.id);
@@ -37,7 +38,6 @@ export function ProfilePage() {
     if (focus) tabRefs.current[id]?.focus();
   };
 
-  // Arrow keys move between tabs (roving tabindex); in RTL the visual order is reversed, so ←/→ follow the DOM.
   const onKeyDown = (event: KeyboardEvent, index: number) => {
     const step = event.key === "ArrowLeft" ? 1 : event.key === "ArrowRight" ? -1 : 0;
     if (step === 0) return;
@@ -53,16 +53,17 @@ export function ProfilePage() {
         <StatePanel
           variant="error"
           title={t("account.loadPersonalError")}
-          description="تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى."
-          actions={<button className="kt-btn" type="button" onClick={() => void profileQuery.refetch()}>حاول مرة أخرى</button>}
+          description={t("profile:page.loadFailedHint")}
+          actions={<button className="kt-btn" type="button" onClick={() => void profileQuery.refetch()}>{t("profile:page.retry")}</button>}
         />
       )}
 
       {profile && (
         <div className="profile-page">
+          <h1 className="profile-page__title">{t("profile:page.title")}</h1>
           <ProfileHero profile={profile} onEdit={() => setEditing(true)} />
 
-          <div className="profile-tabs" role="tablist" aria-label="أقسام الحساب">
+          <div className="profile-tabs" role="tablist" aria-label={t("profile:page.sections")}>
             {TABS.map((item, index) => (
               <button
                 key={item.id}

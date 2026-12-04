@@ -63,7 +63,6 @@
   }
 }
 
-/* Area map (Leaflet loaded on demand) */
 .area-map-wrap { display: grid; gap: 8px; }
 .area-map {
   height: 280px;
@@ -91,7 +90,6 @@
 .address-summary dd { margin: 0; font-weight: 600; }
 .address-summary__ok { color: #1d7a46; font-weight: 600; font-size: 0.85rem; }
 
-/* Address type: segmented choice instead of a <select>. */
 .address-type { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
 .address-type legend { margin-bottom: 8px; padding: 0; font-size: 15px; font-weight: 700; color: var(--kt-sec-100); }
 .address-type button {

@@ -1,20 +1,23 @@
 import { Link } from "react-router";
-import { PageSkeleton } from "../../../shared/components/PageSkeleton";
-import { StatePanel } from "../../../shared/components/StatePanel";
-import { HeartIcon } from "../../../shared/components/icons";
-import { PACKAGE_PATHS } from "../../core/packages/.routes/packages.paths";
-import { usePackages } from "../../core/packages/hooks/usePackages";
-import { packageToCard } from "../../core/packages/lib/packageCard";
-import { ProductCard } from "../../landing/components/shared/ProductCard";
-import { PRODUCT_PATHS } from "../../products/.routes/products.paths";
-import { useCatalogUnits } from "../../products/list/hooks/useCatalogUnits";
-import { unitToCard } from "../../products/lib/unitCard";
+import { PageSkeleton } from "@shared/components/PageSkeleton";
+import { StatePanel } from "@shared/components/StatePanel";
+import { HeartIcon } from "@shared/components/icons";
+import { PACKAGE_PATHS } from "@features/catalog/packages/routes";
+import { usePackages } from "@features/catalog/packages";
+import { formatRating, useUnitRatings } from "@features/reviews";
+import { packageToCard, usePackageToolInfo } from "@features/catalog/packages";
+import { ProductCard } from "@features/catalog";
+import { PRODUCT_PATHS } from "@features/catalog/products/routes";
+import { useCatalogUnits } from "@features/catalog/products";
+import { unitToCard } from "@features/catalog/products";
 import { useFavoritesStore } from "../store/favorites.store";
+import { useTranslation } from "react-i18next";
 
-/** Saved tools and packages; shared by the favorites page and the account tab. */
 export function FavoritesList() {
+  const { t } = useTranslation();
   const favoriteUnits = useFavoritesStore((state) => state.units);
   const favoritePackages = useFavoritesStore((state) => state.packages);
+  const toolInfo = usePackageToolInfo();
   const unitsQuery = useCatalogUnits();
   const packagesQuery = usePackages();
 
@@ -22,20 +25,20 @@ export function FavoritesList() {
   const loading = hasFavorites && (unitsQuery.isPending || packagesQuery.isPending);
   const failed = hasFavorites && (unitsQuery.isError || packagesQuery.isError);
 
-  // Items that are no longer in the catalog simply drop out of the list.
   const units = (unitsQuery.data ?? []).filter((unit) => unit.id && favoriteUnits.includes(unit.id));
   const packages = (packagesQuery.data ?? []).filter((item) => item.id && favoritePackages.includes(item.id));
+  const ratings = useUnitRatings(units.map((unit) => unit.id ?? ""));
   const shown = units.length + packages.length;
 
   return (
     <>
-      {loading && <PageSkeleton label="جارٍ تحميل المفضلة" layout="grid" count={3} />}
+      {loading && <PageSkeleton label={t("favorites:loading")} layout="grid" count={3} />}
 
       {failed && (
         <StatePanel
           variant="error"
-          title="تعذر تحميل المفضلة"
-          description="تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى."
+          title={t("favorites:loadFailed")}
+          description={t("favorites:loadFailedHint")}
           actions={(
             <button
               className="kt-btn"
@@ -44,9 +47,7 @@ export function FavoritesList() {
                 void unitsQuery.refetch();
                 void packagesQuery.refetch();
               }}
-            >
-              حاول مرة أخرى
-            </button>
+            >{t("favorites:retry")}</button>
           )}
         />
       )}
@@ -55,34 +56,34 @@ export function FavoritesList() {
         <StatePanel
           variant="empty"
           icon={<HeartIcon />}
-          title="لا توجد عناصر في المفضلة"
-          description="اضغط على القلب في أي أداة أو باقة لحفظها هنا."
+          title={t("favorites:emptyTitle")}
+          description={t("favorites:emptyHint")}
           actions={(
             <>
-              <Link className="kt-btn" to={PRODUCT_PATHS.list}>تصفح المنتجات</Link>
-              <Link className="kt-btn kt-btn--outline" to={PACKAGE_PATHS.list}>عرض الباقات</Link>
+              <Link className="kt-btn" to={PRODUCT_PATHS.list}>{t("favorites:browseProducts")}</Link>
+              <Link className="kt-btn kt-btn--outline" to={PACKAGE_PATHS.list}>{t("favorites:viewPackages")}</Link>
             </>
           )}
         />
       )}
 
       {!loading && !failed && packages.length > 0 && (
-        <section aria-label="الباقات المفضلة" className="favorites-section">
-          <h2 className="favorites-section__title">الباقات</h2>
+        <section aria-label={t("favorites:packagesLabel")} className="favorites-section">
+          <h2 className="favorites-section__title">{t("favorites:packages")}</h2>
           <div className="catalog-grid">
             {packages.map((item) => (
-              <ProductCard key={item.id} variant="package" card={packageToCard(item)} />
+              <ProductCard key={item.id} variant="package" card={packageToCard(item, toolInfo)} />
             ))}
           </div>
         </section>
       )}
 
       {!loading && !failed && units.length > 0 && (
-        <section aria-label="الأدوات المفضلة" className="favorites-section">
-          <h2 className="favorites-section__title">الأدوات</h2>
+        <section aria-label={t("favorites:toolsLabel")} className="favorites-section">
+          <h2 className="favorites-section__title">{t("favorites:tools")}</h2>
           <div className="catalog-grid">
-            {units.map((unit) => (
-              <ProductCard key={unit.id} variant="tool" card={unitToCard(unit)} />
+            {units.map((unit, index) => (
+              <ProductCard key={unit.id} variant="tool" card={{ ...unitToCard(unit), rating: ratings[index]?.summary ? formatRating(ratings[index]!.summary!.average) : undefined, ratingValue: ratings[index]?.summary?.average }} />
             ))}
           </div>
         </section>

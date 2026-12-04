@@ -14,7 +14,7 @@ import type {
   VerifyOtpRequest,
   ResetPasswordOtpRequest,
 } from "../types/auth.types";
-import { API_ERROR_CODES, ApiError } from "../../../shared/api/axiosError";
+import { API_ERROR_CODES, ApiError } from "@shared/api/ErrorClient";
 import { mockAuthSession, mockLoginCredentials, mockOtpSent, mockResetPassword, mockResetToken } from "./data";
 
 const mockForgotPasswordResponse: OtpSentResponse = {

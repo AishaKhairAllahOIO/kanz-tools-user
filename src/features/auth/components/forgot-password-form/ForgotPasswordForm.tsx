@@ -5,16 +5,15 @@ import {
   forgotPasswordSchema,
   toInternationalPhone,
   type ForgotPasswordFormValues,
-} from "../../schemas/auth.schema";
-import { useForgotPassword } from "../../hooks/useForgotPassword";
-import { applyServerErrors, useResetOnEdit } from "../../lib/authFlow";
-import { toApiError } from "../../../../shared/api/axiosError";
+} from "@features/auth/schemas/auth.schema";
+import { useForgotPassword } from "@features/auth/hooks/useForgotPassword";
+import { applyServerErrors, useResetOnEdit } from "@features/auth/utils/authFlow";
+import { toApiError } from "@shared/api/ErrorClient";
 import { AuthApiError } from "../AuthApiError";
 import { AuthPhoneInput } from "../AuthPhoneInput";
-import { Button } from "../../../../shared/ui/Button";
+import { Button } from "@shared/ui/Button";
 
 interface ForgotPasswordFormProps {
-  /** Phone typed on the login screen, carried over so the user does not retype it. */
   initialPhone?: string;
   onSuccess: (phone: string, resendAvailableIn: number) => void;
 }

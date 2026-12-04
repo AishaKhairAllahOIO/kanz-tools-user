@@ -1,5 +1,5 @@
 
-import { SYRIA_PHONE_PREFIX } from "../../../shared/utils/phone";
+import { SYRIA_PHONE_PREFIX } from "@shared/utils/phone";
 
 export interface RegisterRequest {
   fullName: string;

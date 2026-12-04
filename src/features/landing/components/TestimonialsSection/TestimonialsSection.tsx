@@ -1,10 +1,10 @@
-import { TESTIMONIALS_CONTENT } from "../../content/landing.content";
-import { StarRating } from "../shared/StarRating";
-import avatarNour from "../../../../assets/landing/reviews/avatar-nour.webp";
-import avatarTareqWide from "../../../../assets/landing/reviews/avatar-tareq-wide.webp";
-import avatarTareq from "../../../../assets/landing/reviews/avatar-tareq.webp";
-import starHalf from "../../../../assets/landing/reviews/star-half.svg";
-import starFull from "../../../../assets/landing/reviews/star-full.svg";
+import { TESTIMONIALS_CONTENT } from "@features/landing/utils/landing.content";
+import { StarRating } from "@shared/ui/StarRating";
+import avatarNour from "@assets/landing/reviews/avatar-nour.webp";
+import avatarTareqWide from "@assets/landing/reviews/avatar-tareq-wide.webp";
+import avatarTareq from "@assets/landing/reviews/avatar-tareq.webp";
+import starHalf from "@assets/landing/reviews/star-half.svg";
+import starFull from "@assets/landing/reviews/star-full.svg";
 
 type Testimonial = (typeof TESTIMONIALS_CONTENT.cards)[number];
 

@@ -7,18 +7,18 @@ import {
   loginSchema,
   toInternationalPhone,
   type LoginFormValues,
-} from "../../schemas/auth.schema";
-import { useLogin } from "../../hooks/useLogin";
-import { authApi } from "../../api/auth.api";
-import { applyServerErrors, goToOtp, useResetOnEdit } from "../../lib/authFlow";
-import { toApiError } from "../../../../shared/api/axiosError";
-import { Button } from "../../../../shared/ui/Button";
+} from "@features/auth/schemas/auth.schema";
+import { useLogin } from "@features/auth/hooks/useLogin";
+import { authApi } from "@features/auth/api/auth.api";
+import { applyServerErrors, goToOtp, useResetOnEdit } from "@features/auth/utils/authFlow";
+import { toApiError } from "@shared/api/ErrorClient";
+import { Button } from "@shared/ui/Button";
 import { AuthApiError } from "../AuthApiError";
 import { AuthPasswordInput } from "../AuthPasswordInput";
 import { AuthPhoneInput } from "../AuthPhoneInput";
-import { AUTH_PATHS } from "../../.routes/auth.paths";
-import { AUTH_CONSTANTS } from "../../types/auth.types";
-import { LANDING_PATHS } from "../../../landing/.routes/landing.paths";
+import { AUTH_PATHS } from "@features/auth/routes/auth.paths";
+import { AUTH_CONSTANTS } from "@features/auth/types/auth.types";
+import { LANDING_PATHS } from "@features/landing/routes";
 
 const FIELDS = ["phone", "password"] as const;
 
@@ -51,7 +51,7 @@ export function LoginForm() {
             await authApi.resendOtp({ phone, purpose: AUTH_CONSTANTS.purposes.register })
           ).resendAvailableIn;
         } catch {
-          // The OTP screen offers a resend button once the cooldown ends.
+          resendAvailableIn = undefined;
         }
         goToOtp(navigate, { phone, purpose: AUTH_CONSTANTS.purposes.register, resendAvailableIn });
       }
@@ -76,7 +76,6 @@ export function LoginForm() {
         error={errorText(errors.password?.message)}
         {...register("password")}
       />
-      {/* No request here: the forgot screen collects the phone (prefilled) and sends the code. */}
       <Link
         className="auth-forgot-link-anchor"
         to={AUTH_PATHS.forgotPassword}

@@ -1,0 +1,199 @@
+import { useState } from "react";
+import { Link } from "react-router";
+import { PageSkeleton } from "@shared/components/PageSkeleton";
+import { StatePanel } from "@shared/components/StatePanel";
+import { PlusIcon, WrenchIcon } from "@shared/components/icons";
+import { formatMoney } from "@shared/utils/formatCurrency";
+import { AuthImage } from "@shared/ui/AuthImage";
+import { useMyUnits, useOwnerEarnings, usePublicationRequests } from "../hooks/useProvider";
+import type { OwnUnit, PublicationRequest } from "../types/provider.types";
+import { PublishToolDialog } from "./PublishToolDialog";
+import { PRODUCT_PATHS } from "@features/catalog/products/routes";
+import { useTranslation } from "react-i18next";
+
+type Tone = "wait" | "done" | "bad" | "active";
+type StageKey = "reviewing" | "rejected" | "deliver" | "transit" | "live" | "maintenance" | "unavailable" | "retired";
+
+const STEPS = ["submit", "review", "deliver", "live"] as const;
+
+interface Stage {
+  key: StageKey;
+  /** index of the step currently in progress (STEPS.length means everything is done) */
+  step: number;
+  tone: Tone;
+}
+
+function requestStage(request: PublicationRequest): Stage {
+  return request.status === "REJECTED"
+    ? { key: "rejected", step: 1, tone: "bad" }
+    : { key: "reviewing", step: 1, tone: "wait" };
+}
+
+function unitStage(unit: OwnUnit): Stage {
+  if (unit.approvalStatus === "REJECTED") return { key: "rejected", step: 1, tone: "bad" };
+  if (unit.approvalStatus !== "APPROVED") return { key: "reviewing", step: 1, tone: "wait" };
+  if (unit.shipmentStatus === "IN_TRANSIT") return { key: "transit", step: 2, tone: "wait" };
+  if (unit.shipmentStatus !== "RECEIVED") return { key: "deliver", step: 2, tone: "wait" };
+  if (unit.operationalStatus === "MAINTENANCE") return { key: "maintenance", step: STEPS.length, tone: "wait" };
+  if (unit.operationalStatus === "UNAVAILABLE") return { key: "unavailable", step: STEPS.length, tone: "wait" };
+  if (unit.operationalStatus === "RETIRED") return { key: "retired", step: STEPS.length, tone: "bad" };
+  return { key: "live", step: STEPS.length, tone: "done" };
+}
+
+function Thumb({ mediaId }: { mediaId?: string }) {
+  return (
+    <span className="tool-card__thumb">
+      <AuthImage mediaId={mediaId} fallback={<WrenchIcon width={28} height={28} aria-hidden="true" />} />
+    </span>
+  );
+}
+
+function Progress({ stage }: { stage: Stage }) {
+  const { t } = useTranslation();
+  return (
+    <ol className="tool-progress" aria-label={t("provider:panel.howTitle")}>
+      {STEPS.map((id, index) => {
+        const state = index < stage.step ? "done" : index === stage.step ? (stage.tone === "bad" ? "bad" : "current") : "todo";
+        return (
+          <li key={id} className={`tool-progress__step is-${state}`} aria-current={state === "current" ? "step" : undefined}>
+            <span className="tool-progress__dot">{state === "done" ? "✓" : state === "bad" ? "!" : index + 1}</span>
+            <span className="tool-progress__label">{t(`provider:steps.${id}`)}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+interface CardProps {
+  mediaId?: string;
+  name: string;
+  price: string;
+  stage: Stage;
+  reason?: string | null;
+  /** Public page of the tool; only set once it is live for renters. */
+  viewTo?: string;
+}
+
+function ToolCard({ mediaId, name, price, stage, reason, viewTo }: CardProps) {
+  const { t } = useTranslation();
+  return (
+    <li className={`tool-card tool-card--${stage.tone}`}>
+      <div className="tool-card__main">
+        <Thumb mediaId={mediaId} />
+        <div className="tool-card__info">
+          <strong className="tool-card__name">{name}</strong>
+          <span className="tool-card__meta">{formatMoney(price)}{" "}{t("provider:panel.perDay")}</span>
+        </div>
+        {viewTo && <Link className="tool-card__view" to={viewTo}>{t("provider:panel.viewTool")}</Link>}
+      </div>
+      <Progress stage={stage} />
+      <p className={`tool-card__note tool-card__note--${stage.tone}`}>
+        {t(`provider:stage.${stage.key}`)}
+        {stage.key === "rejected" && reason && <><br />{t("provider:panel.rejectReason")}{" "}{reason}</>}
+      </p>
+    </li>
+  );
+}
+
+export function MyToolsPanel() {
+  const { t } = useTranslation();
+  const units = useMyUnits();
+  const requests = usePublicationRequests();
+  const earnings = useOwnerEarnings();
+  const [publishing, setPublishing] = useState(false);
+
+  if (units.isPending || requests.isPending) return <PageSkeleton label={t("provider:panel.loading")} count={2} />;
+  if (units.isError || requests.isError) {
+    return (
+      <StatePanel
+        variant="error"
+        title={t("provider:panel.loadFailed")}
+        description={t("provider:panel.loadFailedHint")}
+        actions={
+          <button className="kt-btn" type="button" onClick={() => { void units.refetch(); void requests.refetch(); }}>{t("provider:panel.retry")}</button>
+        }
+      />
+    );
+  }
+
+  const openRequests = requests.data.filter((request) => request.status !== "APPROVED");
+  const empty = units.data.length === 0 && openRequests.length === 0;
+  const totals = earnings.data?.totals;
+
+  return (
+    <div className="tools-panel">
+      {totals && (
+        <section className="tools-section" aria-label={t("provider:panel.earningsTitle")}>
+          <h3 className="tools-section__title">{t("provider:panel.earningsTitle")}</h3>
+          <dl className="tools-earnings">
+            <div><dt>{t("provider:panel.pending")}</dt><dd>{formatMoney(totals.pending)}</dd><small>{t("provider:panel.pendingHint")}</small></div>
+            <div><dt>{t("provider:panel.approved")}</dt><dd>{formatMoney(totals.approved)}</dd><small>{t("provider:panel.approvedHint")}</small></div>
+            <div><dt>{t("provider:panel.paidOut")}</dt><dd>{formatMoney(totals.paid)}</dd><small>{t("provider:panel.paidOutHint")}</small></div>
+          </dl>
+        </section>
+      )}
+
+      {empty && (
+        <section className="tools-howto">
+          <h3 className="tools-section__title">{t("provider:panel.howTitle")}</h3>
+          <Progress stage={{ key: "reviewing", step: 0, tone: "wait" }} />
+          <p className="tools-howto__hint">{t("provider:panel.emptyHint")}</p>
+        </section>
+      )}
+
+      {openRequests.length > 0 && (
+        <section className="tools-section" aria-label={t("provider:panel.inProgress")}>
+          <div className="tools-section__head">
+            <h3 className="tools-section__title">{t("provider:panel.inProgress")}</h3>
+            <span className="tools-section__hint">{t("provider:panel.inProgressHint")}</span>
+          </div>
+          <ul className="tools-list">
+            {openRequests.map((request) => (
+              <ToolCard
+                key={request.id}
+                mediaId={request.mediaIds[0]}
+                name={request.title}
+                price={request.rentalPrice}
+                stage={requestStage(request)}
+                reason={request.rejectionReason}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {units.data.length > 0 && (
+        <section className="tools-section" aria-label={t("provider:panel.liveTools")}>
+          <div className="tools-section__head">
+            <h3 className="tools-section__title">{t("provider:panel.liveTools")}</h3>
+            <span className="tools-section__hint">{t("provider:panel.liveToolsHint")}</span>
+          </div>
+          <ul className="tools-list">
+            {units.data.map((unit) => (
+              <ToolCard
+                key={unit.id}
+                mediaId={unit.media?.[0]?.id}
+                name={unit.title ?? unit.variant?.name ?? t("provider:panel.tool")}
+                price={unit.rentalPrice}
+                stage={unitStage(unit)}
+                reason={unit.rejectionReason}
+                viewTo={unit.approvalStatus === "APPROVED" && unit.shipmentStatus === "RECEIVED" && unit.operationalStatus === "ACTIVE"
+                  ? PRODUCT_PATHS.unitDetails.replace(":unitId", unit.id)
+                  : undefined}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <button type="button" className="addr-add-tile tools-add-tile" onClick={() => setPublishing(true)}>
+        <span className="addr-add-tile__plus" aria-hidden="true"><PlusIcon width={24} height={24} /></span>
+        {t("provider:panel.addTool")}
+        <span className="tools-add-tile__hint">{t("provider:panel.intro")}</span>
+      </button>
+
+      <PublishToolDialog open={publishing} onClose={() => setPublishing(false)} />
+    </div>
+  );
+}

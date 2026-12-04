@@ -55,14 +55,6 @@ export const PinIcon = (props: IconProps) => (
   </Icon>
 );
 
-export const LogoutIcon = (props: IconProps) => (
-  <Icon {...props}><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10" /></Icon>
-);
-
-export const CheckIcon = (props: IconProps) => (
-  <Icon {...props}><path d="m5 12.5 4.5 4.5L19 7.5" /></Icon>
-);
-
 export const WrenchIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.3-.5-.5-2.3 2.6-2.6Z" />
@@ -107,6 +99,10 @@ export const ReceiptIcon = (props: IconProps) => (
   <Icon {...props}><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6" /></Icon>
 );
 
+export const FilterIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M4 6h16M7 12h10M10 18h4" /></Icon>
+);
+
 export const CloseIcon = (props: IconProps) => (
   <Icon {...props}><path d="M6 6l12 12M18 6 6 18" /></Icon>
 );
@@ -124,4 +120,8 @@ export const EyeOffIcon = (props: IconProps) => (
     <path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.8 9.8 0 0 0 4.4-1" />
     <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
   </Icon>
+);
+
+export const CameraIcon = (props: IconProps) => (
+  <Icon {...props}><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" /><circle cx="12" cy="12.5" r="3.5" /></Icon>
 );

@@ -1,50 +1,90 @@
-/* Packages — Figma "landing page" y 1397 · 1440 × 847, cream band behind the cards */
 .kt-packages {
   width: 100%;
-  margin-top: 92px; /* banner bottom 1326 → title box 1418 */
-  /* 128px side margins at the 1440px design width, content stays centred on wider screens */
-  padding: 0 max(128px, calc(50% - 592px)) 1px;
+  margin-top: 92px;
+  padding: 0 0 1px;
   background: transparent;
 }
 
 .kt-packages__inner {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 39px;
-  width: 1184px;
+  gap: 30px;
+  width: min(1231px, 100%);
+  margin-inline: auto;
+}
+
+.kt-packages__head {
+  display: flex;
+  align-items: center;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: 16px;
+  height: 64px;
 }
 
 .kt-packages__title {
-  align-self: flex-end;
-  margin-inline-end: -22px;
-  padding-inline: 10px;
+  padding: 10px;
   font-family: var(--kt-font-inter);
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 700;
-  line-height: 43px;
+  line-height: normal;
   color: var(--kt-black);
 }
 
-/* "عرض الكل ←" sits on the title row, at the left */
 .kt-packages__more {
-  position: absolute;
-  top: 0;
-  left: 37px;
   display: flex;
   align-items: center;
-  gap: 14px;
-  height: 43px;
+  justify-content: center;
+  gap: 12px;
+  width: fit-content;
+  height: 44px;
+  padding: 10px 0;
+  border-radius: var(--kt-radius-12);
   font-size: 18px;
+  font-weight: 700;
   line-height: 1;
-  color: var(--kt-sec-50);
+  color: var(--kt-prime);
+  white-space: nowrap;
 }
 
 .kt-packages__more::before {
   content: "";
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.kt-packages__more {
+  position: relative;
+}
+
+.kt-packages__more::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + 18px);
+  width: 4.5em;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: translateX(-50%) scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.kt-packages__more:hover::after,
+.kt-packages__more:focus-visible::after {
+  transform: translateX(-50%) scaleX(1);
+}
+
+.kt-packages__more:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kt-packages__more::after {
+    transition: none;
+  }
 }

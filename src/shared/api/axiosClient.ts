@@ -9,7 +9,7 @@ import type {
   ApiSuccess,
 } from './api.types';
 import { authSessionSchema } from './authSession.schema';
-import { toApiError } from './axiosError';
+import { toApiError } from './ErrorClient';
 
 const configuredBaseURL = import.meta.env.VITE_API_BASE_URL as string | undefined;
 
@@ -99,7 +99,6 @@ const INVALID_REFRESH_CODES = new Set([
   'TOKEN_EXPIRED',
   'TOKEN_INVALID',
   'TOKEN_REUSED',
-  // A stored refresh token the server cannot even parse (stale/foreign session) can never work.
   'VALIDATION_ERROR',
 ]);
 
@@ -173,7 +172,7 @@ axiosClient.interceptors.response.use(
       }
 
       original.headers.set('Authorization', `Bearer ${accessToken}`);
-      return axiosClient(original); // a failure here goes through this interceptor again as an ApiError
+      return axiosClient(original);
     }
 
     return Promise.reject(toApiError(error));

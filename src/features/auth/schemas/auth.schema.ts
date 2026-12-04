@@ -1,9 +1,9 @@
 
 import { z } from "zod";
 import { AUTH_CONSTANTS } from "../types/auth.types";
-import { authSessionSchema } from "../../../shared/api/authSession.schema";
+import { authSessionSchema } from "@shared/api/authSession.schema";
 
-export { toInternationalPhone } from "../../../shared/utils/phone";
+export { toInternationalPhone } from "@shared/utils/phone";
 
 export const authFieldDefinitions = {
   fullName: { minLength: 2, maxLength: 150, autoComplete: "name" },

@@ -1,4 +1,3 @@
-/* Header — Figma "landing page 7" (125:8429), 1440 × 89 */
 .kt-header {
   position: fixed;
   z-index: 1000;
@@ -17,7 +16,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 65px; /* nav → logo, Figma */
+  gap: 65px;
   width: 100%;
   max-width: var(--kt-canvas-width);
   height: 100%;
@@ -102,7 +101,6 @@
   mask: var(--kt-icon) center / contain no-repeat;
 }
 
-/* Small SVGs are inlined by the bundler, which breaks inline style values; the bell is set from CSS. */
 .kt-header__icon--bell {
   --kt-icon: url("../../../assets/header/header-bell.svg");
 }
@@ -128,7 +126,6 @@
 .kt-header__nav-item--current {
   color: #2d3748;
 }
-
 
 .kt-header__nav-label {
   position: relative;
@@ -174,7 +171,6 @@
   transform: scale(1.06);
 }
 
-/* The SVG has wide transparent margins; 94px makes its artwork 40px wide, as drawn. */
 .kt-header__logo img {
   flex: none;
   width: 94px;
@@ -320,7 +316,6 @@
   .kt-header__logo img { width: 60px; height: 60px; }
 }
 
-/* Active / hovered icon: darker glyph with the same short underline as the nav items. */
 .kt-header__icon-slot { position: relative; }
 .kt-header__icon-slot::after {
   position: absolute;
@@ -339,7 +334,6 @@
 .kt-header__icon-slot--current { color: #2d3748; }
 @media (prefers-reduced-motion: reduce) { .kt-header__icon-slot::after { transition: none; } }
 
-/* ---------- Mobile: two rows (logo + actions, then a full-width nav) so nothing touches ---------- */
 @media (max-width: 719px) {
   :root { --kt-header-height: 100px; }
 

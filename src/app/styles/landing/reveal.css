@@ -1,15 +1,8 @@
-/* Landing motion — scroll reveal + card micro-interactions.
- * Only `opacity`, `translate` and `transform` are animated (compositor-only).
- * Reveal uses the individual `translate` property so it never fights with the
- * `transform` already used by the design (rotations) or by the hover effects below.
- * Hidden states exist only while the root has [data-motion] (set by useScrollReveal,
- * which skips it for prefers-reduced-motion). */
 .kt-landing {
   --kt-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --kt-reveal-distance: 20px;
 }
 
-/* ---------- Entrance ---------- */
 .kt-landing[data-motion] [data-reveal],
 .kt-landing[data-motion] [data-reveal-group] > * {
   opacity: 0;
@@ -26,14 +19,12 @@
     transform 0.4s var(--kt-ease) 0s;
 }
 
-/* 0.1s stagger between siblings */
 .kt-landing [data-reveal-group] > :nth-child(2) { --kt-delay: 0.1s; }
 .kt-landing [data-reveal-group] > :nth-child(3) { --kt-delay: 0.2s; }
 .kt-landing [data-reveal-group] > :nth-child(4) { --kt-delay: 0.3s; }
 .kt-landing [data-reveal-group] > :nth-child(5) { --kt-delay: 0.4s; }
 .kt-landing [data-reveal-group] > :nth-child(n + 6) { --kt-delay: 0.5s; }
 
-/* ---------- Card micro-interactions ---------- */
 .kt-card,
 .kt-steps__card,
 .kt-features__card,
@@ -43,7 +34,6 @@
   transition: transform 0.4s var(--kt-ease);
 }
 
-/* Accent border: an overlay whose opacity animates (no border repaint, no shadow). */
 .kt-card::after,
 .kt-steps__card::after,
 .kt-features__card::after,
@@ -59,12 +49,10 @@
   transition: opacity 0.3s ease-out;
 }
 
-/* Package / product cards: the selection border uses the same orange as the card buttons. */
 .kt-card::after {
   border-color: var(--kt-orange-50);
 }
 
-/* Inner elements react to the parent card */
 .kt-card__photo,
 .kt-steps__badge,
 .kt-steps__badge-art,

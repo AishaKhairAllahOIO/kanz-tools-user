@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { EditUserIcon } from "../../../shared/components/icons";
-import { toast } from "../../../shared/toast/toast.store";
+import { EditUserIcon, PlusIcon } from "@shared/components/icons";
+import { toast } from "@shared/hooks/toast.store";
 import { useUpdateMyProfile } from "../hooks/useUpdateMyProfile";
-import { imageFileToAvatar, saveAvatar, useAvatar } from "../lib/avatarStorage";
+import { imageFileToAvatar, saveAvatar, useAvatar } from "../utils/avatarStorage";
 import { updateProfileSchema } from "../schemas/profile.schema";
 import type { ProfileUser } from "../types/profile.types";
+import { useTranslation } from "react-i18next";
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 
@@ -14,15 +15,15 @@ interface Props {
   onClose: () => void;
 }
 
-/** Edit-profile modal (native <dialog>: focus trap + Esc). Name goes to the API; the picture stays in localStorage. */
 export function EditProfileDialog({ open, profile, onClose }: Props) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
   const stored = useAvatar(profile.id);
   const updateProfile = useUpdateMyProfile();
   const [fullName, setFullName] = useState(profile.fullName);
-  const [pending, setPending] = useState<string | null | undefined>(undefined); // undefined = untouched, null = removed
+  const [pending, setPending] = useState<string | null | undefined>(undefined);
   const [invalid, setInvalid] = useState(false);
   const [fileError, setFileError] = useState("");
 
@@ -47,14 +48,14 @@ export function EditProfileDialog({ open, profile, onClose }: Props) {
     event.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/") || file.size > MAX_FILE_BYTES) {
-      setFileError("اختر صورة بصيغة صالحة وبحجم أقل من 8 ميغابايت.");
+      setFileError(t("profile:edit.errors.invalidImage"));
       return;
     }
     try {
       setPending(await imageFileToAvatar(file));
       setFileError("");
     } catch {
-      setFileError("تعذر قراءة الصورة. جرّب صورة أخرى.");
+      setFileError(t("profile:edit.errors.readFailed"));
     }
   }
 
@@ -66,11 +67,11 @@ export function EditProfileDialog({ open, profile, onClose }: Props) {
     if (!valid) return;
 
     if (pending !== undefined && !saveAvatar(profile.id, pending)) {
-      toast.error("تعذر حفظ الصورة في المتصفح. جرّب صورة أصغر.");
+      toast.error(t("profile:edit.errors.storeFailed"));
       return;
     }
     if (name === profile.fullName) {
-      toast.success("تم حفظ التغييرات");
+      toast.success(t("profile:edit.saved"));
       onClose();
       return;
     }
@@ -78,10 +79,10 @@ export function EditProfileDialog({ open, profile, onClose }: Props) {
       { fullName: name },
       {
         onSuccess: () => {
-          toast.success("تم حفظ التغييرات");
+          toast.success(t("profile:edit.saved"));
           onClose();
         },
-        onError: () => toast.error("تعذر حفظ التغييرات. حاول مرة أخرى."),
+        onError: () => toast.error(t("profile:edit.saveFailed")),
       },
     );
   }
@@ -91,7 +92,7 @@ export function EditProfileDialog({ open, profile, onClose }: Props) {
   return (
     <dialog
       ref={ref}
-      className="kt-pdialog"
+      className="kt-pdialog kt-pdialog--profile"
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
@@ -104,10 +105,8 @@ export function EditProfileDialog({ open, profile, onClose }: Props) {
       <form className="kt-pdialog__panel" onSubmit={submit} noValidate>
         <header className="kt-pdialog__head">
           <h2 id={titleId} className="kt-pdialog__title">
-            <EditUserIcon width={20} height={20} />
-            تعديل بيانات البروفايل
-          </h2>
-          <button type="button" className="kt-pdialog__close" aria-label="إغلاق" onClick={onClose} disabled={busy}>
+            <EditUserIcon width={20} height={20} />{t("profile:edit.title")}</h2>
+          <button type="button" className="kt-pdialog__close" aria-label={t("profile:edit.close")} onClick={onClose} disabled={busy}>
             ✕
           </button>
         </header>
@@ -119,46 +118,36 @@ export function EditProfileDialog({ open, profile, onClose }: Props) {
               type="button"
               className="kt-pdialog__avatar-btn"
               onClick={() => fileRef.current?.click()}
-              aria-label="تغيير صورة الحساب"
-              title="تغيير صورة الحساب"
+              aria-label={t("profile:edit.changePhoto")}
+              title={t("profile:edit.changePhoto")}
             >
               <span className="kt-pdialog__avatar-img">{shown ? <img src={shown} alt="" /> : initial}</span>
-              <EditUserIcon className="kt-pdialog__avatar-edit" width={22} height={22} />
+              <span className="kt-pdialog__avatar-plus" aria-hidden="true"><PlusIcon width={20} height={20} /></span>
             </button>
             {shown && (
-              <button type="button" className="kt-pdialog__remove" onClick={() => setPending(null)}>
-                إزالة الصورة
-              </button>
+              <button type="button" className="kt-pdialog__remove" onClick={() => setPending(null)}>{t("profile:edit.removePhoto")}</button>
             )}
             {fileError && <span className="kt-pdialog__error" role="alert">{fileError}</span>}
           </div>
 
-          <label className={`kt-pdialog__field${invalid ? " is-invalid" : ""}`}>
-            الاسم الثلاثي كامل
-            <input
+          <label className={`kt-pdialog__field${invalid ? " is-invalid" : ""}`}>{t("profile:edit.fullName")}<input
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
               maxLength={150}
               autoComplete="name"
               aria-invalid={invalid}
             />
-            {invalid && <span className="kt-pdialog__error" role="alert">أدخل اسمًا من حرفين على الأقل.</span>}
+            {invalid && <span className="kt-pdialog__error" role="alert">{t("profile:edit.nameError")}</span>}
           </label>
 
-          <label className="kt-pdialog__field">
-            رقم الموبايل
-            <input value={profile.phone} dir="ltr" readOnly aria-readonly="true" />
-          </label>
         </div>
 
         <footer className="kt-pdialog__foot">
           <button type="submit" className="kt-pdialog__save" disabled={busy}>
-            {busy ? "جارٍ الحفظ..." : "حفظ التغييرات"}
-            <EditUserIcon width={20} height={20} />
+            {busy ? t("profile:edit.saving") : t("profile:edit.save")}
+            <EditUserIcon width={24} height={24} />
           </button>
-          <button type="button" className="kt-pdialog__cancel" onClick={onClose} disabled={busy}>
-            إلغاء
-          </button>
+          <button type="button" className="kt-pdialog__cancel" onClick={onClose} disabled={busy}>{t("profile:edit.cancel")}</button>
         </footer>
       </form>
     </dialog>

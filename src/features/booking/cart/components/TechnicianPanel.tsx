@@ -1,13 +1,13 @@
-import { DateTimePicker } from "../../../../shared/ui/DateTimePicker";
+import { DateTimePicker } from "@shared/ui/DateTimePicker";
 import { useId, useState, type FormEvent } from "react";
-import { WrenchIcon } from "../../../../shared/components/icons";
-import { formatMoney } from "../../../../shared/utils/formatCurrency";
+import { WrenchIcon } from "@shared/components/icons";
+import { formatMoney } from "@shared/utils/formatCurrency";
 import { useUpdateTechnician } from "../hooks/useUpdateTechnician";
 import type { Cart } from "../types/cart.types";
+import { useTranslation } from "react-i18next";
 
 const HOUR_MS = 60 * 60 * 1000;
 
-/** ISO → value of <input type="datetime-local"> in the user's time zone. */
 function toLocalInput(iso: string | null | undefined): string {
   if (!iso) return "";
   const date = new Date(iso);
@@ -21,7 +21,6 @@ function fromLocalInput(value: string): string | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
-/** Suggested visit: the day the first tool arrives, 3 hours long. */
 function suggestedWindow(firstItemStart: string | undefined): { start: string; end: string } {
   const start = firstItemStart ? new Date(firstItemStart) : new Date(Date.now() + 24 * HOUR_MS);
   if (!firstItemStart) start.setHours(10, 0, 0, 0);
@@ -30,11 +29,11 @@ function suggestedWindow(firstItemStart: string | undefined): { start: string; e
 
 interface TechnicianPanelProps {
   cart: Cart;
-  /** Rental start of the earliest item, used as the suggested visit time. */
   firstItemStart?: string;
 }
 
 export function TechnicianPanel({ cart, firstItemStart }: TechnicianPanelProps) {
+  const { t } = useTranslation();
   const update = useUpdateTechnician();
   const switchId = useId();
   const requested = Boolean(cart.technicianRequested);
@@ -63,8 +62,8 @@ export function TechnicianPanel({ cart, firstItemStart }: TechnicianPanelProps) 
     event.preventDefault();
     const startIso = fromLocalInput(start);
     const endIso = fromLocalInput(end);
-    if (!startIso || !endIso) return setFormError("اختر وقت بداية ونهاية صحيحين.");
-    if (Date.parse(endIso) <= Date.parse(startIso)) return setFormError("يجب أن تكون نهاية الزيارة بعد بدايتها.");
+    if (!startIso || !endIso) return setFormError(t("cart:technician.errors.invalidTimes"));
+    if (Date.parse(endIso) <= Date.parse(startIso)) return setFormError(t("cart:technician.errors.endAfterStart"));
     setFormError(undefined);
     update.mutate({ requested: true, start: startIso, end: endIso });
   }
@@ -74,10 +73,8 @@ export function TechnicianPanel({ cart, firstItemStart }: TechnicianPanelProps) 
       <header className="tech-panel__head">
         <span className="tech-panel__icon" aria-hidden="true"><WrenchIcon /></span>
         <div className="tech-panel__intro">
-          <h2 className="kt-panel__title" id={`${switchId}-title`}>فني للتركيب والتشغيل</h2>
-          <p className="kt-panel__text">
-            يصل الفني في الموعد الذي تحدده ويساعدك في تجهيز الأدوات واستخدامها.
-            {cart.technicianFee && <> الرسوم: <strong>{formatMoney(cart.technicianFee)}</strong></>}
+          <h2 className="kt-panel__title" id={`${switchId}-title`}>{t("cart:technician.title")}</h2>
+          <p className="kt-panel__text">{t("cart:technician.description")}{cart.technicianFee && <>{" "}{t("cart:technician.fee")}{" "}<strong>{formatMoney(cart.technicianFee)}</strong></>}
           </p>
         </div>
         <button
@@ -85,7 +82,7 @@ export function TechnicianPanel({ cart, firstItemStart }: TechnicianPanelProps) 
           type="button"
           role="switch"
           aria-checked={requested}
-          aria-label="طلب فني"
+          aria-label={t("cart:technician.requestLabel")}
           className="tech-switch"
           disabled={update.isPending}
           onClick={() => toggle(!requested)}
@@ -96,16 +93,16 @@ export function TechnicianPanel({ cart, firstItemStart }: TechnicianPanelProps) 
 
       {requested && (
         <form className="tech-panel__form" onSubmit={save} noValidate>
-          <DateTimePicker label="بداية الزيارة" value={start} onChange={setStart} />
-          <DateTimePicker label="نهاية الزيارة" value={end} min={start} onChange={setEnd} />
+          <DateTimePicker label={t("cart:technician.visitStart")} value={start} onChange={setStart} />
+          <DateTimePicker label={t("cart:technician.visitEnd")} value={end} min={start} onChange={setEnd} />
           <button className="kt-btn kt-btn--outline" type="submit" disabled={update.isPending || saved}>
-            {update.isPending ? "جارٍ الحفظ..." : saved ? "تم حفظ الموعد" : "حفظ الموعد"}
+            {update.isPending ? t("cart:technician.saving") : saved ? t("cart:technician.saved") : t("cart:technician.save")}
           </button>
         </form>
       )}
 
       {(formError || update.isError) && (
-        <p className="kt-alert" role="alert">{formError ?? "تعذر تحديث طلب الفني. حاول مرة أخرى."}</p>
+        <p className="kt-alert" role="alert">{formError ?? t("cart:technician.errors.updateFailed")}</p>
       )}
     </section>
   );

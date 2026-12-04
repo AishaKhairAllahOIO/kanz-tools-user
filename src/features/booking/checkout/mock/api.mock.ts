@@ -1,10 +1,10 @@
-import { API_ERROR_CODES, ApiError } from "../../../../shared/api/axiosError";
+import { API_ERROR_CODES, ApiError } from "@shared/api/ErrorClient";
 import type { CheckoutOrderConfirmation, CheckoutQuote, ConfirmOrderVariables } from "../types/checkout.types";
-import type { CartLineItem } from "../../cart/types/cart.types";
-import { cartApiMock } from "../../cart/mock/api.mock";
-import { mockAddresses } from "../../../profile/mock/data";
-import { mockPayments } from "../../../payments/mock/data";
-import type { Payment } from "../../../payments/types/payment.types";
+import type { CartLineItem } from "@features/booking/cart";
+import { cartApiMock } from "@features/booking/cart";
+import { mockAddresses } from "@features/profile";
+import { mockPayments } from "@features/orders/payments";
+import type { Payment } from "@features/orders/payments";
 import { mockCheckoutQuote } from "./data";
 
 const delay = <T>(value: T): Promise<T> =>

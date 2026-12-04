@@ -2,17 +2,32 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import path from 'node:path'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, 'src'),
+      '@app': path.resolve(__dirname, 'src/app'),
+      '@shared': path.resolve(__dirname, 'src/shared'),
+      '@features': path.resolve(__dirname, 'src/features'),
+      '@assets': path.resolve(__dirname, 'src/assets'),
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined
+          if (/react-dom|[\\/]react[\\/]|scheduler|react-router/.test(id)) return 'vendor-react'
+          if (/@tanstack/.test(id)) return 'vendor-query'
+          if (/i18next/.test(id)) return 'vendor-i18n'
+          if (/zod/.test(id)) return 'vendor-zod'
+          if (/leaflet/.test(id)) return 'vendor-leaflet'
+          return undefined
+        },
+      },
     },
   },
   server: {
-    // The backend allows exactly this origin (CORS_ORIGINS=http://localhost:5173). If the port were
-    // taken, Vite would silently move to 5174 and every API call would fail with a CORS error.
     port: 5173,
     strictPort: true,
   },

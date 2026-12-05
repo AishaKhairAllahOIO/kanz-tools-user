@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { API_ORIGIN } from "@shared/api/media";
+import { API_ORIGIN } from "@shared/media/media.utils";
 
 const blobCache = new Map<string, Promise<string>>();
 

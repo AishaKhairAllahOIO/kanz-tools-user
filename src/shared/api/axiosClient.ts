@@ -8,8 +8,7 @@ import type {
   ApiErrorEnvelope,
   ApiSuccess,
 } from './api.types';
-import { authSessionSchema } from './authSession.schema';
-import { toApiError } from './ErrorClient';
+import { toApiError } from './ApiError';
 
 const configuredBaseURL = import.meta.env.VITE_API_BASE_URL as string | undefined;
 
@@ -72,6 +71,21 @@ export interface AxiosAuthBridge {
   onAuthFailure: () => void;
 }
 
+/** Light runtime check of the refresh response (kept zod-free so the validation library stays out of the first-load bundle). */
+function parseAuthTokens(value: unknown): AuthTokens {
+  const data = value as Partial<Record<keyof AuthTokens, unknown>> | null;
+  if (
+    !data ||
+    typeof data.accessToken !== 'string' ||
+    typeof data.refreshToken !== 'string' ||
+    !Number.isInteger(data.expiresIn) ||
+    !Number.isInteger(data.refreshExpiresIn)
+  ) {
+    throw new Error('Invalid refresh-token response');
+  }
+  return data as AuthTokens;
+}
+
 let bridge: AxiosAuthBridge | null = null;
 
 export function configureAxiosAuth(config: AxiosAuthBridge): void {
@@ -109,7 +123,7 @@ async function requestNewTokens(): Promise<AuthTokens> {
   if (!refreshToken) throw new Error('No refresh token');
 
   const response = await refreshClient.post<ApiSuccess<unknown>>('/auth/refresh-token', { refreshToken });
-  const tokens = authSessionSchema.parse(response.data.data);
+  const tokens = parseAuthTokens(response.data.data);
 
   bridge?.onTokensRefreshed(tokens);
   return tokens;

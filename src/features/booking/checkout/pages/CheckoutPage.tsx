@@ -18,7 +18,7 @@ import { useConfirmCheckoutOrder } from "../hooks/useConfirmCheckoutOrder";
 import { CART_PATHS } from "@features/booking/cart/routes/cart.paths";
 import { PACKAGE_PATHS } from "@features/catalog/packages/routes/packages.paths";
 import { ProductArtwork, useUnitMedia } from "@features/catalog/products";
-import { toApiError } from "@shared/api/ErrorClient";
+import { toApiError } from "@shared/api/ApiError";
 import { describeCheckoutError } from "../utils/checkoutErrors";
 import { createIdempotencyKey } from "@shared/api/AxiosClient";
 import { useQueryClient } from "@tanstack/react-query";

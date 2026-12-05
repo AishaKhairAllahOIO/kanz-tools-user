@@ -13,6 +13,6 @@ export const productDetailsApiReal = {
 
   getUnit: async (unitId: string): Promise<CatalogUnit> => fetchCatalogUnit(unitId),
 };
-import { selectApi } from "@shared/api/selectApi";
+import { selectApi } from "@app/config/selectApi";
 
 export const productDetailsApi = selectApi(productDetailsApiReal, () => import("../mock/productDetails.api.mock").then((m) => m.productDetailsApiMock));

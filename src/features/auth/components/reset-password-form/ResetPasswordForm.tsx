@@ -5,7 +5,7 @@ import { useNavigate } from "react-router";
 import { resetPasswordSchema, type ResetPasswordFormValues } from "@features/auth/schemas/auth.schema";
 import { useResetPassword } from "@features/auth/hooks/useResetPassword";
 import { applyServerErrors, useResetOnEdit } from "@features/auth/utils/authFlow";
-import { toApiError } from "@shared/api/ErrorClient";
+import { toApiError } from "@shared/api/ApiError";
 import { Button } from "@shared/ui/Button";
 import { useSessionStore } from "@features/auth/store/auth.store";
 import { AuthApiError } from "../AuthApiError";

@@ -1,6 +1,6 @@
 import { createElement, type ComponentType } from "react";
 import type { RouteObject } from "react-router";
-import { ProtectedRoute } from "./guard/ProtectedRoute";
+import { ProtectedRoute } from "./guard";
 
 type PageModule<K extends string> = Record<K, ComponentType>;
 

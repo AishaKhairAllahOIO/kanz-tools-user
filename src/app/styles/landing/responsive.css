@@ -314,3 +314,148 @@
   .kt-steps__badge-art { right: -8px; }
   .kt-packages__title { white-space: normal; max-width: 100%; }
 }
+
+/* Footer on phones: brand + contact on top, then each link group as a heading with wrapped "chip" links (compact, 40px tap targets). */
+@media (max-width: 767px) {
+  .kt-footer {
+    margin-top: 48px;
+    padding: 24px var(--kt-gutter, 16px) 16px;
+  }
+
+  .kt-footer__inner {
+    gap: 20px;
+  }
+
+  .kt-footer__columns {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  /* Duplicates the header navigation on phones. */
+  .kt-footer__col--quick {
+    display: none;
+  }
+
+  .kt-footer__col,
+  .kt-footer__col--quick,
+  .kt-footer__col--services {
+    width: 100%;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .kt-footer__heading {
+    margin: 0;
+    font-size: 16px;
+    text-align: start;
+    white-space: normal;
+  }
+
+  .kt-footer__list,
+  .kt-footer__list--help,
+  .kt-footer__list--account,
+  .kt-footer__list--grid,
+  .kt-footer__list--quick {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    height: auto;
+    padding: 0;
+  }
+
+  .kt-footer__item,
+  .kt-footer__item--help,
+  .kt-footer__item--account,
+  .kt-footer__item--grid {
+    width: auto;
+    height: auto;
+    align-self: auto;
+    align-items: flex-start;
+  }
+
+  .kt-footer__item--fixed .kt-footer__link {
+    width: auto;
+  }
+
+  .kt-footer__link,
+  .kt-footer__link--button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid rgba(141, 166, 196, 0.45);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 14px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .kt-footer__link--button {
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .kt-footer__brand {
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(141, 166, 196, 0.35);
+  }
+
+  .kt-footer__brand-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .kt-footer__logo {
+    width: 56px;
+    height: 45px;
+  }
+
+  .kt-footer__tagline {
+    width: auto;
+    padding-top: 0;
+    font-size: 14px;
+    text-align: start;
+  }
+
+  .kt-footer__contact {
+    width: 100%;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .kt-footer__contact-title {
+    font-size: 16px;
+  }
+
+  .kt-footer__contact-list {
+    align-items: center;
+    gap: 0;
+  }
+
+  .kt-footer__contact-row,
+  .kt-footer__contact-row--full,
+  .kt-footer__contact-row--end {
+    justify-content: center;
+  }
+
+  .kt-footer__contact-text {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: 14px;
+    white-space: normal;
+    text-align: center;
+  }
+}

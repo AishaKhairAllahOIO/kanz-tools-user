@@ -25,6 +25,6 @@ export const paymentsApiReal = {
       ),
     )),
 };
-import { selectApi } from "@shared/api/selectApi";
+import { selectApi } from "@app/config/selectApi";
 
 export const paymentsApi = selectApi(paymentsApiReal, () => import("../mock/api.mock").then((m) => m.paymentsApiMock));

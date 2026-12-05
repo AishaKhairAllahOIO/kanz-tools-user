@@ -1,7 +1,6 @@
 import { createElement } from "react";
 import { createBrowserRouter } from "react-router";
-import { MainLayout } from "../layouts/main-layout/MainLayout";
-import { AuthLayout } from "../layouts/auth-layout/AuthLayout";
+import { MainLayout, AuthLayout } from "../layouts";
 import { NotFoundPage } from "@shared/components/NotFoundPage";
 import { authRoutes } from "@features/auth/routes";
 import { landingRoutes } from "@features/landing/routes";
@@ -38,7 +37,7 @@ export const routeTree = createBrowserRouter([
       ...profileRoutes,
       {
         path: "*",
-        element: <NotFoundPage backTo={LANDING_PATHS.home} backLabel="Go to home" />,
+        element: <NotFoundPage backTo={LANDING_PATHS.home} />,
       },
     ],
   },

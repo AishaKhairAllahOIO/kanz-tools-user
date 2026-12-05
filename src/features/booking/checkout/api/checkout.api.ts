@@ -38,6 +38,6 @@ export const checkoutApiReal = {
       ),
     )),
 };
-import { selectApi } from "@shared/api/selectApi";
+import { selectApi } from "@app/config/selectApi";
 
 export const checkoutApi = selectApi(checkoutApiReal, () => import("../mock/api.mock").then((m) => m.checkoutApiMock));

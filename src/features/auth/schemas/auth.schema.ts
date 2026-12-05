@@ -1,7 +1,6 @@
 
 import { z } from "zod";
 import { AUTH_CONSTANTS } from "../types/auth.types";
-import { authSessionSchema } from "@shared/api/authSession.schema";
 
 export { toInternationalPhone } from "@shared/utils/phone";
 
@@ -152,7 +151,12 @@ export const otpIssuanceSchema = z.object({
   resendAvailableIn: z.number().int(),
 }).strict();
 
-export const sessionPairSchema = authSessionSchema;
+export const sessionPairSchema = z.object({
+  accessToken: z.string(),
+  refreshToken: z.string(),
+  expiresIn: z.number().int(),
+  refreshExpiresIn: z.number().int(),
+}).strict();
 
 export const resetGrantSchema = z.object({
   resetToken: z.string(),

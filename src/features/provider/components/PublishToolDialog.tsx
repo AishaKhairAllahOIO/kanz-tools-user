@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { toApiError } from "@shared/api/ErrorClient";
-import { uploadImage, validateImageFile } from "@shared/api/media";
+import { toApiError } from "@shared/api/ApiError";
+import { uploadImage } from "@shared/media/media.api";
+import { validateImageFile } from "@shared/media/media.utils";
 import { toast } from "@shared/hooks/toast.store";
 import { Select } from "@shared/ui/Select";
 import { useCreatePublicationRequest } from "../hooks/useProvider";

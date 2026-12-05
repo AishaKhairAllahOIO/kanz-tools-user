@@ -1,7 +1,8 @@
 import { CATALOG_ENDPOINTS } from "./catalog.endpoints";
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
 import type { ApiSuccess } from "@shared/api/api.types";
-import { mediaUrl, type RawMedia } from "@shared/api/media";
+import { mediaUrl } from "@shared/media/media.utils";
+import type { RawMedia } from "@shared/media/media.types";
 import type { Category } from "@features/catalog/categories/types/category.types";
 import type { Package } from "@features/catalog/packages/types/package.types";
 import type {

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@shared/hooks/toast.store";
-import { toApiError } from "@shared/api/ErrorClient";
+import { toApiError } from "@shared/api/ApiError";
 import { useCreateReview } from "../hooks/useReviews";
 import { RatingInput } from "./RatingStars";
 

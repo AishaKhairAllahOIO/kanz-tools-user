@@ -6,6 +6,6 @@ export const packagesApiReal = {
 
   getById: async (packageId: string): Promise<Package> => fetchPackage(packageId),
 };
-import { selectApi } from "@shared/api/selectApi";
+import { selectApi } from "@app/config/selectApi";
 
 export const packagesApi = selectApi(packagesApiReal, () => import("../mock/api.mock").then((m) => m.packagesApiMock));

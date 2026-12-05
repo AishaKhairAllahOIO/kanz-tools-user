@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
-import { ApiError } from "@shared/api/ErrorClient";
+import { ApiError } from "@shared/api/ApiError";
 
 const queryClient = new QueryClient({
   defaultOptions: {

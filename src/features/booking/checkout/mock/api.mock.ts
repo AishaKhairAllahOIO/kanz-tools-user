@@ -1,4 +1,4 @@
-import { API_ERROR_CODES, ApiError } from "@shared/api/ErrorClient";
+import { API_ERROR_CODES, ApiError } from "@shared/api/ApiError";
 import type { CheckoutOrderConfirmation, CheckoutQuote, ConfirmOrderVariables } from "../types/checkout.types";
 import type { CartLineItem } from "@features/booking/cart/types/cart.types";
 import { cartApiMock } from "@features/booking/cart/mock/api.mock";

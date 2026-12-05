@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchPrivateImage } from "../api/media";
+import { fetchPrivateImage } from "../media/media.api";
 
 interface AuthImageProps {
   mediaId?: string;

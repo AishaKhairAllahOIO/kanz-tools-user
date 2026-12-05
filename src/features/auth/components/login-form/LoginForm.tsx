@@ -11,7 +11,7 @@ import {
 import { useLogin } from "@features/auth/hooks/useLogin";
 import { authApi } from "@features/auth/api/auth.api";
 import { applyServerErrors, goToOtp, useResetOnEdit } from "@features/auth/utils/authFlow";
-import { toApiError } from "@shared/api/ErrorClient";
+import { toApiError } from "@shared/api/ApiError";
 import { Button } from "@shared/ui/Button";
 import { AuthApiError } from "../AuthApiError";
 import { AuthPasswordInput } from "../AuthPasswordInput";

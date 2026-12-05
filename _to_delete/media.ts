@@ -1,5 +1,5 @@
-import { axiosClient, unwrap } from "./AxiosClient";
-import type { ApiSuccess } from "./api.types";
+import { axiosClient, unwrap } from "@shared/api/AxiosClient";
+import type { ApiSuccess } from "@shared/api/api.types";
 import { t } from "@shared/i18n";
 
 export const API_ORIGIN = new URL(import.meta.env.VITE_API_BASE_URL as string).origin;

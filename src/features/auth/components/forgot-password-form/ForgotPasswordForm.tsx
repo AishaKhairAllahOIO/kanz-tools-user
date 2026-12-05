@@ -8,7 +8,7 @@ import {
 } from "@features/auth/schemas/auth.schema";
 import { useForgotPassword } from "@features/auth/hooks/useForgotPassword";
 import { applyServerErrors, useResetOnEdit } from "@features/auth/utils/authFlow";
-import { toApiError } from "@shared/api/ErrorClient";
+import { toApiError } from "@shared/api/ApiError";
 import { AuthApiError } from "../AuthApiError";
 import { AuthPhoneInput } from "../AuthPhoneInput";
 import { Button } from "@shared/ui/Button";

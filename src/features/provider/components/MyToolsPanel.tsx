@@ -7,7 +7,7 @@ import { formatMoney } from "@shared/utils/formatCurrency";
 import { AuthImage } from "@shared/ui/AuthImage";
 import { LazyConfirmDialog } from "@shared/ui/LazyConfirmDialog";
 import { toast } from "@shared/hooks/toast.store";
-import { toApiError } from "@shared/api/ErrorClient";
+import { toApiError } from "@shared/api/ApiError";
 import { useMyUnits, useOwnerEarnings, usePublicationRequests, useRetireUnit } from "../hooks/useProvider";
 import type { OwnUnit, PublicationRequest } from "../types/provider.types";
 import { PublishToolDialog } from "./PublishToolDialog";

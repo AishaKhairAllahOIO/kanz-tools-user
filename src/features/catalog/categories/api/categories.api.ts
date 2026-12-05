@@ -12,7 +12,7 @@ export const categoriesApiReal = {
     return category;
   },
 };
-import { selectApi } from "@shared/api/selectApi";
+import { selectApi } from "@app/config/selectApi";
 import { t } from "@shared/i18n";
 
 export const categoriesApi = selectApi(categoriesApiReal, () => import("../mock/api.mock").then((m) => m.categoriesApiMock));

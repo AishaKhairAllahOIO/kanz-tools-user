@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { toApiError } from "@shared/api/ErrorClient";
+import { toApiError } from "@shared/api/ApiError";
 
 interface AuthApiErrorProps {
   error: unknown;

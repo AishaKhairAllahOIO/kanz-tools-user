@@ -1,5 +1,5 @@
 import { placeholderPeriod, useCartPeriodStore } from "../utils/cartPeriod.store";
-import { toApiError } from "@shared/api/ErrorClient";
+import { toApiError } from "@shared/api/ApiError";
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
 import type { ApiSuccess } from "@shared/api/api.types";
 import { fetchCatalogUnits, fetchPackage } from "@features/catalog/api/catalog.api";
@@ -174,7 +174,7 @@ export const cartApiReal = {
     await axiosClient.delete(CART_ENDPOINTS.ITEM(itemId));
   },
 };
-import { selectApi } from "@shared/api/selectApi";
+import { selectApi } from "@app/config/selectApi";
 import { t } from "@shared/i18n";
 
 export const cartApi = selectApi(cartApiReal, () => import("../mock/api.mock").then((m) => m.cartApiMock));

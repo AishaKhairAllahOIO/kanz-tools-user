@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import type { NavigateFunction } from "react-router";
 import type { FieldValues, Path, UseFormSetError, UseFormWatch } from "react-hook-form";
-import { getFieldErrors, type ApiError } from "@shared/api/ErrorClient";
+import { getFieldErrors, type ApiError } from "@shared/api/ApiError";
 import { AUTH_PATHS } from "../routes/auth.paths";
 import { AUTH_CONSTANTS, type OtpPurpose } from "../types/auth.types";
 

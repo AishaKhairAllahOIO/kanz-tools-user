@@ -1,17 +1,19 @@
+import { useTranslation } from "react-i18next";
 import { PlaceholderPage } from "./PlaceholderPage";
 
 interface NotFoundPageProps {
   backTo: string;
-  backLabel: string;
+  backLabel?: string;
 }
 
 export function NotFoundPage({ backTo, backLabel }: NotFoundPageProps) {
+  const { t } = useTranslation();
   return (
     <PlaceholderPage
-      title="Page not found"
-      description="The page you requested does not exist. Return to the customer home page."
+      title={t("layout:notFound.title")}
+      description={t("layout:notFound.description")}
       backTo={backTo}
-      backLabel={backLabel}
+      backLabel={backLabel ?? t("layout:notFound.back")}
     />
   );
 }

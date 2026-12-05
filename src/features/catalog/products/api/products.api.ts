@@ -15,6 +15,6 @@ export const productsApiReal = {
       : products;
   },
 };
-import { selectApi } from "@shared/api/selectApi";
+import { selectApi } from "@app/config/selectApi";
 
 export const productsApi = selectApi(productsApiReal, () => import("../mock/products.api.mock").then((m) => m.productsApiMock));

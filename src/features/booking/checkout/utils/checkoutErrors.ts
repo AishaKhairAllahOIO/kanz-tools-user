@@ -1,4 +1,4 @@
-import { toApiError } from "@shared/api/ErrorClient";
+import { toApiError } from "@shared/api/ApiError";
 import { t } from "@shared/i18n";
 
 const MESSAGES: Record<string, string> = {

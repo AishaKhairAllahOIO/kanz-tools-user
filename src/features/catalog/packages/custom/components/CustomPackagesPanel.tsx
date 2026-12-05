@@ -6,7 +6,7 @@ import { StatePanel } from "@shared/components/StatePanel";
 import { BoxIcon, PlusIcon } from "@shared/components/icons";
 import { LazyConfirmDialog } from "@shared/ui/LazyConfirmDialog";
 import { toast } from "@shared/hooks/toast.store";
-import { toApiError } from "@shared/api/ErrorClient";
+import { toApiError } from "@shared/api/ApiError";
 import { useAddCartLine } from "@features/booking/cart";
 import { ProductCard } from "@features/catalog/components/ProductCard";
 import { usePackageToolInfo } from "@features/catalog/packages/hooks/usePackageToolInfo";

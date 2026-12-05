@@ -1,4 +1,4 @@
-import { API_ERROR_CODES, ApiError } from "@shared/api/ErrorClient";
+import { API_ERROR_CODES, ApiError } from "@shared/api/ApiError";
 import type { OnlineMockPaymentConfirmation } from "../types/payment.types";
 import { mockPayments } from "./data";
 

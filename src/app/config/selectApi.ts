@@ -1,4 +1,4 @@
-import { USE_MOCK } from "@app/config/app.config";
+import { USE_MOCK } from "./app.config";
 
 type AnyFn = (...args: unknown[]) => unknown;
 

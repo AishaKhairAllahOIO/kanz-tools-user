@@ -10,7 +10,7 @@ import {
 } from "@features/auth/schemas/auth.schema";
 import { useRegister } from "@features/auth/hooks/useRegister";
 import { applyServerErrors, goToOtp, useResetOnEdit } from "@features/auth/utils/authFlow";
-import { toApiError } from "@shared/api/ErrorClient";
+import { toApiError } from "@shared/api/ApiError";
 import { Input } from "@shared/ui/Input";
 import { Button } from "@shared/ui/Button";
 import { AuthApiError } from "../AuthApiError";

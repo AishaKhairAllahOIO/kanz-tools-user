@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { removePushToken } from "@features/notifications/push/pushClient";
-import { authApi } from "../api/auth.api";
 import { useSessionStore } from "../store/auth.store";
 
 export function useLogout() {
@@ -14,6 +13,8 @@ export function useLogout() {
       }
 
       await removePushToken();
+      // Loaded on demand so zod (pulled in by the auth schemas) stays out of the first-load bundle.
+      const { authApi } = await import("../api/auth.api");
       return authApi.logout({ refreshToken });
     },
     onSettled: () => {

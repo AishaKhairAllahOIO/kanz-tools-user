@@ -1,31 +1,12 @@
-import { createElement } from "react";
 import type { RouteObject } from "react-router";
-import { LoginPage } from "../pages/LoginPage";
-import { RegisterPage } from "../pages/RegisterPage";
-import { VerifyOtpPage } from "../pages/VerifyOtpPage";
-import { ForgotPasswordPage } from "../pages/ForgotPasswordPage";
-import { ResetPasswordPage } from "../pages/ResetPasswordPage";
+import { lazyPage } from "@app/router/lazyRoute";
 import { AUTH_PATHS } from "./auth.paths";
 
+// Each auth page is its own chunk so the form schemas (zod) are not part of the first-load bundle.
 export const authRoutes: RouteObject[] = [
-  {
-    path: AUTH_PATHS.login,
-    element: createElement(LoginPage),
-  },
-  {
-    path: AUTH_PATHS.register,
-    element: createElement(RegisterPage),
-  },
-  {
-    path: AUTH_PATHS.verifyOtp,
-    element: createElement(VerifyOtpPage),
-  },
-  {
-    path: AUTH_PATHS.forgotPassword,
-    element: createElement(ForgotPasswordPage),
-  },
-  {
-    path: AUTH_PATHS.resetPassword,
-    element: createElement(ResetPasswordPage),
-  },
+  { path: AUTH_PATHS.login, ...lazyPage(() => import("../pages/LoginPage"), "LoginPage") },
+  { path: AUTH_PATHS.register, ...lazyPage(() => import("../pages/RegisterPage"), "RegisterPage") },
+  { path: AUTH_PATHS.verifyOtp, ...lazyPage(() => import("../pages/VerifyOtpPage"), "VerifyOtpPage") },
+  { path: AUTH_PATHS.forgotPassword, ...lazyPage(() => import("../pages/ForgotPasswordPage"), "ForgotPasswordPage") },
+  { path: AUTH_PATHS.resetPassword, ...lazyPage(() => import("../pages/ResetPasswordPage"), "ResetPasswordPage") },
 ];

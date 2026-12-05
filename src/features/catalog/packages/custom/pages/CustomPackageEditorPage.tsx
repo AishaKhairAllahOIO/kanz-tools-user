@@ -6,7 +6,7 @@ import { BackButton } from "@shared/components/FeaturePage";
 import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { RetryState } from "@shared/components/RetryState";
 import { SearchIcon } from "@shared/components/icons";
-import { toApiError } from "@shared/api/ErrorClient";
+import { toApiError } from "@shared/api/ApiError";
 import { toast } from "@shared/hooks/toast.store";
 import { formatMoney } from "@shared/utils/formatCurrency";
 import { PROFILE_PATHS } from "@features/profile/routes/profile.paths";

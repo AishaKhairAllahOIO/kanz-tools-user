@@ -8,7 +8,7 @@ import { AUTH_CONSTANTS, type OtpPurpose } from "@features/auth/types/auth.types
 import { useVerifyOtp } from "@features/auth/hooks/useVerifyOtp";
 import { useVerifyResetOtp } from "@features/auth/hooks/useVerifyResetOtp";
 import { useResendOtp } from "@features/auth/hooks/useResendOtp";
-import { toApiError } from "@shared/api/ErrorClient";
+import { toApiError } from "@shared/api/ApiError";
 import { OtpInput } from "./OtpInput";
 import { AuthApiError } from "../AuthApiError";
 import { Button } from "@shared/ui/Button";

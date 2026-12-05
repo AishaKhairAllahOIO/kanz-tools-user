@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 1441px;
+  width: calc(var(--kt-content-width) + 256px);
   margin-top: 80px;
   padding: 16px 128px;
 }

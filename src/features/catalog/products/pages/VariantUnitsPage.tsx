@@ -22,7 +22,7 @@ export function VariantUnitsPage() {
       title={first?.variant?.name ?? t("catalog:variants.title")}
       description={t("catalog:variants.subtitle")}
     >
-      {unitsQuery.isPending && <PageSkeleton label={t("catalog:variants.loading")} layout="grid" count={3} />}
+      {unitsQuery.isPending && <PageSkeleton label={t("catalog:variants.loading")} shape="cards" count={3} />}
 
       {unitsQuery.isError && (
         <StatePanel

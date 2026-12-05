@@ -7,6 +7,8 @@ import { CART_PATHS } from "@features/booking/cart/routes/cart.paths";
 import { NOTIFICATIONS_PATHS } from "@features/notifications/routes/notifications.paths";
 import { LANDING_SECTIONS, scrollToSection, useActiveLandingSection } from "./sectionScroll";
 import { PROFILE_PATHS } from "@features/profile/routes/profile.paths";
+import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
+import { PACKAGE_PATHS } from "@features/catalog/packages/routes/packages.paths";
 import { CartBadge } from "@features/booking/cart";
 import { NotificationsBadge } from "@features/notifications/components/NotificationsBadge";
 import userIcon from "@assets/header/header-user.svg";
@@ -69,6 +71,14 @@ export function AppHeader() {
     window.history.replaceState(null, "", `/#${LANDING_SECTIONS[section]}`);
   }
 
+  function getNavTarget(section: keyof typeof LANDING_SECTIONS) {
+    if (!isLandingPage) {
+      if (section === "catalog") return PRODUCT_PATHS.list;
+      if (section === "packages") return PACKAGE_PATHS.list;
+    }
+    return { pathname: LANDING_PATHS.home, hash: `#${LANDING_SECTIONS[section]}` };
+  }
+
   return (
     <header className="kt-scope kt-header">
       <div className="kt-header__inner">
@@ -117,7 +127,7 @@ export function AppHeader() {
                   key={section}
                   className={`kt-header__nav-item${isCurrent ? " kt-header__nav-item--current" : ""}`}
                   aria-current={isCurrent ? "location" : undefined}
-                  to={{ pathname: LANDING_PATHS.home, hash: `#${LANDING_SECTIONS[section]}` }}
+                  to={getNavTarget(section)}
                   onClick={(event) => goToSection(event, section)}
                 >
                   <span className="kt-header__nav-label" dir="auto">

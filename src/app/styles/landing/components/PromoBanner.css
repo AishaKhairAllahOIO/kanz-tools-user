@@ -6,13 +6,13 @@
 }
 
 .kt-banner--rent {
-  width: 1183px;
+  width: var(--kt-content-width);
   margin-top: 39px;
   aspect-ratio: 1183 / 267;
 }
 
 .kt-banner--tools {
-  width: 1185px;
+  width: var(--kt-content-width);
   aspect-ratio: 1185 / 375;
 }
 

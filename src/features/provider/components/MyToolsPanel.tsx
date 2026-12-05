@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { StatePanel } from "@shared/components/StatePanel";
-import { PlusIcon, WrenchIcon } from "@shared/components/icons";
+import { ChevronDownIcon, PlusIcon, WrenchIcon } from "@shared/components/icons";
 import { formatMoney } from "@shared/utils/formatCurrency";
 import { AuthImage } from "@shared/ui/AuthImage";
 import { LazyConfirmDialog } from "@shared/ui/LazyConfirmDialog";
@@ -103,6 +103,32 @@ function ToolCard({ mediaId, name, price, stage, reason, viewTo, actions }: Card
   );
 }
 
+interface FoldProps {
+  title: string;
+  hint?: string;
+  count?: number;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}
+
+/** A section whose body can be folded so long lists don't push the rest of the page out of reach. */
+function FoldSection({ title, hint, count, defaultOpen = true, children }: FoldProps) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section className={`tools-section tools-fold${open ? " is-open" : ""}`} aria-label={title}>
+      <button type="button" className="tools-fold__head" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+        <span className="tools-fold__titles">
+          <h3 className="tools-section__title">{title}</h3>
+          {hint && <span className="tools-section__hint">{hint}</span>}
+        </span>
+        {count !== undefined && <span className="tools-fold__count">{count}</span>}
+        <ChevronDownIcon width={20} height={20} className="tools-fold__chevron" aria-hidden="true" />
+      </button>
+      {open && <div className="tools-fold__body">{children}</div>}
+    </section>
+  );
+}
+
 export function MyToolsPanel() {
   const { t } = useTranslation();
   const units = useMyUnits();
@@ -114,7 +140,7 @@ export function MyToolsPanel() {
   const [retiring, setRetiring] = useState<OwnUnit | null>(null);
   const retire = useRetireUnit();
 
-  if (units.isPending || requests.isPending) return <PageSkeleton label={t("provider:panel.loading")} count={2} />;
+  if (units.isPending || requests.isPending) return <PageSkeleton label={t("provider:panel.loading")} count={2} shape="tools" />;
   if (units.isError || requests.isError) {
     return (
       <StatePanel
@@ -149,15 +175,20 @@ export function MyToolsPanel() {
 
   return (
     <div className="tools-panel">
+      <button type="button" className="addr-add-tile tools-add-tile" onClick={() => setPublishing(true)}>
+        <span className="addr-add-tile__plus" aria-hidden="true"><PlusIcon width={24} height={24} /></span>
+        {t("provider:panel.addTool")}
+        <span className="tools-add-tile__hint">{t("provider:panel.intro")}</span>
+      </button>
+
       {totals && (
-        <section className="tools-section" aria-label={t("provider:panel.earningsTitle")}>
-          <h3 className="tools-section__title">{t("provider:panel.earningsTitle")}</h3>
+        <FoldSection title={t("provider:panel.earningsTitle")}>
           <dl className="tools-earnings">
             <div><dt>{t("provider:panel.pending")}</dt><dd>{formatMoney(totals.pending)}</dd><small>{t("provider:panel.pendingHint")}</small></div>
             <div><dt>{t("provider:panel.approved")}</dt><dd>{formatMoney(totals.approved)}</dd><small>{t("provider:panel.approvedHint")}</small></div>
             <div><dt>{t("provider:panel.paidOut")}</dt><dd>{formatMoney(totals.paid)}</dd><small>{t("provider:panel.paidOutHint")}</small></div>
           </dl>
-        </section>
+        </FoldSection>
       )}
 
       {empty && (
@@ -169,11 +200,7 @@ export function MyToolsPanel() {
       )}
 
       {openRequests.length > 0 && (
-        <section className="tools-section" aria-label={t("provider:panel.inProgress")}>
-          <div className="tools-section__head">
-            <h3 className="tools-section__title">{t("provider:panel.inProgress")}</h3>
-            <span className="tools-section__hint">{t("provider:panel.inProgressHint")}</span>
-          </div>
+        <FoldSection title={t("provider:panel.inProgress")} hint={t("provider:panel.inProgressHint")} count={openRequests.length}>
           <ul className="tools-list">
             {openRequests.map((request) => (
               <ToolCard
@@ -186,15 +213,11 @@ export function MyToolsPanel() {
               />
             ))}
           </ul>
-        </section>
+        </FoldSection>
       )}
 
       {units.data.length > 0 && (
-        <section className="tools-section" aria-label={t("provider:panel.liveTools")}>
-          <div className="tools-section__head">
-            <h3 className="tools-section__title">{t("provider:panel.liveTools")}</h3>
-            <span className="tools-section__hint">{t("provider:panel.liveToolsHint")}</span>
-          </div>
+        <FoldSection title={t("provider:panel.liveTools")} hint={t("provider:panel.liveToolsHint")} count={units.data.length}>
           <ul className="tools-list">
             {units.data.map((unit) => (
               <ToolCard
@@ -211,14 +234,9 @@ export function MyToolsPanel() {
               />
             ))}
           </ul>
-        </section>
+        </FoldSection>
       )}
 
-      <button type="button" className="addr-add-tile tools-add-tile" onClick={() => setPublishing(true)}>
-        <span className="addr-add-tile__plus" aria-hidden="true"><PlusIcon width={24} height={24} /></span>
-        {t("provider:panel.addTool")}
-        <span className="tools-add-tile__hint">{t("provider:panel.intro")}</span>
-      </button>
 
       <PublishToolDialog open={publishing} onClose={() => setPublishing(false)} />
       <EditToolDialog unit={editing} onClose={() => setEditing(null)} />

@@ -18,7 +18,7 @@ export function ProductDetailsPage() {
       title={product?.name ?? t("catalog:product.details")}
       description={product?.description ?? undefined}
     >
-      {productQuery.isPending && <PageSkeleton label={t("catalog:product.loading")} count={2} />}
+      {productQuery.isPending && <PageSkeleton label={t("catalog:product.loading")} shape="details" />}
 
       {productQuery.isError && (
         <StatePanel

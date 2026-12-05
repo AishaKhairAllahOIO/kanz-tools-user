@@ -1,3 +1,4 @@
+import { CATALOG_ENDPOINTS } from "./catalog.endpoints";
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
 import type { ApiSuccess } from "@shared/api/api.types";
 import { mediaUrl, type RawMedia } from "@shared/api/media";
@@ -125,7 +126,7 @@ let unitsCache: { at: number; promise: Promise<CatalogUnit[]> } | null = null;
 export function fetchCatalogUnits(): Promise<CatalogUnit[]> {
   const now = Date.now();
   if (unitsCache && now - unitsCache.at < 15_000) return unitsCache.promise;
-  const promise = fetchAllPages<RawUnit>("/units").then((units) => units.map(mapUnit));
+  const promise = fetchAllPages<RawUnit>(CATALOG_ENDPOINTS.units).then((units) => units.map(mapUnit));
   unitsCache = { at: now, promise };
   promise.catch(() => {
     if (unitsCache?.promise === promise) unitsCache = null;
@@ -135,12 +136,12 @@ export function fetchCatalogUnits(): Promise<CatalogUnit[]> {
 
 export async function fetchCatalogUnitsPreview(limit: number): Promise<CatalogUnit[]> {
   if (unitsCache && Date.now() - unitsCache.at < 15_000) return (await unitsCache.promise).slice(0, limit);
-  const response = await axiosClient.get<ApiSuccess<CursorPage<RawUnit>>>("/units", { params: { pageSize: limit } });
+  const response = await axiosClient.get<ApiSuccess<CursorPage<RawUnit>>>(CATALOG_ENDPOINTS.units, { params: { pageSize: limit } });
   return unwrap(response).items.slice(0, limit).map(mapUnit);
 }
 
 export async function fetchCatalogUnit(unitId: string): Promise<CatalogUnit> {
-  return mapUnit(unwrap(await axiosClient.get<ApiSuccess<RawUnit>>(`/units/${unitId}`)));
+  return mapUnit(unwrap(await axiosClient.get<ApiSuccess<RawUnit>>(CATALOG_ENDPOINTS.unit(unitId))));
 }
 
 export function mapPackage(raw: RawPackage): Package {
@@ -159,11 +160,11 @@ export function mapPackage(raw: RawPackage): Package {
 }
 
 export async function fetchPackages(): Promise<Package[]> {
-  return (await fetchAllPages<RawPackage>("/packages")).map(mapPackage);
+  return (await fetchAllPages<RawPackage>(CATALOG_ENDPOINTS.packages)).map(mapPackage);
 }
 
 export async function fetchPackage(packageId: string): Promise<Package> {
-  return mapPackage(unwrap(await axiosClient.get<ApiSuccess<RawPackage>>(`/packages/${packageId}`)));
+  return mapPackage(unwrap(await axiosClient.get<ApiSuccess<RawPackage>>(CATALOG_ENDPOINTS.package(packageId))));
 }
 
 export function unitsToProducts(units: CatalogUnit[]): Product[] {

@@ -81,7 +81,7 @@ export function AddressesPanel() {
 
   return (
     <div className="addr-panel">
-      {query.isPending && <PageSkeleton label={t("profile:address.panel.loading")} count={2} />}
+      {query.isPending && <PageSkeleton label={t("profile:address.panel.loading")} count={2} shape="addresses" />}
       {query.isError && (
         <StatePanel
           variant="error"

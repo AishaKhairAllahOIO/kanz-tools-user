@@ -2,6 +2,7 @@ import type { DragEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "@shared/hooks/toast.store";
 import { useCartDragStore } from "@features/booking/cart/store/cartDrag.store";
+import { useTouchCartDrag } from "@features/booking/cart/hooks/useTouchCartDrag";
 import { CARD_LABELS } from "@features/landing";
 import { FavoriteButton, type FavoriteTarget } from "@features/favorites/components/FavoriteButton";
 import { BoxIcon, WrenchIcon } from "@shared/components/icons";
@@ -78,6 +79,7 @@ export function ProductCard({ variant, card }: ProductCardProps) {
   const canDrag = Boolean(card.onDropAdd);
   const photo = useMediaSrc(image);
   const [articleRef, nearViewport] = useInView<HTMLElement>();
+  useTouchCartDrag(articleRef, { onDrop: card.onDropAdd, label: card.name });
   const live = useCombinedRating(card.ratingUnitIds ?? [], nearViewport);
   const rating = live ? formatRating(live.average) : card.rating;
   const ratingValue = live?.average ?? card.ratingValue ?? DEFAULT_RATING_STARS;

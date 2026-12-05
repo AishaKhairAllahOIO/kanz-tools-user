@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { t as translate } from "@shared/i18n";
 
@@ -31,6 +31,26 @@ export default function ConfirmDialog({
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const hideTimer = useRef<number | undefined>(undefined);
+  const [more, setMore] = useState(false);
+  const [scrolling, setScrolling] = useState(false);
+
+  const measure = useCallback(() => {
+    const el = scrollRef.current;
+    if (el) setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const frame = requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", measure);
+      window.clearTimeout(hideTimer.current);
+    };
+  }, [open, measure, children]);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -53,24 +73,39 @@ export default function ConfirmDialog({
         if (event.target === ref.current && !loading) onCancel();
       }}
     >
-      <div className="kt-dialog__body">
+      <header className="kt-dialog__head">
         <h2 id={titleId} className="kt-dialog__title">{title}</h2>
-        {description && <p id={descId} className="kt-dialog__text">{description}</p>}
-        {children}
-        <div className="kt-dialog__actions">
-          <button
-            type="button"
-            className={tone === "danger" ? "kt-btn kt-btn--danger" : "kt-btn"}
-            onClick={onConfirm}
-            disabled={loading}
-            aria-busy={loading}
-          >
-            {loading ? t("common:running") : confirmLabel}
-          </button>
-          <button type="button" className="kt-btn kt-btn--outline" onClick={onCancel} disabled={loading}>
-            {cancelLabel}
-          </button>
+        <button type="button" className="kt-dialog__close" aria-label={t("common:cancel")} onClick={onCancel} disabled={loading}>✕</button>
+      </header>
+      <div className="kt-dialog__frame">
+        <div
+          ref={scrollRef}
+          className={`kt-dialog__body${scrolling ? " is-scrolling" : ""}`}
+          onScroll={() => {
+            measure();
+            setScrolling(true);
+            window.clearTimeout(hideTimer.current);
+            hideTimer.current = window.setTimeout(() => setScrolling(false), 900);
+          }}
+        >
+          {description && <p id={descId} className="kt-dialog__text">{description}</p>}
+          {children}
         </div>
+        <div className={`kt-dialog__fade${more ? " is-visible" : ""}`} aria-hidden="true" />
+      </div>
+      <div className="kt-dialog__actions">
+        <button type="button" className="kt-btn kt-btn--outline" onClick={onCancel} disabled={loading}>
+          {cancelLabel}
+        </button>
+        <button
+          type="button"
+          className={tone === "danger" ? "kt-btn kt-btn--danger" : "kt-btn"}
+          onClick={onConfirm}
+          disabled={loading}
+          aria-busy={loading}
+        >
+          {loading ? t("common:running") : confirmLabel}
+        </button>
       </div>
     </dialog>
   );

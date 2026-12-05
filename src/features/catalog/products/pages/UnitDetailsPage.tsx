@@ -41,7 +41,7 @@ export function UnitDetailsPage() {
         <BackButton fallback={PRODUCT_PATHS.list} />
       </div>
 
-      {unitQuery.isPending && <PageSkeleton label={t("catalog:unit.loading")} count={2} />}
+      {unitQuery.isPending && <PageSkeleton label={t("catalog:unit.loading")} shape="details" />}
 
       {unitQuery.isError && (
         <StatePanel

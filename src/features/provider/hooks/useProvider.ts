@@ -1,12 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { providerKeys } from "../api/provider.keys";
 import { providerApi } from "../api/provider.api";
 import type { ConditionGrade, CreatePublicationInput } from "../types/provider.types";
-
-export const providerKeys = {
-  requests: ["provider", "publication-requests"] as const,
-  earnings: ["provider", "earnings"] as const,
-  units: ["provider", "units"] as const,
-};
 
 export const usePublicationRequests = () =>
   useQuery({ queryKey: providerKeys.requests, queryFn: providerApi.listRequests });

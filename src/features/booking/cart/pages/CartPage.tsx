@@ -59,7 +59,7 @@ export function CartPage() {
       title={t("cart:page.title")}
       description={t("cart:page.subtitle")}
     >
-      {cartQuery.isPending && <PageSkeleton label={t("cart:page.loading")} count={2} />}
+      {cartQuery.isPending && <PageSkeleton label={t("cart:page.loading")} count={2} shape="cart" />}
 
       {cartQuery.isError && (
         <StatePanel

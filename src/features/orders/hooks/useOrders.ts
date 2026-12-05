@@ -1,14 +1,9 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { USE_MOCK } from "@app/config/app.config";
+import { ordersKeys } from "../api/orders.keys";
 import { ordersApi } from "../api/orders.api";
 import { isOrderFinished } from "../utils/orderStatus";
 import type { OrderPage, OrderStatus } from "../types/order.types";
-
-export const ordersKeys = {
-  all: ["orders"] as const,
-  list: (status?: OrderStatus) => ["orders", "list", status ?? "all"] as const,
-  detail: (orderId: string) => ["orders", "detail", orderId] as const,
-};
 
 export function useOrders(status?: OrderStatus) {
   return useInfiniteQuery({

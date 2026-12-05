@@ -3,7 +3,7 @@ import { FeaturePage } from "@shared/components/FeaturePage";
 import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
 import { useProducts } from "@features/catalog/products";
 import { useCategory } from "../hooks/useCategory";
-import { LoadingState } from "@shared/components/LoadingState";
+import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { RetryState } from "@shared/components/RetryState";
 import { useTranslation } from "react-i18next";
 
@@ -23,11 +23,11 @@ export function CategoryPage() {
       title={category?.name ?? t("catalog:category.fallbackTitle")}
       description={category?.description ?? t("catalog:category.subtitle")}
     >
-      {categoryQuery.isPending && <LoadingState label={t("catalog:category.loading")} />}
+      {categoryQuery.isPending && <PageSkeleton label={t("catalog:category.loading")} shape="cards" count={6} />}
       {categoryQuery.isError && (
         <RetryState message={t("catalog:category.loadFailed")} onRetry={() => void categoryQuery.refetch()} />
       )}
-      {category && productsQuery.isPending && <LoadingState label={t("catalog:category.productsLoading")} />}
+      {category && productsQuery.isPending && <PageSkeleton label={t("catalog:category.productsLoading")} shape="cards" count={6} />}
       {category && productsQuery.isError && (
         <RetryState message={t("catalog:category.productsLoadFailed")} onRetry={() => void productsQuery.refetch()} />
       )}

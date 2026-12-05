@@ -1,3 +1,4 @@
+import { NOTIFICATIONS_ENDPOINTS } from "../api/notifications.endpoints";
 import { axiosClient } from "@shared/api/AxiosClient";
 
 const env = import.meta.env;
@@ -43,7 +44,7 @@ export async function syncPushToken(): Promise<void> {
     serviceWorkerRegistration: registration,
   });
   if (!token) return;
-  await axiosClient.post("/notifications/device-tokens", { token });
+  await axiosClient.post(NOTIFICATIONS_ENDPOINTS.deviceTokens, { token });
   try {
     localStorage.setItem(TOKEN_KEY, token);
   } catch {
@@ -53,7 +54,7 @@ export async function syncPushToken(): Promise<void> {
 
 /** Unregisters this browser's token for the signed-in user (call before logging out, while the session is still valid). */
 export async function removePushToken(): Promise<void> {
-  let token: string | null = null;
+  let token: string | null;
   try {
     token = localStorage.getItem(TOKEN_KEY);
   } catch {
@@ -61,7 +62,7 @@ export async function removePushToken(): Promise<void> {
   }
   if (!token) return;
   try {
-    await axiosClient.delete("/notifications/device-tokens", { data: { token } });
+    await axiosClient.delete(NOTIFICATIONS_ENDPOINTS.deviceTokens, { data: { token } });
   } catch {
     /* best effort: logging out must never fail because of this */
   }

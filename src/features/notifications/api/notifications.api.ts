@@ -1,32 +1,17 @@
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
 import type { ApiSuccess } from "@shared/api/api.types";
-
-export interface AppNotification {
-  id: string;
-  title: string;
-  body: string | null;
-  notificationType: string | null;
-  referenceType: string | null;
-  referenceId: string | null;
-  isRead: boolean;
-  createdAt: string;
-}
-
-export interface NotificationsPage {
-  items: AppNotification[];
-  nextCursor: string | null;
-  unreadCount: number;
-}
+import { NOTIFICATIONS_ENDPOINTS } from "./notifications.endpoints";
+import type { NotificationsPage } from "../types/notifications.types";
 
 export const notificationsApi = {
   list: async (cursor?: string | null): Promise<NotificationsPage> =>
-    unwrap(await axiosClient.get<ApiSuccess<NotificationsPage>>("/notifications", { params: { pageSize: 20, ...(cursor ? { cursor } : {}) } })),
+    unwrap(await axiosClient.get<ApiSuccess<NotificationsPage>>(NOTIFICATIONS_ENDPOINTS.list, { params: { pageSize: 20, ...(cursor ? { cursor } : {}) } })),
   unreadCount: async (): Promise<number> =>
-    unwrap(await axiosClient.get<ApiSuccess<NotificationsPage>>("/notifications", { params: { pageSize: 1 } })).unreadCount,
+    unwrap(await axiosClient.get<ApiSuccess<NotificationsPage>>(NOTIFICATIONS_ENDPOINTS.list, { params: { pageSize: 1 } })).unreadCount,
   markRead: async (id: string): Promise<void> => {
-    await axiosClient.patch(`/notifications/${id}/read`);
+    await axiosClient.patch(NOTIFICATIONS_ENDPOINTS.read(id));
   },
   markAllRead: async (): Promise<void> => {
-    await axiosClient.patch("/notifications/read-all");
+    await axiosClient.patch(NOTIFICATIONS_ENDPOINTS.readAll);
   },
 };

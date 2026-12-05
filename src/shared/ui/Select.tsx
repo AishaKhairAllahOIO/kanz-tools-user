@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { t } from "@shared/i18n";
 
 export interface SelectOption {
@@ -6,6 +6,8 @@ export interface SelectOption {
   label: string;
   description?: string;
   disabled?: boolean;
+  /** Optional group heading shown above the first option of each group. */
+  group?: string;
 }
 
 interface Props {
@@ -105,8 +107,9 @@ export function Select({ label, value, options, onChange, placeholder = t("commo
       {open && (
         <div className="kt-select__list" id={`${id}-list`} role="listbox" aria-label={label} ref={listRef}>
           {options.map((option, index) => (
+            <Fragment key={option.value}>
+              {option.group && option.group !== options[index - 1]?.group && <div className="kt-select__group" role="presentation">{option.group}</div>}
             <div
-              key={option.value}
               role="option"
               data-index={index}
               aria-selected={option.value === value}
@@ -118,6 +121,7 @@ export function Select({ label, value, options, onChange, placeholder = t("commo
               <span>{option.label}</span>
               {option.description && <small>{option.description}</small>}
             </div>
+            </Fragment>
           ))}
         </div>
       )}

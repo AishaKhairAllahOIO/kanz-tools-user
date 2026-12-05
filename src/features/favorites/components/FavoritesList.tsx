@@ -10,6 +10,8 @@ import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths"
 import { useCatalogUnits } from "@features/catalog/products";
 import { unitToCard } from "@features/catalog/products";
 import { useFavoritesStore } from "../store/favorites.store";
+import { Pagination } from "@shared/components/Pagination";
+import { usePagination } from "@shared/hooks/usePagination";
 import { useTranslation } from "react-i18next";
 
 export function FavoritesList() {
@@ -26,11 +28,13 @@ export function FavoritesList() {
 
   const units = (unitsQuery.data ?? []).filter((unit) => unit.id && favoriteUnits.includes(unit.id));
   const packages = (packagesQuery.data ?? []).filter((item) => item.id && favoritePackages.includes(item.id));
+  const packagePaging = usePagination(packages, 6);
+  const unitPaging = usePagination(units, 9);
   const shown = units.length + packages.length;
 
   return (
     <>
-      {loading && <PageSkeleton label={t("favorites:loading")} layout="grid" count={3} />}
+      {loading && <PageSkeleton label={t("favorites:loading")} shape="cards" count={3} />}
 
       {failed && (
         <StatePanel
@@ -68,22 +72,24 @@ export function FavoritesList() {
       {!loading && !failed && packages.length > 0 && (
         <section aria-label={t("favorites:packagesLabel")} className="favorites-section">
           <h2 className="favorites-section__title">{t("favorites:packages")}</h2>
-          <div className="catalog-grid">
-            {packages.map((item) => (
+          <div className="catalog-grid" id="fav-packages">
+            {packagePaging.pageItems.map((item) => (
               <ProductCard key={item.id} variant="package" card={packageToCard(item, toolInfo)} />
             ))}
           </div>
+          <Pagination page={packagePaging.page} pageCount={packagePaging.pageCount} onChange={packagePaging.setPage} scrollTarget="#fav-packages" />
         </section>
       )}
 
       {!loading && !failed && units.length > 0 && (
         <section aria-label={t("favorites:toolsLabel")} className="favorites-section">
           <h2 className="favorites-section__title">{t("favorites:tools")}</h2>
-          <div className="catalog-grid">
-            {units.map((unit) => (
+          <div className="catalog-grid" id="fav-tools">
+            {unitPaging.pageItems.map((unit) => (
               <ProductCard key={unit.id} variant="tool" card={unitToCard(unit)} />
             ))}
           </div>
+          <Pagination page={unitPaging.page} pageCount={unitPaging.pageCount} onChange={unitPaging.setPage} scrollTarget="#fav-tools" />
         </section>
       )}
     </>

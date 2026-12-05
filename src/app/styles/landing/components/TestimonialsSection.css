@@ -16,7 +16,7 @@
   flex: none;
   flex-direction: column;
   align-items: flex-end;
-  width: 1296px;
+  width: calc(var(--kt-content-width) + 108px);
   padding: 0 54px;
 }
 
@@ -52,7 +52,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 26px;
-  width: 1183px;
+  width: var(--kt-content-width);
 }
 
 .kt-review {

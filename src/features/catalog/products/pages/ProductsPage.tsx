@@ -1,3 +1,4 @@
+import { useDebounce } from "@shared/hooks/useDebounce";
 import { useSearchParams } from "react-router";
 import { useDocumentTitle } from "@shared/hooks/useDocumentTitle";
 import { PageSkeleton } from "@shared/components/PageSkeleton";
@@ -10,6 +11,8 @@ import { CatalogFilter } from "@features/catalog/components/CatalogFilter";
 import { ProductCard } from "@features/catalog/components/ProductCard";
 import { dailyPrice, unitToCard } from "../utils/unitCard";
 import { useCatalogUnits } from "../hooks/useCatalogUnits";
+import { Pagination } from "@shared/components/Pagination";
+import { usePagination } from "@shared/hooks/usePagination";
 import { useTranslation } from "react-i18next";
 
 function matchesSearch(text: string, term: string) {
@@ -28,7 +31,7 @@ export function ProductsPage() {
   const quickAdd = useAddCartLine();
 
   const selectedCategory = (categoriesQuery.data ?? []).find((category) => category.slug === categorySlug);
-  const term = search.trim();
+  const term = useDebounce(search.trim());
   const sort = searchParams.get("sort") ?? "";
   const filtered = (unitsQuery.data ?? []).filter((unit) => {
     if (selectedCategory && unit.product?.categoryId !== selectedCategory.id) return false;
@@ -43,6 +46,7 @@ export function ProductsPage() {
     : sort === "priceDesc" ? [...filtered].sort((a, b) => (price(b) === Infinity ? -1 : price(b)) - (price(a) === Infinity ? -1 : price(a)))
     : filtered;
   const isFiltered = Boolean(term || selectedCategory);
+  const paging = usePagination(units, 12, `${term}|${categorySlug}|${sort}`);
 
   function setParam(key: string, value: string) {
     const next = new URLSearchParams(searchParams);
@@ -86,7 +90,7 @@ export function ProductsPage() {
       </div>
       </div>
 
-      {unitsQuery.isPending && <PageSkeleton label={t("catalog:products.loading")} layout="grid" count={6} />}
+      {unitsQuery.isPending && <PageSkeleton label={t("catalog:products.loading")} shape="cards" count={6} />}
 
       {unitsQuery.isError && (
         <StatePanel
@@ -111,8 +115,8 @@ export function ProductsPage() {
       )}
 
       {units.length > 0 && (
-        <div className="catalog-grid">
-          {units.map((unit) => (
+        <div className="catalog-grid" id="catalog-list">
+          {paging.pageItems.map((unit) => (
             <ProductCard
               key={unit.id}
               variant="tool"
@@ -130,6 +134,7 @@ export function ProductsPage() {
           ))}
         </div>
       )}
+      <Pagination page={paging.page} pageCount={paging.pageCount} onChange={paging.setPage} scrollTarget="#catalog-list" />
     </main>
   );
 }

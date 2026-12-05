@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router";
 import { useDocumentTitle } from "@shared/hooks/useDocumentTitle";
-import { LoadingState } from "@shared/components/LoadingState";
+import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { RetryState } from "@shared/components/RetryState";
 import { BoxIcon, CartIcon, WrenchIcon } from "@shared/components/icons";
 import { useAddCartLine } from "@features/booking/cart";
@@ -34,7 +34,7 @@ export function PackageDetailsPage({ custom = false }: { custom?: boolean } = {}
         <BackButton fallback={custom ? "/account?tab=packages" : PACKAGE_PATHS.list} />
       </div>
 
-      {packageQuery.isPending && <LoadingState label={t("catalog:package.loading")} />}
+      {packageQuery.isPending && <PageSkeleton label={t("catalog:package.loading")} shape="details" />}
       {packageQuery.isError && (
         <RetryState message={t("catalog:package.loadFailed")} onRetry={() => void packageQuery.refetch()} />
       )}

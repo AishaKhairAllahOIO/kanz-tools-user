@@ -1,15 +1,9 @@
 import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { USE_MOCK } from "@app/config/app.config";
+import { reviewsKeys } from "../api/reviews.keys";
 import { reviewsApi } from "../api/reviews.api";
 import { combineRatings, toRatingSummary } from "../utils/rating";
 import type { CreateReviewInput, RatingSummary, UnitReview } from "../types/review.types";
-
-export const reviewsKeys = {
-  all: ["reviews"] as const,
-  unit: (unitId: string) => ["reviews", "unit", unitId] as const,
-  unitSummary: (unitId: string) => ["reviews", "unit-summary", unitId] as const,
-  mine: ["reviews", "mine"] as const,
-};
 
 export function useUnitReviews(unitId: string) {
   return useInfiniteQuery({
@@ -21,7 +15,6 @@ export function useUnitReviews(unitId: string) {
   });
 }
 
-/** Weighted mean rating of the given units; the per-unit requests only start once `enabled` (e.g. card in view). */
 export function useCombinedRating(unitIds: readonly string[], enabled = true): RatingSummary | null {
   return useQueries({
     queries: unitIds.map((unitId) => ({

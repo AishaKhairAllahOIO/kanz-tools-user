@@ -5,7 +5,7 @@ import { FeaturePage } from "@shared/components/FeaturePage";
 import { formatMoney } from "@shared/utils/formatCurrency";
 import { useAddresses } from "@features/profile/addresses";
 import { isServedArea } from "@features/profile/addresses";
-import { PROFILE_PATHS } from "@features/profile/routes/profile.paths";
+import { orderDetailsPath } from "@features/orders/routes/orders.paths";
 import { ADDRESSES_PATHS } from "@features/profile/addresses/routes/addresses.paths";
 import { cartApi } from "@features/booking/cart";
 import { cartKeys } from "@features/booking/cart";
@@ -23,6 +23,7 @@ import { describeCheckoutError } from "../utils/checkoutErrors";
 import { createIdempotencyKey } from "@shared/api/AxiosClient";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@shared/hooks/toast.store";
+import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { ordersKeys } from "@features/orders";
 import { Select } from "@shared/ui/Select";
 import { DateTimePicker } from "@shared/ui/DateTimePicker";
@@ -132,6 +133,7 @@ export function CheckoutPage() {
       }
       await createQuote.mutateAsync();
       setIdempotencyKey(createIdempotencyKey());
+      setConfirmOpen(true);
     } catch (error) {
       const apiError = toApiError(error);
       if (apiError.code === "QUOTE_DELIVERY_UNRESOLVED") {
@@ -182,7 +184,7 @@ export function CheckoutPage() {
       queryClient.setQueryData<Cart>(cartKeys.detail(), (current) => current && { ...current, lines: [] });
       await queryClient.invalidateQueries({ queryKey: cartKeys.all });
       void queryClient.invalidateQueries({ queryKey: ordersKeys.all });
-      navigate(`${PROFILE_PATHS.account}?tab=orders`, { replace: true });
+      navigate(orderDetailsPath(order.orderId), { replace: true });
     } catch (error) {
       const info = describeCheckoutError(error, t("checkout:errors.confirmFailed"));
       if (info.resetQuote) {
@@ -197,7 +199,7 @@ export function CheckoutPage() {
   }
 
   if (cartQuery.isPending || addressesQuery.isPending) {
-    return <FeaturePage title={t("checkout:page.title")}><div className="product-detail-skeleton" role="status">{t("checkout:page.loading")}</div></FeaturePage>;
+    return <FeaturePage title={t("checkout:page.title")}><PageSkeleton label={t("checkout:page.loading")} shape="cart" count={2} /></FeaturePage>;
   }
 
   if (cartQuery.isError || addressesQuery.isError) {
@@ -342,27 +344,13 @@ export function CheckoutPage() {
                 </li>
               ))}
             </ul>
-            {quote ? (
-              <>
-                <dl className="co-price">
-                  <div><dt>{t("checkout:summary.rental")}</dt><dd>{formatMoney(quote.rentalTotal)}</dd></div>
-                  <div><dt>{t("checkout:summary.delivery")}</dt><dd>{formatMoney(quote.deliveryFee)}</dd></div>
-                  <div><dt>{t("checkout:summary.insurance")}</dt><dd>{formatMoney(quote.insuranceTotal)}</dd></div>
-                  <div><dt>{t("checkout:summary.technician")}</dt><dd>{formatMoney(quote.technician?.fee)}</dd></div>
-                  <div className="co-price__total"><dt>{t("checkout:summary.total")}</dt><dd>{formatMoney(quote.totalAmount)}</dd></div>
-                </dl>
-                <button className="kt-btn co-submit" type="button" disabled={loading} onClick={() => setConfirmOpen(true)}>{t("checkout:summary.confirm")}</button>
-                {errorMessage && errorScope === "confirm" && <p className="kt-alert kt-alert--error" role="alert">{errorMessage}</p>}
-              </>
-            ) : (
-              <p className="co-hint">{t("checkout:summary.quoteHint")}</p>
-            )}
+            {!quote && <p className="co-hint">{t("checkout:summary.quoteHint")}</p>}
+            {errorMessage && errorScope === "confirm" && <p className="kt-alert kt-alert--error" role="alert">{errorMessage}</p>}
           </aside>
         </div>
       )}
       <LazyConfirmDialog
         open={confirmOpen}
-        tone="danger"
         title={t("checkout:confirm.title")}
         description={t("checkout:confirm.description")}
         confirmLabel={t("checkout:confirm.submit")}
@@ -373,11 +361,15 @@ export function CheckoutPage() {
         <p className="kt-alert kt-alert--warning kt-dialog__warning" role="note">{t("checkout:confirm.irreversible")}</p>
         {quote && (
           <dl className="feature-price-list kt-dialog__summary">
+            <div><dt>{t("checkout:summary.rental")}</dt><dd>{formatMoney(quote.rentalTotal)}</dd></div>
+            <div><dt>{t("checkout:summary.delivery")}</dt><dd>{formatMoney(quote.deliveryFee)}</dd></div>
+            <div><dt>{t("checkout:summary.insurance")}</dt><dd>{formatMoney(quote.insuranceTotal)}</dd></div>
+            <div><dt>{t("checkout:summary.technician")}</dt><dd>{formatMoney(quote.technician?.fee)}</dd></div>
+            <div className="feature-price-total"><dt>{t("checkout:summary.total")}</dt><dd>{formatMoney(quote.totalAmount)}</dd></div>
             <div><dt>{t("checkout:confirm.toolsCount")}</dt><dd>{itemCount}</dd></div>
             <div><dt>{t("checkout:confirm.pickup")}</dt><dd>{new Date(startAt).toLocaleString("ar")}</dd></div>
             <div><dt>{t("checkout:confirm.return")}</dt><dd>{new Date(endAt).toLocaleString("ar")}</dd></div>
             <div><dt>{t("checkout:confirm.payment")}</dt><dd>{paymentMethod === "CASH" ? t("checkout:confirm.paymentCash") : t("checkout:confirm.paymentTest")}</dd></div>
-            <div className="feature-price-total"><dt>{t("checkout:summary.total")}</dt><dd>{formatMoney(quote.totalAmount)}</dd></div>
             {quote.expiresAt && (
               <div><dt>{t("checkout:confirm.quoteExpires")}</dt><dd>{new Date(quote.expiresAt).toLocaleTimeString("ar")}</dd></div>
             )}

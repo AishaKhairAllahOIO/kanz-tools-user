@@ -458,6 +458,14 @@
 .tools-section__head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; }
 .tools-section__title { margin: 0; font-size: 20px; font-weight: 700; color: #0f172a; }
 .tools-section__hint { font-size: 14px; color: #94a3b8; }
+.tools-fold { gap: 0; }
+.tools-fold__head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; cursor: pointer; text-align: start; font: inherit; }
+.tools-fold__head:hover { background: #f8fafc; }
+.tools-fold__titles { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; flex: 1; min-width: 0; }
+.tools-fold__count { min-width: 28px; padding: 2px 10px; border-radius: 999px; background: #eef2ff; color: #3730a3; font-size: 14px; font-weight: 700; text-align: center; }
+.tools-fold__chevron { flex: none; color: #64748b; transition: transform .2s; }
+.tools-fold.is-open .tools-fold__chevron { transform: rotate(180deg); }
+.tools-fold__body { margin-top: 14px; }
 
 .tools-earnings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; }
 .tools-earnings > div { display: grid; gap: 6px; padding: 18px 20px; border: 1px solid #dce0e5; border-radius: 16px; background: #fff; transition: border-color 0.2s, transform 0.25s; }
@@ -655,9 +663,36 @@
 .kt-pdialog .kt-select__btn:focus-visible { outline: none; }
 @media (max-width: 560px) { .kt-pdialog__row { grid-template-columns: minmax(0, 1fr); } }
 
-.kt-pdialog--address .kt-pdialog__body { padding: 24px 28px 28px; }
-.kt-pdialog--address .address-form { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.kt-pdialog--address .address-form__actions { justify-content: flex-start; }
+/* Compact address dialog (Figma 336:3845): ~527px, two-column form, no scrolling on regular screens. */
+.kt-pdialog--address { width: min(527px, calc(100vw - 32px)); }
+.kt-pdialog--address .kt-pdialog__title { padding: 12px 16px; }
+.kt-pdialog--address .kt-pdialog__body { gap: 0; padding: 16px 24px 20px; overflow-y: auto; }
+.kt-pdialog--address .address-form { gap: 12px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.kt-pdialog--address .area-map-wrap { gap: 8px; }
+.kt-pdialog--address .area-map-wrap__bar { flex-wrap: nowrap; }
+.kt-pdialog--address .area-map-wrap__bar .kt-panel__text { font-size: 13px; color: #666; line-height: 1.4; }
+.kt-pdialog--address .area-map-wrap__bar .kt-btn { min-height: 34px; height: 34px; padding: 0 12px; font-size: 13px; white-space: nowrap; border-radius: 10px; }
+.kt-pdialog--address .area-map { height: 160px; border-radius: 10px; }
+.kt-pdialog--address .address-chip { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin: 0; padding: 7px 12px; border-radius: 10px; background: #f2f2f2; border: 1px solid #cfcfcf; font-size: 14px; font-weight: 600; }
+.kt-pdialog--address .address-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; align-items: start; }
+.kt-pdialog--address .kt-field, .kt-pdialog--address .address-type legend { gap: 4px; font-size: 14px; font-weight: 400; color: #666; }
+.kt-pdialog--address .address-type legend { margin-bottom: 4px; padding: 0 2px; }
+.kt-pdialog--address .kt-field input, .kt-pdialog--address .kt-field select { min-height: 44px; border: 1px solid #cfcfcf; border-radius: 10px; background: #f2f2f2; font-size: 15px; }
+.kt-pdialog--address .kt-field input:focus, .kt-pdialog--address .kt-field select:focus { border-color: var(--kt-orange-50); background: #fff; }
+.kt-pdialog--address .address-type { flex-wrap: nowrap; gap: 6px; }
+.kt-pdialog--address .address-type button { min-width: 0; height: 44px; border-radius: 10px; font-size: 14px; }
+.kt-pdialog--address .kt-check { font-size: 14px; color: #666; }
+.kt-pdialog--address .address-form__actions { display: flex; flex-wrap: nowrap; gap: 16px; }
+.kt-pdialog--address .address-form__actions .kt-btn { flex: 1 1 0; height: 44px; min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 16px; }
+.kt-pdialog--address .address-form__cancel { order: 2; background: #fff; border: 1px solid #e5e5e5; color: #000; }
+.kt-pdialog--address .address-form__save { order: 1; background: #ff8d28; border-color: #ff8d28; color: #fff; }
+.kt-pdialog--address .kt-alert { margin: 0; padding: 8px 12px; font-size: 13px; }
+@media (max-width: 560px) {
+  .kt-pdialog--address .kt-pdialog__body { padding: 14px 16px 16px; }
+  .kt-pdialog--address .address-form__grid { grid-template-columns: minmax(0, 1fr); }
+  .kt-pdialog--address .area-map { height: 140px; }
+}
+@media (max-height: 760px) { .kt-pdialog--address .area-map { height: 120px; } }
 .addr-add-tile { font: inherit; cursor: pointer; }
 
 .notif-push {
@@ -761,3 +796,88 @@
   .profile-panel .tools-panel, .profile-panel .addr-panel, .profile-panel .opanel { gap: 24px; }
   .profile-panel .addr-panel__head, .profile-panel .tools-howto { padding: 20px; }
 }
+
+/* Mobile-first touch-ups for the profile page. */
+@media (max-width: 640px) {
+  .profile-tabs { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .profile-tabs::-webkit-scrollbar { display: none; }
+  .profile-tab { flex: 0 0 auto; padding: 12px 14px; white-space: nowrap; scroll-snap-align: center; }
+  .opanel-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opanel-filters__btn { flex: none; min-width: 0; width: 100%; }
+  .opanel__card { flex-direction: column; align-items: stretch; padding: 16px; gap: 16px; }
+  .opanel__art { width: 100%; height: 160px; }
+  .opanel__side { justify-content: space-between; }
+}
+
+/* "My tools" card + publication timeline: shape matched to Figma node 317:6158, original colours kept. */
+.tool-card { gap: 24px; padding: 16px; }
+.tool-card__main { gap: 12px; }
+.tool-card__thumb { width: 52px; height: 52px; }
+.tool-card__info { gap: 8px; }
+.tool-card__name { font-size: 16px; font-weight: 700; line-height: 1; }
+.tool-card__meta { font-size: 10px; line-height: 1; }
+
+.tool-progress { display: flex; align-items: flex-start; }
+.tool-progress__step {
+  flex: 1 1 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 0;
+  text-align: start;
+}
+.tool-progress__step:last-child { flex: none; }
+.tool-progress__step:not(:last-child)::before { display: none; }
+.tool-progress__step:not(:last-child)::after {
+  content: ""; grid-row: 1; grid-column: 2; height: 2px; margin-inline: 4px; background: #e2e8f0;
+}
+.tool-progress__step.is-done:not(:last-child)::after { background: var(--kt-prime); }
+.tool-progress__dot { grid-row: 1; grid-column: 1; width: 33px; height: 24px; border-width: 1px; border-radius: 117px; font-size: 10px; line-height: 1; }
+.tool-progress__step.is-done .tool-progress__dot { font-size: 12px; }
+.tool-progress__label { grid-row: 2; grid-column: 1 / -1; font-size: 10px; line-height: 1; white-space: nowrap; }
+
+.tool-card__note { padding: 12px 16px; border: 2px solid transparent; border-radius: 8px; font-size: 16px; line-height: 1.5; }
+.tool-card__note--wait { border-color: #f3c98b; }
+.tool-card__note--done { border-color: #a6dcbb; }
+.tool-card__note--bad { border-color: #f2b5b5; }
+@media (max-width: 720px) {
+  .tool-progress__label { font-size: 10px; white-space: normal; }
+  .tool-card__note { font-size: 14px; }
+}
+
+/* Compact dialogs: every account dialog is small and fits without scrolling on regular screens. */
+.kt-pdialog, .kt-pdialog--wide { width: min(480px, calc(100vw - 32px)); }
+.kt-pdialog__title { padding: 10px 16px; font-size: 15px; }
+.kt-pdialog__close { width: 28px; height: 28px; }
+.kt-pdialog__body, .kt-pdialog--profile .kt-pdialog__body { gap: 10px; padding: 14px 20px 4px; }
+.kt-pdialog__foot, .kt-pdialog--profile .kt-pdialog__foot { gap: 12px; padding: 14px 20px 18px; }
+.kt-pdialog__save, .kt-pdialog__cancel { height: 40px; padding: 0 12px; font-size: 16px; border-radius: 10px; }
+.kt-pdialog__field { gap: 0; font-size: 14px; }
+.kt-pdialog__field > :first-child { padding: 0 4px 2px; }
+.kt-pdialog__field input { height: 40px; padding: 0 12px; font-size: 15px; }
+.kt-pdialog--wide .kt-select__btn { height: 40px; min-height: 40px; padding: 0 12px; font-size: 15px; }
+.kt-pdialog__field textarea { padding: 8px 12px; font-size: 15px; resize: none; }
+.kt-pdialog__hint { margin: 0; font-size: 13px; color: #64748b; line-height: 1.5; }
+.kt-pdialog__row { gap: 10px; }
+.kt-pdialog__error { font-size: 12px; }
+.kt-uploader { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin-block-start: 2px; }
+.kt-uploader__add { gap: 4px; font-size: 12px; }
+.kt-uploader__add span { width: 28px; height: 28px; font-size: 16px; }
+.kt-uploader:not(:has(.kt-uploader__thumb)) .kt-uploader__add { min-height: 84px; font-size: 13px; }
+.kt-uploader__hint { font-size: 11px; padding: 0 4px; }
+.kt-pdialog--profile .kt-pdialog__avatar-img { width: 84px; height: 84px; }
+
+.kt-pdialog--address { width: min(500px, calc(100vw - 32px)); }
+.kt-pdialog--address .kt-pdialog__body { padding: 12px 20px 16px; }
+.kt-pdialog--address .address-form { gap: 8px; }
+.kt-pdialog--address .area-map { height: 120px; }
+.kt-pdialog--address .area-map-wrap__bar .kt-panel__text { font-size: 12px; }
+.kt-pdialog--address .address-chip { padding: 5px 10px; font-size: 13px; }
+.kt-pdialog--address .address-form__grid { gap: 8px 12px; }
+.kt-pdialog--address .kt-field input, .kt-pdialog--address .kt-field select, .kt-pdialog--address .address-type button { min-height: 40px; height: 40px; }
+.kt-pdialog--address .address-form__actions .kt-btn { height: 40px; min-height: 40px; font-size: 15px; }
+.kt-pdialog--address .address-form__actions { margin-top: 2px; }
+@media (max-height: 760px) { .kt-pdialog--address .area-map { height: 96px; } }
+
+/* Address type chips: equal columns, breathing room, never touching the edges. */
+.address-type { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-width: 0; gap: 8px; }
+.kt-pdialog--address .address-type { gap: 8px; }
+.address-type button, .kt-pdialog--address .address-type button { min-width: 0; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.kt-pdialog--address .kt-field input, .kt-pdialog--address .kt-field .kt-select__btn { min-height: 40px; height: 40px; }
+.kt-pdialog--address .kt-select__btn { padding: 0 12px; font-size: 15px; }

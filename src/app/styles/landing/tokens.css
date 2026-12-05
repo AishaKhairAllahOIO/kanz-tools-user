@@ -44,5 +44,7 @@
   --kt-font-inter: var(--font-sans);
 
   --kt-canvas-width: 1440px;
+  /* One shared content column so every section lines up with the same left/right edges. */
+  --kt-content-width: 1184px;
   --kt-header-height: 89px;
 }

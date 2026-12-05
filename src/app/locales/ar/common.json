@@ -48,5 +48,15 @@
     "done": "تم"
   },
   "select": "اختر",
-  "listSeparator": "، "
+  "listSeparator": "، ",
+  "pagination": {
+    "label": "التنقل بين الصفحات",
+    "prev": "السابق",
+    "next": "التالي",
+    "page": "الصفحة {{page}}",
+    "shown": "تم عرض {{count}} عنصر",
+    "loadMore": "عرض المزيد",
+    "loading": "جارٍ التحميل...",
+    "end": "وصلت إلى النهاية"
+  }
 }

@@ -23,7 +23,7 @@ export function CustomPackagesPanel() {
   const remove = useRemoveCustomPackage();
   const [removing, setRemoving] = useState<CustomPackage | null>(null);
 
-  if (list.isPending) return <PageSkeleton label={t("catalog:custom.panel.loading")} count={2} />;
+  if (list.isPending) return <PageSkeleton label={t("catalog:custom.panel.loading")} count={2} shape="orders" />;
   if (list.isError) {
     return (
       <StatePanel

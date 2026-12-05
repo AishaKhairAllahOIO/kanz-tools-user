@@ -1,3 +1,4 @@
+import { LoadMoreButton } from "@shared/components/LoadMoreButton";
 import { Link, useNavigate } from "react-router";
 import { FeaturePage } from "@shared/components/FeaturePage";
 import { PageSkeleton } from "@shared/components/PageSkeleton";
@@ -5,7 +6,7 @@ import { StatePanel } from "@shared/components/StatePanel";
 import { formatDateTime } from "@features/orders";
 import { orderDetailsPath, ORDERS_PATHS } from "@features/orders/routes/orders.paths";
 import { useMarkAllNotificationsRead, useMarkNotificationRead, useNotifications } from "../hooks/useNotifications";
-import type { AppNotification } from "../api/notifications.api";
+import type { AppNotification } from "../types/notifications.types";
 import { useTranslation } from "react-i18next";
 import { usePushPermission } from "../hooks/usePush";
 
@@ -42,7 +43,7 @@ export function NotificationsPage() {
         </div>
       )}
       {push.state === "denied" && <p className="notif-push notif-push--note">{t("notifications:push.denied")}</p>}
-      {query.isPending && <PageSkeleton label={t("notifications:loading")} count={3} />}
+      {query.isPending && <PageSkeleton label={t("notifications:loading")} count={6} shape="notifications" />}
       {query.isError && (
         <StatePanel
           variant="error"
@@ -76,11 +77,7 @@ export function NotificationsPage() {
               </li>
             ))}
           </ul>
-          {query.hasNextPage && (
-            <button className="kt-btn kt-btn--outline" type="button" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
-              {query.isFetchingNextPage ? t("notifications:loading2") : t("notifications:loadMore")}
-            </button>
-          )}
+          <LoadMoreButton loaded={items.length} hasMore={Boolean(query.hasNextPage)} loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
         </>
       )}
     </FeaturePage>

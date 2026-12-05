@@ -7,7 +7,9 @@ export default function CartDropZone() {
   const { t } = useTranslation();
   const item = useCartDragStore((state) => state.item);
   const end = useCartDragStore((state) => state.end);
-  const [over, setOver] = useState(false);
+  const touchHover = useCartDragStore((state) => state.hover);
+  const [mouseOver, setOver] = useState(false);
+  const over = mouseOver || touchHover;
 
   if (!item) return null;
 

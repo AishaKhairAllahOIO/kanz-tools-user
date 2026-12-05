@@ -47,10 +47,10 @@ export function ImageGallery({ name, images, fallback }: ImageGalleryProps) {
         {count > 1 && (
           <>
             <button type="button" className="pd-gallery__nav pd-gallery__nav--prev" aria-label={t("catalog:gallery.prev")} onClick={() => go(-1)}>
-              <span aria-hidden="true">›</span>
+              <span aria-hidden="true">‹</span>
             </button>
             <button type="button" className="pd-gallery__nav pd-gallery__nav--next" aria-label={t("catalog:gallery.next")} onClick={() => go(1)}>
-              <span aria-hidden="true">‹</span>
+              <span aria-hidden="true">›</span>
             </button>
             <span className="pd-gallery__count" aria-live="polite">{Math.min(index, count - 1) + 1} / {count}</span>
           </>

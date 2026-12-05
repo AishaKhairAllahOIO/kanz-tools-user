@@ -6,12 +6,10 @@
   width: 100%;
 }
 
-.kt-card-grid--package {
-  grid-template-columns: repeat(3, 360px);
-}
-
+.kt-card-grid--package,
 .kt-card-grid--tool {
-  grid-template-columns: repeat(3, 324px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
 }
 
 .kt-card {

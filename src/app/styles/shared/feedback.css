@@ -29,17 +29,37 @@
 .kt-dialog {
   border: 0;
   padding: 0;
-  border-radius: 16px;
-  width: min(92vw, 440px);
+  border-radius: 12px;
+  overflow: hidden;
+  direction: rtl;
+  width: min(92vw, 400px);
   color: var(--color-secondary-base);
   box-shadow: 0 24px 60px rgb(23 49 60 / 0.3);
 }
 .kt-dialog::backdrop { background: rgb(23 49 60 / 0.5); }
-.kt-dialog[open] { animation: kt-dialog-in 200ms ease-out; }
-.kt-dialog__body { display: grid; gap: 12px; padding: 24px; }
-.kt-dialog__title { margin: 0; font-size: 20px; }
-.kt-dialog__text { margin: 0; color: #4a5a63; }
-.kt-dialog__actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.kt-dialog[open] { animation: kt-dialog-in 200ms ease-out; display: flex; flex-direction: column; max-height: min(88vh, 640px); }
+.kt-dialog__head { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 8px; background: #2c3648; color: #fff; }
+.kt-dialog__title { margin: 0; padding: 14px 8px; font-size: 16px; font-weight: 700; }
+.kt-dialog__close { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #cbd5e1; font-size: 16px; cursor: pointer; }
+.kt-dialog__close:hover:not(:disabled) { background: #2d3748; color: #fff; }
+.kt-dialog__frame { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+.kt-dialog__body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; gap: 12px; align-content: start; padding: 20px 20px 24px;
+  scrollbar-width: thin; scrollbar-color: transparent transparent; transition: scrollbar-color 200ms;
+}
+.kt-dialog__body.is-scrolling, .kt-dialog__body:hover { scrollbar-color: rgb(23 49 60 / 0.35) transparent; }
+.kt-dialog__body::-webkit-scrollbar { width: 6px; }
+.kt-dialog__body::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; transition: background 200ms; }
+.kt-dialog__body.is-scrolling::-webkit-scrollbar-thumb, .kt-dialog__body:hover::-webkit-scrollbar-thumb { background: rgb(23 49 60 / 0.35); }
+.kt-dialog__fade {
+  position: absolute; inset-inline: 0; bottom: 0; height: 56px; pointer-events: none; opacity: 0; transition: opacity 200ms;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(255 255 255 / 0.85) 60%, #fff);
+  backdrop-filter: blur(1.5px); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 55%); mask-image: linear-gradient(to bottom, transparent, #000 55%);
+}
+.kt-dialog__fade.is-visible { opacity: 1; }
+.kt-dialog__text { margin: 0; color: #4a5a63; line-height: 1.7; }
+.kt-dialog__actions { flex: 0 0 auto; display: flex; gap: 12px; padding: 12px 20px 16px; background: #fff; border-top: 1px solid var(--color-border-base, #e6ebee); }
+.kt-dialog__actions .kt-btn { flex: 1 1 0; height: 44px; min-height: 44px; padding: 0 16px; border-radius: 12px; }
 @keyframes kt-dialog-in { from { opacity: 0; transform: scale(0.97); } }
 
 .kt-header__icon-slot { position: relative; }
@@ -115,3 +135,10 @@
 .kt-dialog__summary { margin: 0; padding: 12px; border-radius: 12px; background: var(--color-surface-page); }
 
 .kt-route-fallback { display: grid; place-items: center; min-height: 40vh; color: #4a5a63; }
+
+/* Touch drag: the ghost follows the finger (positioned by transform), above everything incl. the drop zone. */
+.kt-drag-ghost--touch { top: 0; left: 0; z-index: 1000; opacity: 0.92; will-change: transform; }
+.kt-card[draggable="true"] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+@media (max-width: 640px) {
+  .kt-dropzone { inset-inline: 16px; inset-block-end: 16px; justify-content: center; }
+}

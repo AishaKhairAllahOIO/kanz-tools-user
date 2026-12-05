@@ -1,12 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { customPackagesKeys } from "../api/customPackages.keys";
 import { customPackagesApi } from "../api/customPackages.api";
 import type { CustomPackage, CustomPackageInput } from "../types";
-
-export const customPackagesKeys = {
-  all: ["custom-packages"] as const,
-  list: () => [...customPackagesKeys.all, "list"] as const,
-  detail: (packageId: string) => [...customPackagesKeys.all, "detail", packageId] as const,
-};
 
 export const useCustomPackages = (enabled = true) =>
   useQuery({ queryKey: customPackagesKeys.list(), queryFn: customPackagesApi.list, enabled });

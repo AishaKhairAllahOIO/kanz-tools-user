@@ -125,3 +125,15 @@ export const EyeOffIcon = (props: IconProps) => (
 export const CameraIcon = (props: IconProps) => (
   <Icon {...props}><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" /><circle cx="12" cy="12.5" r="3.5" /></Icon>
 );
+
+export const ChevronRightIcon = (props: IconProps) => (
+  <Icon {...props}><path d="m9 6 6 6-6 6" /></Icon>
+);
+
+export const ChevronLeftIcon = (props: IconProps) => (
+  <Icon {...props}><path d="m15 6-6 6 6 6" /></Icon>
+);
+
+export const ChevronDownIcon = (props: IconProps) => (
+  <Icon {...props}><path d="m6 9 6 6 6-6" /></Icon>
+);

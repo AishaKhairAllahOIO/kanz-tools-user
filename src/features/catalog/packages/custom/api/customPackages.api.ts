@@ -1,5 +1,6 @@
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
 import type { ApiSuccess } from "@shared/api/api.types";
+import { CUSTOM_PACKAGES_ENDPOINT } from "./customPackages.endpoints";
 import type { CustomPackage, CustomPackageInput, CustomPackageItem } from "../types";
 
 interface CursorPage<T> {
@@ -15,7 +16,7 @@ interface RawCustomPackage {
   items?: CustomPackageItem[];
 }
 
-const BASE = "/account/packages";
+const BASE = CUSTOM_PACKAGES_ENDPOINT;
 
 function map(raw: RawCustomPackage): CustomPackage {
   return {

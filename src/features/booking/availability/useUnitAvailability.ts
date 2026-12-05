@@ -1,3 +1,4 @@
+import { availabilityKeys } from "./availability.keys";
 import { useQuery } from "@tanstack/react-query";
 import { USE_MOCK } from "@app/config/app.config";
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
@@ -35,7 +36,7 @@ export function useUnitAvailability(unitIds: ReadonlyArray<string | undefined>, 
   const ids = [...new Set(unitIds.filter((id): id is string => Boolean(id)))].sort();
   const valid = Boolean(period && new Date(period.end) > new Date(period.start));
   const query = useQuery({
-    queryKey: ["availability", "units", period?.start, period?.end, ids.join(",")],
+    queryKey: availabilityKeys.units(period?.start, period?.end, ids.join(",")),
     enabled: Boolean(session) && !USE_MOCK && valid && ids.length > 0,
     staleTime: 15_000,
     queryFn: async () => {
@@ -54,7 +55,7 @@ export function useUnitAvailability(unitIds: ReadonlyArray<string | undefined>, 
 export function useCartAvailability(enabled: boolean, signature: string) {
   const session = useSession();
   const query = useQuery({
-    queryKey: ["availability", "cart", signature],
+    queryKey: availabilityKeys.cart(signature),
     enabled: Boolean(session) && !USE_MOCK && enabled,
     staleTime: 15_000,
     queryFn: async () => {

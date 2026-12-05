@@ -1,3 +1,3 @@
 export { OrdersPanel } from "./components/OrdersPanel";
-export { ordersKeys } from "./hooks/useOrders";
+export { ordersKeys } from "./api/orders.keys";
 export { formatDateTime } from "./utils/format";

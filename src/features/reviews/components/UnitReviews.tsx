@@ -1,3 +1,4 @@
+import { LoadMoreButton } from "@shared/components/LoadMoreButton";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "@shared/utils/formatDate";
 import { useUnitReviews } from "../hooks/useReviews";
@@ -42,11 +43,7 @@ export function UnitReviews({ unitId }: { unitId: string }) {
         </ul>
       )}
 
-      {query.hasNextPage && (
-        <button className="kt-btn kt-btn--outline" type="button" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
-          {query.isFetchingNextPage ? t("reviews:loadingMore") : t("reviews:loadMore")}
-        </button>
-      )}
+      <LoadMoreButton loaded={reviews.length} hasMore={Boolean(query.hasNextPage)} loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
     </section>
   );
 }

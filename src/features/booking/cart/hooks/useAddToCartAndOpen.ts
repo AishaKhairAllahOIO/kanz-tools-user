@@ -1,10 +1,12 @@
-import { useNavigate } from "react-router";
-import { CART_PATHS } from "../routes/cart.paths";
 import type { CartLineInput } from "../types/cart.types";
 import { useAddCartLine } from "./useAddCartLine";
 
+/**
+ * Adds a line to the cart and stays on the current page (success toast + header badge confirm it).
+ * Every add entry point (card button, drag & drop, detail pages) behaves the same; the user opens the cart themselves.
+ * The name is kept for existing call sites.
+ */
 export function useAddToCartAndOpen() {
-  const navigate = useNavigate();
   const addLine = useAddCartLine();
 
   return {
@@ -12,8 +14,7 @@ export function useAddToCartAndOpen() {
     isError: addLine.isError,
     add: async (payload: CartLineInput) => {
       try {
-        const result = await addLine.mutateAsync(payload);
-        if (result) navigate(CART_PATHS.cart);
+        await addLine.mutateAsync(payload);
       } catch {
         return;
       }

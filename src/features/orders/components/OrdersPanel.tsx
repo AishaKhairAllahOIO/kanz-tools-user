@@ -1,3 +1,4 @@
+import { LoadMoreButton } from "@shared/components/LoadMoreButton";
 import { useState } from "react";
 import { orderDisplayId } from "../utils/format";
 import { Link } from "react-router";
@@ -26,7 +27,7 @@ export function OrdersPanel() {
   const [filter, setFilter] = useState<OrderStatus | "ALL">("ALL");
   const query = useOrders(filter === "ALL" ? undefined : filter);
   const orders = query.data?.pages.flatMap((page) => page.items) ?? [];
-  if (query.isPending) return <PageSkeleton label={t("orders:panel.loading")} count={2} />;
+  if (query.isPending) return <PageSkeleton label={t("orders:panel.loading")} count={3} shape="orders" />;
   if (query.isError) {
     return (
       <StatePanel
@@ -90,11 +91,7 @@ export function OrdersPanel() {
           </li>
         ))}
       </ul>
-      {query.hasNextPage && (
-        <button className="kt-btn kt-btn--outline" type="button" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
-          {query.isFetchingNextPage ? t("orders:panel.loadingMore") : t("orders:panel.loadMore")}
-        </button>
-      )}
+      <LoadMoreButton loaded={orders.length} hasMore={Boolean(query.hasNextPage)} loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} />
     </>
   );
 }

@@ -1,3 +1,5 @@
+import { Pagination } from "@shared/components/Pagination";
+import { usePagination } from "@shared/hooks/usePagination";
 import { useSearchParams } from "react-router";
 import { useDocumentTitle } from "@shared/hooks/useDocumentTitle";
 import { PageSkeleton } from "@shared/components/PageSkeleton";
@@ -34,6 +36,8 @@ export function PackagesPage() {
   const packages = sort === "itemsDesc" ? [...filtered].sort((a, b) => count(b) - count(a))
     : sort === "itemsAsc" ? [...filtered].sort((a, b) => count(a) - count(b))
     : filtered;
+
+  const paging = usePagination(packages, 9, `${term}|${sort}`);
 
   function setParam(key: string, value: string) {
     const next = new URLSearchParams(searchParams);
@@ -78,7 +82,7 @@ export function PackagesPage() {
       </div>
       </div>
 
-      {packagesQuery.isPending && <PageSkeleton label={t("catalog:packages.loading")} layout="grid" count={6} />}
+      {packagesQuery.isPending && <PageSkeleton label={t("catalog:packages.loading")} shape="cards" count={6} />}
 
       {packagesQuery.isError && (
         <StatePanel
@@ -103,8 +107,8 @@ export function PackagesPage() {
       )}
 
       {packages.length > 0 && (
-        <div className="catalog-grid">
-          {packages.map((item) => (
+        <div className="catalog-grid" id="catalog-list">
+          {paging.pageItems.map((item) => (
             <ProductCard
               key={item.id}
               variant="package"
@@ -122,6 +126,7 @@ export function PackagesPage() {
           ))}
         </div>
       )}
+      <Pagination page={paging.page} pageCount={paging.pageCount} onChange={paging.setPage} scrollTarget="#catalog-list" />
     </main>
   );
 }

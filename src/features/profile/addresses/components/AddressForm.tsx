@@ -3,6 +3,7 @@ import { reverseGeocode } from "@shared/utils/reverseGeocode";
 import { isServedArea, matchServedAreaByNames, nearestServedArea, SERVICE_AREAS, SERVICE_CITIES, type ServiceArea } from "../utils/serviceAreas";
 import type { MapPoint } from "./AreaMap";
 import type { Address, AddressInput } from "@features/profile";
+import { Select } from "@shared/ui/Select";
 import { useTranslation } from "react-i18next";
 import { t as translate } from "@shared/i18n";
 
@@ -133,31 +134,27 @@ export function AddressForm({ address, saving, submitLabel, onSubmit, onCancel }
           <p className="kt-alert kt-alert--warning" role="alert">{t("profile:address.form.outOfRangeNote")}</p>
         )}
         {covered && (
-          <dl className="address-summary" aria-live="polite">
-            <div><dt>{t("profile:address.form.city")}</dt><dd>{city}</dd></div>
-            <div><dt>{t("profile:address.form.area")}</dt><dd>{area} <span className="address-summary__ok">{t("profile:address.form.inRange")}</span></dd></div>
-          </dl>
+          <p className="address-chip" aria-live="polite">
+            <span>{city} · {area}</span>
+            <span className="address-summary__ok">{t("profile:address.form.inRange")}</span>
+          </p>
         )}
       </div>
 
-      <label className="kt-field">{t("profile:address.form.area")}
-        <select
+      <div className="address-form__grid">
+      <div className="kt-field">
+        <span>{t("profile:address.form.area")}</span>
+        <Select
+          label={t("profile:address.form.area")}
           value={selectedKey}
-          onChange={(event) => {
-            const [cityName, areaName] = event.target.value.split("|");
+          placeholder={t("profile:address.form.areaPlaceholder")}
+          options={SERVICE_AREAS.map((item) => ({ value: `${item.city}|${item.name}`, label: item.name, group: item.city }))}
+          onChange={(value) => {
+            const [cityName, areaName] = value.split("|");
             if (areaName) pickArea(areaName, cityName);
           }}
-        >
-          <option value="" disabled>{t("profile:address.form.areaPlaceholder")}</option>
-          {SERVICE_CITIES.map((cityName) => (
-            <optgroup key={cityName} label={cityName}>
-              {SERVICE_AREAS.filter((item) => item.city === cityName).map((item) => (
-                <option key={item.name} value={`${item.city}|${item.name}`}>{item.name}</option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
 
       <fieldset className="address-type">
         <legend>{t("profile:address.form.type")}</legend>
@@ -178,15 +175,16 @@ export function AddressForm({ address, saving, submitLabel, onSubmit, onCancel }
       </label>
       <label className="kt-field">{t("profile:address.form.name")}<input value={label} onChange={(event) => setLabel(event.target.value)} maxLength={100} placeholder={t("profile:address.form.namePlaceholder")} />
       </label>
+      </div>
       {showError && <p className="kt-alert" role="alert">{t("profile:address.form.pickInRange")}</p>}
       <label className="kt-check">
         <input type="checkbox" checked={isDefault} onChange={(event) => setIsDefault(event.target.checked)} />{t("profile:address.form.makeDefault")}</label>
 
       <div className="address-form__actions">
-        <button className="kt-btn" type="submit" disabled={saving}>
+        <button className="kt-btn address-form__save" type="submit" disabled={saving}>
           {saving ? t("profile:address.form.saving") : submitLabel}
         </button>
-        {onCancel && <button className="kt-btn kt-btn--outline" type="button" onClick={onCancel}>{t("profile:address.form.cancel")}</button>}
+        {onCancel && <button className="kt-btn kt-btn--outline address-form__cancel" type="button" onClick={onCancel}>{t("profile:address.form.cancel")}</button>}
       </div>
     </form>
   );

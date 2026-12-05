@@ -30,7 +30,7 @@ export function AddressDialog({ open, address, onClose }: Props) {
   return (
     <dialog
       ref={ref}
-      className="kt-pdialog kt-pdialog--wide kt-pdialog--address"
+      className="kt-pdialog kt-pdialog--address"
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

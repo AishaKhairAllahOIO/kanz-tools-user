@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDocumentTitle } from "@shared/hooks/useDocumentTitle";
 import { BackButton } from "@shared/components/FeaturePage";
-import { LoadingState } from "@shared/components/LoadingState";
+import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { RetryState } from "@shared/components/RetryState";
 import { SearchIcon } from "@shared/components/icons";
 import { toApiError } from "@shared/api/ErrorClient";
@@ -168,7 +168,7 @@ export function CustomPackageEditorPage() {
   const { packageId } = useParams();
   const existing = useCustomPackage(packageId ?? "");
 
-  if (packageId && existing.isPending) return <main className="kt-scope kt-page"><LoadingState label={t("catalog:custom.editor.loading")} /></main>;
+  if (packageId && existing.isPending) return <main className="kt-scope kt-page"><PageSkeleton label={t("catalog:custom.editor.loading")} shape="editor" /></main>;
   if (packageId && existing.isError) {
     return (
       <main className="kt-scope kt-page">

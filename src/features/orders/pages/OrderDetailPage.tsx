@@ -11,8 +11,9 @@ import { PaymentCard } from "../components/PaymentCard";
 import { StatusChip } from "../components/StatusChip";
 import { useOrder } from "../hooks/useOrders";
 import { formatPeriod, orderDisplayId } from "../utils/format";
-import { INSURANCE_LABEL, ITEM_STATUS_LABEL } from "../utils/orderStatus";
+import { INSURANCE_LABEL } from "../utils/orderStatus";
 import { useTranslation } from "react-i18next";
+import { ProductArtwork, useUnitInfo } from "@features/catalog/products";
 import { RatingStars, ReviewDialog, useMyReviews } from "@features/reviews";
 
 export function OrderDetailPage() {
@@ -22,12 +23,13 @@ export function OrderDetailPage() {
   const order = query.data;
   const reviewable = order?.status === "CLOSED";
   const myReviews = useMyReviews(reviewable);
+  const unitInfo = useUnitInfo(order?.lines.flatMap((line) => line.items.map((item) => item.unitId)));
   const [reviewing, setReviewing] = useState<{ itemId: string; unitId: string } | null>(null);
 
   if (query.isPending) {
     return (
       <FeaturePage title={t("orders:detail.title")} backTo={ORDERS_PATHS.list}>
-        <PageSkeleton label={t("orders:detail.loading")} count={3} />
+        <PageSkeleton label={t("orders:detail.loading")} shape="orderDetail" />
       </FeaturePage>
     );
   }
@@ -82,11 +84,13 @@ export function OrderDetailPage() {
               <ul className="order-items">
                 {line.items.map((item, index) => (
                   <li key={item.id} className="order-item">
-                    <div>
-                      <strong>{t("orders:detail.tool")}{" "}{index + 1}</strong>
-                      <span className="order-row__meta">{INSURANCE_LABEL[item.insuranceStatus]}</span>
+                    <div className="order-item__tool">
+                      <ProductArtwork name={unitInfo(item.unitId)?.name ?? ""} media={unitInfo(item.unitId)?.media} className="order-item__art" />
+                      <div>
+                        <strong>{unitInfo(item.unitId)?.name ?? `${t("orders:detail.tool")} ${index + 1}`}</strong>
+                        <span className="order-row__meta">{INSURANCE_LABEL[item.insuranceStatus]}</span>
+                      </div>
                     </div>
-                    <span className="order-chip order-chip--wait">{ITEM_STATUS_LABEL[item.status]}</span>
                     <span>{formatMoney(item.rentalPrice)}</span>
                     {reviewable && (
                       <span className="order-item__rate">

@@ -5,7 +5,7 @@ import { LazyConfirmDialog } from "@shared/ui/LazyConfirmDialog";
 import { toast } from "@shared/hooks/toast.store";
 import { formatMoney } from "@shared/utils/formatCurrency";
 import { useConfirmOnlineMockPayment } from "@features/orders/payments";
-import { ordersKeys } from "../hooks/useOrders";
+import { ordersKeys } from "../api/orders.keys";
 import { PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL } from "../utils/orderStatus";
 import { formatDateTime } from "../utils/format";
 import type { OrderDetail } from "../types/order.types";

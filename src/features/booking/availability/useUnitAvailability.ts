@@ -1,6 +1,5 @@
 import { availabilityKeys } from "./availability.keys";
 import { useQuery } from "@tanstack/react-query";
-import { USE_MOCK } from "@app/config/app.config";
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
 import type { ApiSuccess } from "@shared/api/api.types";
 import { useSession } from "@features/auth";
@@ -37,7 +36,7 @@ export function useUnitAvailability(unitIds: ReadonlyArray<string | undefined>, 
   const valid = Boolean(period && new Date(period.end) > new Date(period.start));
   const query = useQuery({
     queryKey: availabilityKeys.units(period?.start, period?.end, ids.join(",")),
-    enabled: Boolean(session) && !USE_MOCK && valid && ids.length > 0,
+    enabled: Boolean(session) && valid && ids.length > 0,
     staleTime: 15_000,
     queryFn: async () => {
       const response = await axiosClient.post<ApiSuccess<{ units: CheckedUnit[] }>>("/availability/check", {
@@ -56,7 +55,7 @@ export function useCartAvailability(enabled: boolean, signature: string) {
   const session = useSession();
   const query = useQuery({
     queryKey: availabilityKeys.cart(signature),
-    enabled: Boolean(session) && !USE_MOCK && enabled,
+    enabled: Boolean(session) && enabled,
     staleTime: 15_000,
     queryFn: async () => {
       const response = await axiosClient.get<ApiSuccess<{ units: CheckedUnit[] }>>("/availability/cart");

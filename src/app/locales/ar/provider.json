@@ -48,7 +48,9 @@
     "liveTools": "أدواتي المعروضة",
     "liveToolsHint": "أدوات تم اعتمادها من فريق كنز",
     "nextStep": "الخطوة التالية",
-    "viewTool": "عرض المنتج"
+    "viewTool": "عرض المنتج",
+    "headTitle": "أداة",
+    "countUnit": "أداة"
   },
   "publish": {
     "condition": {

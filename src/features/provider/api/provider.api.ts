@@ -1,6 +1,6 @@
+import { selectApi } from "@app/config/selectApi";
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
 import type { ApiSuccess } from "@shared/api/api.types";
-import { USE_MOCK } from "@app/config/app.config";
 import { PROVIDER_ENDPOINTS } from "./provider.endpoints";
 import type { ConditionGrade, CreatePublicationInput, OwnUnit, OwnerEarnings, PublicationRequest } from "../types/provider.types";
 
@@ -9,7 +9,7 @@ interface Page<T> {
   nextCursor?: string | null;
 }
 
-export const providerApi = {
+const providerApiReal = {
   listRequests: async (): Promise<PublicationRequest[]> =>
     unwrap(await axiosClient.get<ApiSuccess<Page<PublicationRequest>>>(PROVIDER_ENDPOINTS.myRequests, { params: { pageSize: 50 } })).items ?? [],
 
@@ -17,7 +17,6 @@ export const providerApi = {
     unwrap(await axiosClient.post<ApiSuccess<PublicationRequest>>(PROVIDER_ENDPOINTS.requests, input)),
 
   listMyUnits: async (): Promise<OwnUnit[]> => {
-    if (USE_MOCK) return [];
     const page = unwrap(await axiosClient.get<ApiSuccess<Page<OwnUnit>>>(PROVIDER_ENDPOINTS.myUnits));
     return page.items ?? [];
   },
@@ -36,3 +35,5 @@ export const providerApi = {
   requestPriceChange: async (unitId: string, requestedPrice: number): Promise<unknown> =>
     unwrap(await axiosClient.post<ApiSuccess<unknown>>(PROVIDER_ENDPOINTS.priceReviews(unitId), { requestedPrice })),
 };
+
+export const providerApi = selectApi(providerApiReal, () => import("@mock/api").then((m) => m.providerMock));

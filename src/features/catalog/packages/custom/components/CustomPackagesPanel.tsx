@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { StatePanel } from "@shared/components/StatePanel";
-import { BoxIcon, PlusIcon } from "@shared/components/icons";
+import { AddButton, AddTile, SectionHead } from "@shared/components/AddTile";
+import { Pagination } from "@shared/components/Pagination";
+import { usePagination } from "@shared/hooks/usePagination";
 import { LazyConfirmDialog } from "@shared/ui/LazyConfirmDialog";
 import { toast } from "@shared/hooks/toast.store";
 import { toApiError } from "@shared/api/ApiError";
@@ -22,6 +23,7 @@ export function CustomPackagesPanel() {
   const addToCart = useAddCartLine();
   const remove = useRemoveCustomPackage();
   const [removing, setRemoving] = useState<CustomPackage | null>(null);
+  const paging = usePagination(list.data ?? [], 6);
 
   if (list.isPending) return <PageSkeleton label={t("catalog:custom.panel.loading")} count={2} shape="orders" />;
   if (list.isError) {
@@ -36,24 +38,23 @@ export function CustomPackagesPanel() {
 
   return (
     <div className="tools-panel">
+      <SectionHead
+        unit={t("catalog:custom.panel.countUnit")}
+        count={list.data.length}
+        action={list.data.length > 0 && <AddButton label={t("catalog:custom.panel.new")} to={CUSTOM_PACKAGE_PATHS.create} />}
+      />
       {list.data.length === 0 ? (
-        <StatePanel
-          variant="empty"
-          icon={<BoxIcon />}
-          title={t("catalog:custom.panel.empty")}
-          description={t("catalog:custom.panel.emptyHint")}
-          actions={<Link className="kt-btn" to={CUSTOM_PACKAGE_PATHS.create}>{t("catalog:custom.panel.new")}</Link>}
-        />
+        <AddTile label={t("catalog:custom.panel.new")} to={CUSTOM_PACKAGE_PATHS.create} hint={t("catalog:custom.panel.emptyHint")} />
       ) : (
         <>
-          <div className="catalog-grid cp-grid">
-            {list.data.map((item) => (
+          <div className="catalog-grid cp-grid" id="cp-list">
+            {paging.pageItems.map((item) => (
               <ProductCard
                 key={item.id}
                 variant="package"
                 card={{
                   ...packageToCard({ id: item.id, name: item.name, description: item.description ?? undefined, items: item.items }, tools),
-                  favorite: undefined,
+                  favorite: { kind: "customPackage", id: item.id },
                   detailsTo: customPackageDetailsPath(item.id),
                   busy: addToCart.isPending,
                   onAdd: () => addToCart.mutate({ lineType: "CURATED", packageId: item.id, customPackage: true }),
@@ -62,12 +63,8 @@ export function CustomPackagesPanel() {
                 }}
               />
             ))}
-            <Link className="addr-add-tile tools-add-tile cp-new-tile" to={CUSTOM_PACKAGE_PATHS.create}>
-              <span className="addr-add-tile__plus" aria-hidden="true"><PlusIcon width={24} height={24} /></span>
-              {t("catalog:custom.panel.new")}
-              <span className="tools-add-tile__hint">{t("catalog:custom.cta.text")}</span>
-            </Link>
           </div>
+          <Pagination page={paging.page} pageCount={paging.pageCount} onChange={paging.setPage} scrollTarget="#cp-list" />
         </>
       )}
 

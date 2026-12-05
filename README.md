@@ -53,7 +53,6 @@ npm run dev              # http://localhost:5173
 |---|---|
 | `npm run dev` | Development server (port 5173) |
 | `npm run build` | Type-check (`tsc -b`) then production build into `dist/` |
-| `npm run preview` | Serve the production build locally (port 4173); use it for Lighthouse |
 | `npm run lint` | Run ESLint |
 
 ### Environment variables
@@ -77,6 +76,33 @@ node scripts/seed-demo.cjs         # apply
 ```
 
 The seeder fills the catalog plus orders in every status, addresses, packages and notifications. Demo account passwords come from `DEV_SEED_PASSWORD` in the backend `.env`.
+
+### Mock mode (run without the backend)
+
+The whole app can run on built-in demo data, with no backend, database or network.
+
+```bash
+# .env
+VITE_USE_MOCK=true
+```
+
+Restart `npm run dev` after changing `.env`. Demo login: phone `+963912345678`, password `KanzDemo2026!`.
+
+**What the data is.** The catalog mirrors the backend seed `kanz_toolz/seeds/catalog-demo.sql` one-to-one: 4 categories, 11 products, 15 variants (with insurance amounts and specifications), 30 units, 4 packages (technician fee 25000, delivery zones Damascus 10000 / Rif Dimashq 20000), with the same ids. Orders (pending, in rental, closed), notifications, the owner's tools / publication requests / earnings, reviews and saved custom packages are small in-memory demo sets.
+
+| Area | Where |
+|---|---|
+| Catalog seed (generated from the SQL) | `src/mock/seed/catalog.seed.ts` |
+| In-memory DB: orders, notifications, own tools, reviews, custom packages | `src/mock/db.ts` |
+| Mock API implementations for those modules | `src/mock/api.ts` |
+| Photo lookup | `src/mock/photos.ts` |
+| Per-feature mocks (auth, cart, checkout, profile, favorites, catalog) | `src/features/*/mock/` |
+
+Each real API module is wrapped with `selectApi(real, loadMock)`, so with `VITE_USE_MOCK=false` the mock code is never loaded.
+
+**Photos.** Demo photos live in `src/assets/mock-photos/` (WebP, 640px) and are bundled by Vite. Naming: `<slug>.webp` is the main photo and `<slug>-1.webp` … `<slug>-4.webp` are extra angles (slugs: drill, hammer-drill, angle-grinder, circular-saw, lawn-mower, hedge-trimmer, scaffold, concrete-mixer, laser-level, pressure-washer, vacuum, ladder, tool-kit). Sources and licences are in `src/assets/mock-photos/CREDITS.md`. Media ids in mock mode look like `mock-photo:drill-2`.
+
+**Limits.** Changes (new orders, reviews, favorites edits, new tools) live in memory and reset on page reload. To add a tool, add its unit to `catalog.seed.ts` and drop its photos in `mock-photos/`.
 
 ---
 

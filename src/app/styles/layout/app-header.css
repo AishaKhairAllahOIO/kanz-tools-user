@@ -375,3 +375,31 @@
   .kt-header__nav-label { font-size: 14px; }
   .kt-header__login { min-width: 88px; font-size: 13px; padding-inline: 8px; }
 }
+
+/* Cart reaction when something is added (button, drag & drop, details page): a soft swing + pop. */
+.kt-header__icon-slot--shake { animation: kt-cart-shake 0.75s cubic-bezier(0.36, 0.07, 0.19, 0.97); transform-origin: 50% 20%; }
+.kt-header__icon-slot--shake .kt-header__icon { color: var(--kt-prime); }
+@keyframes kt-cart-shake {
+  0% { transform: scale(1) rotate(0); }
+  12% { transform: scale(1.25) rotate(-16deg); }
+  28% { transform: scale(1.2) rotate(14deg); }
+  44% { transform: scale(1.15) rotate(-10deg); }
+  60% { transform: scale(1.1) rotate(7deg); }
+  76% { transform: scale(1.05) rotate(-3deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) { .kt-header__icon-slot--shake { animation: none; } }
+
+/* Bell rings when a new notification arrives. */
+.kt-header__icon-slot--ring { animation: kt-bell-ring 0.9s ease-in-out; transform-origin: 50% 10%; }
+.kt-header__icon-slot--ring .kt-header__icon { color: var(--kt-prime); }
+@keyframes kt-bell-ring {
+  0%, 100% { transform: rotate(0); }
+  10% { transform: rotate(22deg); }
+  25% { transform: rotate(-20deg); }
+  40% { transform: rotate(16deg); }
+  55% { transform: rotate(-12deg); }
+  70% { transform: rotate(7deg); }
+  85% { transform: rotate(-3deg); }
+}
+@media (prefers-reduced-motion: reduce) { .kt-header__icon-slot--ring { animation: none; } }

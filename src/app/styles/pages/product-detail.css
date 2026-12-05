@@ -156,3 +156,7 @@
 .pd-side-card .pd-price { padding: 14px 18px; border: 1px solid var(--kt-orange-50); border-radius: 12px; background: var(--kt-grey-95); }
 .pd-side-card .pd-buybox { padding: 0; border: 0; background: transparent; }
 .pd-topbar .kt-back { margin-block-start: 12px; }
+
+/* Package contents: every row shows the tool photo (generic photo when the unit has none). */
+.pd-contents__icon { width: 64px; height: 64px; overflow: hidden; border-radius: 12px; background: #ebf6ff; }
+.pd-contents__icon img { width: 100%; height: 100%; object-fit: cover; }

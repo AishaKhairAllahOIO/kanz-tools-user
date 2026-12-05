@@ -1,3 +1,4 @@
+import { selectApi } from "@app/config/selectApi";
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
 import type { ApiSuccess } from "@shared/api/api.types";
 import { CUSTOM_PACKAGES_ENDPOINT } from "./customPackages.endpoints";
@@ -28,7 +29,7 @@ function map(raw: RawCustomPackage): CustomPackage {
   };
 }
 
-export const customPackagesApi = {
+const customPackagesApiReal = {
   async list(): Promise<CustomPackage[]> {
     const all: CustomPackage[] = [];
     let cursor: string | null = null;
@@ -69,7 +70,7 @@ export const customPackagesApi = {
     for (const item of input.items) {
       if (!have.has(item.variantId)) await axiosClient.post(`${BASE}/${packageId}/items`, item);
     }
-    return customPackagesApi.get(packageId);
+    return customPackagesApiReal.get(packageId);
   },
 
   /** The backend has no delete: a package is hidden by deactivating it. */
@@ -77,3 +78,5 @@ export const customPackagesApi = {
     await axiosClient.patch(`${BASE}/${packageId}`, { isActive: false });
   },
 };
+
+export const customPackagesApi = selectApi(customPackagesApiReal, () => import("@mock/api").then((m) => m.customPackagesMock));

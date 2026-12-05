@@ -140,6 +140,8 @@ export function EditProfileDialog({ open, profile, onClose }: Props) {
             {invalid && <span className="kt-pdialog__error" role="alert">{t("profile:edit.nameError")}</span>}
           </label>
 
+          <label className="kt-pdialog__field">{t("profile:edit.phone")}<input value={profile.phone} readOnly dir="ltr" style={{ textAlign: "right" }} />
+          </label>
         </div>
 
         <footer className="kt-pdialog__foot">

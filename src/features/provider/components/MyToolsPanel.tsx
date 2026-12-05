@@ -1,8 +1,12 @@
 import { useState } from "react";
+import { AddButton, AddTile, SectionHead } from "@shared/components/AddTile";
+import { Pagination } from "@shared/components/Pagination";
+import { usePagination } from "@shared/hooks/usePagination";
+import toolFallback from "@assets/catalog/tool-fallback.webp";
 import { Link } from "react-router";
 import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { StatePanel } from "@shared/components/StatePanel";
-import { ChevronDownIcon, PlusIcon, WrenchIcon } from "@shared/components/icons";
+import { ChevronDownIcon } from "@shared/components/icons";
 import { formatMoney } from "@shared/utils/formatCurrency";
 import { AuthImage } from "@shared/ui/AuthImage";
 import { LazyConfirmDialog } from "@shared/ui/LazyConfirmDialog";
@@ -47,7 +51,7 @@ function unitStage(unit: OwnUnit): Stage {
 function Thumb({ mediaId }: { mediaId?: string }) {
   return (
     <span className="tool-card__thumb">
-      <AuthImage mediaId={mediaId} fallback={<WrenchIcon width={28} height={28} aria-hidden="true" />} />
+      <AuthImage mediaId={mediaId} fallback={<img src={toolFallback} alt="" loading="lazy" decoding="async" />} />
     </span>
   );
 }
@@ -131,14 +135,16 @@ function FoldSection({ title, hint, count, defaultOpen = true, children }: FoldP
 
 export function MyToolsPanel() {
   const { t } = useTranslation();
+  const [publishing, setPublishing] = useState(false);
+  const onPublishingChange = setPublishing;
   const units = useMyUnits();
   const requests = usePublicationRequests();
   const earnings = useOwnerEarnings();
-  const [publishing, setPublishing] = useState(false);
   const [editing, setEditing] = useState<OwnUnit | null>(null);
   const [pricing, setPricing] = useState<OwnUnit | null>(null);
   const [retiring, setRetiring] = useState<OwnUnit | null>(null);
   const retire = useRetireUnit();
+  const unitPaging = usePagination(units.data ?? [], 6);
 
   if (units.isPending || requests.isPending) return <PageSkeleton label={t("provider:panel.loading")} count={2} shape="tools" />;
   if (units.isError || requests.isError) {
@@ -175,11 +181,12 @@ export function MyToolsPanel() {
 
   return (
     <div className="tools-panel">
-      <button type="button" className="addr-add-tile tools-add-tile" onClick={() => setPublishing(true)}>
-        <span className="addr-add-tile__plus" aria-hidden="true"><PlusIcon width={24} height={24} /></span>
-        {t("provider:panel.addTool")}
-        <span className="tools-add-tile__hint">{t("provider:panel.intro")}</span>
-      </button>
+      <SectionHead
+        unit={t("provider:panel.countUnit")}
+        count={units.data.length + openRequests.length}
+        action={!empty && <AddButton label={t("provider:panel.addTool")} onClick={() => setPublishing(true)} />}
+      />
+      {empty && <AddTile label={t("provider:panel.addTool")} onClick={() => setPublishing(true)} hint={t("provider:panel.intro")} />}
 
       {totals && (
         <FoldSection title={t("provider:panel.earningsTitle")}>
@@ -219,7 +226,7 @@ export function MyToolsPanel() {
       {units.data.length > 0 && (
         <FoldSection title={t("provider:panel.liveTools")} hint={t("provider:panel.liveToolsHint")} count={units.data.length}>
           <ul className="tools-list">
-            {units.data.map((unit) => (
+            {unitPaging.pageItems.map((unit) => (
               <ToolCard
                 key={unit.id}
                 mediaId={unit.media?.[0]?.id}
@@ -234,11 +241,11 @@ export function MyToolsPanel() {
               />
             ))}
           </ul>
+          <Pagination page={unitPaging.page} pageCount={unitPaging.pageCount} onChange={unitPaging.setPage} />
         </FoldSection>
       )}
 
-
-      <PublishToolDialog open={publishing} onClose={() => setPublishing(false)} />
+      <PublishToolDialog open={publishing} onClose={() => onPublishingChange(false)} />
       <EditToolDialog unit={editing} onClose={() => setEditing(null)} />
       <PriceChangeDialog unit={pricing} onClose={() => setPricing(null)} />
       <LazyConfirmDialog

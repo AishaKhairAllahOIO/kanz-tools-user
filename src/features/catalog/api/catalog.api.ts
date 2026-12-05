@@ -12,6 +12,11 @@ import type {
   ProductVariant,
 } from "@features/catalog/products/types/product.types";
 import { t } from "@shared/i18n";
+import { USE_MOCK } from "@app/config/app.config";
+
+const mockCatalog = () => import("@features/catalog/products/mock/productDetails.data");
+const mockPackageData = () => import("@features/catalog/packages/mock/data");
+const notFoundInMock = (what: string) => new Error(`${what} not found (mock data)`);
 
 interface CursorPage<T> {
   items: T[];
@@ -125,6 +130,7 @@ export function mapUnit(raw: RawUnit): CatalogUnit {
 let unitsCache: { at: number; promise: Promise<CatalogUnit[]> } | null = null;
 
 export function fetchCatalogUnits(): Promise<CatalogUnit[]> {
+  if (USE_MOCK) return mockCatalog().then((m) => m.mockCatalogUnits);
   const now = Date.now();
   if (unitsCache && now - unitsCache.at < 15_000) return unitsCache.promise;
   const promise = fetchAllPages<RawUnit>(CATALOG_ENDPOINTS.units).then((units) => units.map(mapUnit));
@@ -136,12 +142,18 @@ export function fetchCatalogUnits(): Promise<CatalogUnit[]> {
 }
 
 export async function fetchCatalogUnitsPreview(limit: number): Promise<CatalogUnit[]> {
+  if (USE_MOCK) return (await mockCatalog()).mockCatalogUnits.slice(0, limit);
   if (unitsCache && Date.now() - unitsCache.at < 15_000) return (await unitsCache.promise).slice(0, limit);
   const response = await axiosClient.get<ApiSuccess<CursorPage<RawUnit>>>(CATALOG_ENDPOINTS.units, { params: { pageSize: limit } });
   return unwrap(response).items.slice(0, limit).map(mapUnit);
 }
 
 export async function fetchCatalogUnit(unitId: string): Promise<CatalogUnit> {
+  if (USE_MOCK) {
+    const found = (await mockCatalog()).mockCatalogUnits.find((unit) => unit.id === unitId);
+    if (!found) throw notFoundInMock("Unit");
+    return found;
+  }
   return mapUnit(unwrap(await axiosClient.get<ApiSuccess<RawUnit>>(CATALOG_ENDPOINTS.unit(unitId))));
 }
 
@@ -161,10 +173,16 @@ export function mapPackage(raw: RawPackage): Package {
 }
 
 export async function fetchPackages(): Promise<Package[]> {
+  if (USE_MOCK) return (await mockPackageData()).mockPackages;
   return (await fetchAllPages<RawPackage>(CATALOG_ENDPOINTS.packages)).map(mapPackage);
 }
 
 export async function fetchPackage(packageId: string): Promise<Package> {
+  if (USE_MOCK) {
+    const found = (await mockPackageData()).mockPackages.find((item) => item.id === packageId);
+    if (!found) throw notFoundInMock("Package");
+    return found;
+  }
   return mapPackage(unwrap(await axiosClient.get<ApiSuccess<RawPackage>>(CATALOG_ENDPOINTS.package(packageId))));
 }
 

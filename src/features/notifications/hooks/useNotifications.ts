@@ -3,7 +3,6 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteD
 import { notificationsApi } from "../api/notifications.api";
 import type { NotificationsPage } from "../types/notifications.types";
 
-import { USE_MOCK } from "@app/config/app.config";
 
 const POLL_MS = 30_000;
 
@@ -22,7 +21,7 @@ export const useUnreadCount = (enabled: boolean) =>
   useQuery({
     queryKey: notificationsKeys.unread(),
     queryFn: notificationsApi.unreadCount,
-    enabled: enabled && !USE_MOCK,
+    enabled: enabled,
     refetchInterval: POLL_MS,
     refetchOnWindowFocus: true,
     staleTime: 10_000,

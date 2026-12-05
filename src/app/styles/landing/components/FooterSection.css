@@ -3,12 +3,12 @@
   align-items: flex-start;
   justify-content: center;
   width: 100%;
-  height: 380px;
+  height: 451px;
   margin-top: 82px;
-  margin-bottom: 30px;
-  padding: 32px 0;
+  margin-bottom: 0;
+  padding: 32px 0 23px;
   border-radius: var(--kt-radius-12) var(--kt-radius-12) 0 0;
-  background: var(--kt-gray-50);
+  background: linear-gradient(180deg, var(--kt-blue-100) 0%, var(--kt-gray-50) 133.76%);
 }
 
 .kt-footer__inner {
@@ -18,7 +18,7 @@
   justify-content: center;
   gap: 80px;
   width: 1438px;
-  height: 348px;
+  height: 396px;
 }
 
 .kt-footer__columns {

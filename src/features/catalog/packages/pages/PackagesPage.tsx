@@ -76,7 +76,7 @@ export function PackagesPage() {
           placeholder={t("catalog:packages.searchExample")}
           aria-label={t("catalog:packages.searchLabel")}
         />
-        <button type="button" className="products-search__clear" aria-label={t("catalog:packages.clearSearch")} onClick={() => setSearch("")}>
+        <button type="button" className="products-search__clear" hidden={!search} aria-label={t("catalog:packages.clearSearch")} onClick={() => setSearch("")}>
           <CloseIcon width={22} height={22} />
         </button>
       </div>

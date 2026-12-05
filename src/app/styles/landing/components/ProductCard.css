@@ -2,14 +2,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   justify-content: center;
-  gap: 40px;
-  width: 100%;
-}
-
-.kt-card-grid--package,
-.kt-card-grid--tool {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px;
+  width: 100%;
 }
 
 .kt-card {
@@ -300,3 +294,6 @@
 .kt-card__actions--stack .kt-card__button--outline { flex: 1 1 0; }
 .kt-card__button--danger { flex: 1 1 0; padding-inline: 16px; border-color: #f0c4d2; background: #fff; color: #d6336c; cursor: pointer; }
 .kt-card__button--danger:hover { background: #fdecf2; }
+
+/* Own tool: the add button is locked */
+.kt-card__button--locked:disabled { background: #eef2f6; border-color: #dfe6ef; color: #6b7a86; cursor: not-allowed; opacity: 1; }

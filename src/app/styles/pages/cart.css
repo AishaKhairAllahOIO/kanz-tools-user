@@ -1,6 +1,6 @@
 .cart-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 400px;
   gap: 24px;
   align-items: start;
 }
@@ -283,3 +283,33 @@ a.cart-item__name:hover { color: var(--kt-orange-50); text-decoration: underline
 }
 .cart-summary__clear:hover:not(:disabled) { background: #fdece8; }
 .cart-summary__clear:disabled { opacity: 0.5; cursor: default; }
+
+/* ── Cart: soft borders, calm depth ── */
+.cart-layout .kt-panel { border-color: #e8edf3; box-shadow: none; }
+.cart-line { gap: 4px; overflow: hidden; border-radius: 16px; background: #fff; }
+.cart-item { border-top-style: solid; border-top-color: #eef2f6; transition: background-color 0.2s; }
+.cart-item:hover { background: rgb(141 166 196 / 8%); }
+.cart-item__art { border-radius: 14px; background: #eaf3fb; box-shadow: none; }
+.cart-contents__title { margin: 0 0 12px; color: #2d3748; font-size: 18px; font-weight: 700; }
+.cart-side { display: grid; gap: 16px; align-self: start; }
+.cart-summary { gap: 6px; padding: 28px; }
+.cart-summary__rows > div { padding: 14px 0; border-bottom-color: #eef2f6; }
+.cart-summary__period dd { font-size: 15px; }
+.cart-summary .kt-panel__text { margin: 8px 0 0; line-height: 1.8; }
+.cart-actions { padding: 16px; }
+.cart-actions__list { display: grid; gap: 10px; }
+.cart-actions__list .cart-summary__clear { justify-self: center; }
+.cart-summary__total { align-items: baseline; font-size: 17px; }
+.cart-summary__total dt { white-space: nowrap; }
+.cart-summary__total dd { white-space: nowrap; font-size: 20px; }
+
+/* Summary: two separated columns (label | value), one proportional font size */
+.cart-summary__rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 20px; }
+.cart-summary__rows > div { display: contents; }
+.cart-summary__rows dt, .cart-summary__rows dd { padding: 13px 0; border-bottom: 1px solid #eef2f6; font-size: 15px; line-height: 1.6; }
+.cart-summary__rows dt { color: #6b7a86; font-weight: 500; }
+.cart-summary__rows dd { margin: 0; color: #2d3748; font-weight: 700; text-align: start; }
+.cart-summary__rows .cart-summary__period { display: contents !important; }
+.cart-summary__rows .cart-summary__period dd { font-size: 15px; }
+.cart-summary__rows .cart-summary__total dt, .cart-summary__rows .cart-summary__total dd { border-bottom: 0; font-size: 16px; }
+.cart-summary__rows .cart-summary__total dd { color: var(--kt-prime); font-size: 18px; }

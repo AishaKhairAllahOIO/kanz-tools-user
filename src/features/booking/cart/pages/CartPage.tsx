@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { LazyConfirmDialog } from "@shared/ui/LazyConfirmDialog";
 import { FeaturePage } from "@shared/components/FeaturePage";
@@ -12,7 +12,7 @@ import { ProductArtwork, useUnitMedia } from "@features/catalog/products";
 import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
 import { CHECKOUT_PATHS } from "@features/booking/checkout/routes/checkout.paths";
 import { isPlaceholderPeriod } from "../utils/cartPeriod.store";
-import { cartEstimate, itemDailyPrice, itemEstimate, rentalDays } from "../utils/cartTotals";
+import { cartEstimate, duplicateItemIds, itemDailyPrice, itemEstimate, rentalDays } from "../utils/cartTotals";
 import { useCartAvailability } from "@features/booking/availability";
 import { useCart } from "../hooks/useCart";
 import { useRemoveCartItem } from "../hooks/useRemoveCartItem";
@@ -52,7 +52,13 @@ export function CartPage() {
     allItems.length > 0,
     allItems.map((item) => `${item.id}:${item.startAt}:${item.endAt}`).join("|"),
   );
-  const hasBooked = allItems.some((item) => availabilityOf(item.unitId)?.available === false);
+  const duplicates = useMemo(() => duplicateItemIds(allItems), [allItems]);
+  const blockedLabel = (item: (typeof allItems)[number]) => {
+    const checked = availabilityOf(item.unitId);
+    if (checked?.available === false) return checked.label;
+    return item.id && duplicates.has(item.id) ? t("cart:availability.duplicate") : "";
+  };
+  const hasBooked = allItems.some((item) => blockedLabel(item) !== "");
 
   return (
     <FeaturePage
@@ -92,10 +98,10 @@ export function CartPage() {
               const items = line.items ?? [];
               const isPackage = line.lineType === "CURATED";
               return (
-                <section className="kt-panel" key={line.id ?? index} aria-label={line.package?.name ?? t("cart:line.selectedTools")}>
+                <section className={`kt-panel cart-line${isPackage ? " cart-line--package" : ""}`} key={line.id ?? index} aria-label={line.package?.name ?? t("cart:line.selectedTools")}>
+                  <h2 className="cart-contents__title">{t("cart:contents.title")}</h2>
                   <header className="cart-line__head">
                     <div className="cart-line__title">
-                      <span className="kt-tag">{isPackage ? t("cart:line.package") : t("cart:line.selectedTools")}</span>
                       <h2 className="kt-panel__title">{line.package?.name ?? t("cart:line.customOrder")}</h2>
                       <span className="cart-line__count">{t("cart:line.count", { count: items.length })}</span>
                     </div>
@@ -114,8 +120,8 @@ export function CartPage() {
                       const name = item.unit?.title ?? item.unit?.variant?.name ?? t("cart:line.unitsToRent");
                       const daily = itemDailyPrice(item);
                       const total = itemEstimate(item);
-                      const checked = availabilityOf(item.unitId);
-                      const blocked = checked?.available === false;
+                      const blockedText = blockedLabel(item);
+                      const blocked = blockedText !== "";
                       return (
                         <li className={`cart-item${blocked ? " cart-item--blocked" : ""}`} key={item.id ?? item.unitId}>
                           <ProductArtwork name={item.unit?.variant?.name ?? name} media={mediaOf(item.unitId, item.unit?.media)} className="cart-item__art" />
@@ -124,7 +130,7 @@ export function CartPage() {
                             {daily && (
                               <span className="cart-item__meta">{formatMoney(daily)}{" "}{t("cart:line.perDay")}{" "}{rentalDays(item)}{" "}{t("cart:line.day")}</span>
                             )}
-                            {blocked && <span className="cart-item__booked" role="status">{checked.label}</span>}
+                            {blocked && <span className="cart-item__booked" role="status">{blockedText}</span>}
                           </div>
                           <div className="cart-item__side">
                             {total !== undefined && <span className="cart-item__total">{formatMoney(total)}</span>}
@@ -158,6 +164,7 @@ export function CartPage() {
             {cartQuery.data && <TechnicianPanel cart={cartQuery.data} firstItemStart={firstItemStart} />}
           </div>
 
+          <div className="cart-side">
           <aside className="kt-panel cart-summary" aria-label={t("cart:summary.label")}>
             <h2 className="kt-panel__title">{t("cart:summary.title")}</h2>
             <dl className="cart-summary__rows">
@@ -177,17 +184,22 @@ export function CartPage() {
             </dl>
             <p className="kt-panel__text">{t("cart:summary.priceNote")}</p>
             {hasBooked && <p className="kt-alert kt-alert--warning" role="alert">{t("cart:availability.notice")}</p>}
-            <Link className="kt-btn kt-btn--block" to={CHECKOUT_PATHS.checkout}>{t("cart:summary.checkout")}</Link>
-            <button
-              className="cart-summary__clear"
-              type="button"
-              disabled={removing || removeItem.isPending}
-              onClick={() => setPending({ ids: allItems.flatMap((item) => (item.id ? [item.id] : [])), label: t("cart:clear.label") })}
-            >
-              <TrashIcon />{" "}{t("cart:clear.button")}
-            </button>
-            <Link className="kt-btn kt-btn--outline kt-btn--block" to={PRODUCT_PATHS.list}>{t("cart:summary.keepBrowsing")}</Link>
           </aside>
+          <div className="kt-panel cart-actions">
+            <div className="cart-actions__list">
+              <Link className="kt-btn kt-btn--block" to={CHECKOUT_PATHS.checkout}>{t("cart:summary.checkout")}</Link>
+              <button
+                className="cart-summary__clear"
+                type="button"
+                disabled={removing || removeItem.isPending}
+                onClick={() => setPending({ ids: allItems.flatMap((item) => (item.id ? [item.id] : [])), label: t("cart:clear.label") })}
+              >
+                <TrashIcon />{" "}{t("cart:clear.button")}
+              </button>
+              <Link className="kt-btn kt-btn--outline kt-btn--block" to={PRODUCT_PATHS.list}>{t("cart:summary.keepBrowsing")}</Link>
+            </div>
+          </div>
+          </div>
         </div>
       )}
       <LazyConfirmDialog

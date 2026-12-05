@@ -37,7 +37,7 @@
   flex-direction: column;
   width: 100%;
   border-radius: 16px;
-  background: var(--kt-white-100);
+  background: var(--kt-blue-50);
 }
 
 .kt-faq__trigger {

@@ -9,6 +9,7 @@ import { useAddCartLine } from "@features/booking/cart";
 import { useAddToCartAndOpen } from "@features/booking/cart";
 import { CatalogFilter } from "@features/catalog/components/CatalogFilter";
 import { ProductCard } from "@features/catalog/components/ProductCard";
+import { useOwnUnitIds } from "@features/provider";
 import { dailyPrice, unitToCard } from "../utils/unitCard";
 import { useCatalogUnits } from "../hooks/useCatalogUnits";
 import { Pagination } from "@shared/components/Pagination";
@@ -29,6 +30,7 @@ export function ProductsPage() {
   const unitsQuery = useCatalogUnits();
   const cart = useAddToCartAndOpen();
   const quickAdd = useAddCartLine();
+  const isOwn = useOwnUnitIds();
 
   const selectedCategory = (categoriesQuery.data ?? []).find((category) => category.slug === categorySlug);
   const term = useDebounce(search.trim());
@@ -84,7 +86,7 @@ export function ProductsPage() {
           placeholder={t("catalog:products.searchExample")}
           aria-label={t("catalog:products.searchLabel")}
         />
-        <button type="button" className="products-search__clear" aria-label={t("catalog:products.clearSearch")} onClick={() => setSearch("")}>
+        <button type="button" className="products-search__clear" hidden={!search} aria-label={t("catalog:products.clearSearch")} onClick={() => setSearch("")}>
           <CloseIcon width={22} height={22} />
         </button>
       </div>
@@ -123,6 +125,7 @@ export function ProductsPage() {
               card={{
                 ...unitToCard(unit),
                 busy: cart.isPending,
+                locked: isOwn(unit.id),
                 onDropAdd: () => {
                   if (unit.id) quickAdd.mutate({ lineType: "CUSTOM", items: [{ unitId: unit.id }] });
                 },

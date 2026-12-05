@@ -6,6 +6,7 @@ import { unitToCard } from "@features/catalog/products";
 import { useAddToCartAndOpen } from "@features/booking/cart";
 import { useAddCartLine } from "@features/booking/cart";
 import { useLandingUnits } from "@features/landing/hooks/useLandingCatalog";
+import { useOwnUnitIds } from "@features/provider";
 import { ProductCard, type ProductCardView } from "@features/catalog";
 
 export function PopularToolsSection() {
@@ -14,11 +15,13 @@ export function PopularToolsSection() {
   const unitsQuery = useLandingUnits();
   const cart = useAddToCartAndOpen();
   const quickAdd = useAddCartLine();
+  const isOwn = useOwnUnitIds();
   const units = unitsQuery.data ?? [];
   const views: ProductCardView[] = units.length
     ? units.map((unit) => ({
         ...unitToCard(unit),
         busy: cart.isPending,
+        locked: isOwn(unit.id),
         onDropAdd: () => {
           if (unit.id) quickAdd.mutate({ lineType: "CUSTOM", items: [{ unitId: unit.id }] });
         },

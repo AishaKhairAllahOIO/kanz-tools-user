@@ -27,7 +27,9 @@ import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { ordersKeys } from "@features/orders";
 import { Select } from "@shared/ui/Select";
 import { DateTimePicker } from "@shared/ui/DateTimePicker";
-import { getCartPeriod, getChosenPeriod, useCartPeriodStore, useRemoveCartItem } from "@features/booking/cart";
+import { duplicateItemIds, getCartPeriod, getChosenPeriod, useCartPeriodStore, useRemoveCartItem } from "@features/booking/cart";
+import { useScrollFog } from "@shared/hooks/useScrollFog";
+import { ReceiptIcon } from "@shared/components/icons";
 import { useUnitAvailability } from "@features/booking/availability";
 import { useTranslation } from "react-i18next";
 
@@ -81,7 +83,24 @@ export function CheckoutPage() {
     cartItems.map((item) => item.unitId),
     periodValid ? { start: new Date(startAt).toISOString(), end: new Date(endAt).toISOString() } : null,
   );
-  const hasBooked = cartItems.some((item) => availabilityOf(item.unitId)?.available === false);
+  const duplicates = useMemo(() => duplicateItemIds(cartItems), [cartItems]);
+  /** Items that cannot be rented right now (booked, own tool, or the same unit twice), each with a reason and the cart ids to remove. */
+  const blockedEntries = lines.flatMap((line) => (line.items ?? []).flatMap((item) => {
+    const checked = availabilityOf(item.unitId);
+    const label = checked?.available === false ? checked.label : item.id && duplicates.has(item.id) ? t("cart:availability.duplicate") : "";
+    if (!label) return [];
+    const removeIds = line.package ? (line.items ?? []).flatMap((entry) => (entry.id ? [entry.id] : [])) : item.id ? [item.id] : [];
+    return [{
+      key: item.id ?? item.unitId,
+      name: item.unit?.title ?? item.unit?.variant?.name ?? t("checkout:summary.unitsToRent"),
+      packageName: line.package?.name,
+      label,
+      removeIds,
+    }];
+  }));
+  const blockedByUnit = new Map(blockedEntries.map((entry) => [entry.key, entry]));
+  const hasBooked = blockedEntries.length > 0;
+  const fogRef = useScrollFog<HTMLUListElement>([lines.length, itemCount]);
   const quote = createQuote.data;
   const loading = updateCartItem.isPending || createQuote.isPending || confirmOrder.isPending || clearing;
 
@@ -141,7 +160,13 @@ export function CheckoutPage() {
         return;
       }
       setErrorScope("quote");
-      setErrorMessage(describeCheckoutError(error, t("checkout:errors.quoteFailed")).message);
+      const info = describeCheckoutError(error, t("checkout:errors.quoteFailed"));
+      if (["UNIT_NOT_AVAILABLE", "UNIT_NOT_ELIGIBLE", "OWNER_SELF_RENTAL"].includes(info.code)) {
+        // find out which tools are the problem so they can be pointed out (and removed) right here
+        void queryClient.invalidateQueries({ queryKey: ["availability"] });
+        void queryClient.invalidateQueries({ queryKey: cartKeys.all });
+      }
+      setErrorMessage(info.message);
     }
   }
 
@@ -290,7 +315,24 @@ export function CheckoutPage() {
               </div>
             </section>
 
-            {hasBooked && <p className="kt-alert kt-alert--warning" role="alert">{t("cart:availability.notice")}</p>}
+            {hasBooked && (
+              <div className="co-blocked" role="alert">
+                <p className="co-blocked__title">{t("cart:availability.notice")}</p>
+                <ul className="co-blocked__list">
+                  {blockedEntries.map((entry) => (
+                    <li key={entry.key}>
+                      <div className="co-blocked__info">
+                        <strong>{entry.name}</strong>
+                        <span>{entry.packageName ? `${entry.packageName} · ` : ""}{entry.label}</span>
+                      </div>
+                      <button type="button" className="co-blocked__remove" disabled={removeItem.isPending} onClick={() => entry.removeIds.forEach((id) => removeItem.mutate(id))}>
+                        {entry.packageName ? t("cart:availability.removePackageBooked") : t("cart:availability.removeBooked")}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {errorMessage && errorScope === "quote" && !hasBooked && <p className="kt-alert kt-alert--error" role="alert">{errorMessage}</p>}
             <button className="kt-btn co-submit" type="submit" disabled={loading || addresses.length === 0 || addressOutOfZone || hasBooked}>
               {createQuote.isPending ? t("checkout:quote.creating") : t("checkout:quote.create")}
@@ -299,24 +341,25 @@ export function CheckoutPage() {
 
           <aside className="co-card co-summary" aria-label={t("checkout:summary.title")}>
             <header className="co-summary__head">
-              <div>
-                <p className="co-summary__eyebrow">{t("checkout:summary.title")}</p>
-                <h2 className="co-summary__title">{t("checkout:summary.selectedTools")}</h2>
-                <p className="co-summary__count">{t("checkout:summary.unitsCount")}{" "}{itemCount}</p>
-              </div>
-              <Link className="kt-btn kt-btn--outline kt-btn--sm" to={CART_PATHS.cart}>{t("checkout:summary.editCart")}</Link>
+              <h2 className="co-summary__title">
+                <ReceiptIcon width={24} height={24} aria-hidden="true" />
+                {t("checkout:summary.invoiceTitle")}
+              </h2>
+              <span className="co-summary__chip">{t("checkout:summary.unitsCount")}{" "}{itemCount}</span>
             </header>
-            <ul className="co-items">
+            <div className="co-summary__sub">
+              <span>{t("checkout:summary.selectedTools")}</span>
+              <Link className="co-summary__edit" to={CART_PATHS.cart}>{t("checkout:summary.editCart")}</Link>
+            </div>
+            <ul className="co-items kt-fog" ref={fogRef}>
               {lines.map((line, index) => (
                 <li className="co-line" key={line.id ?? line.package?.id ?? line.items?.map((item) => item.unitId).join("-") ?? index}>
                   {line.package?.name && <h3 className="co-line__name">{line.package.name}</h3>}
                   {line.items?.map((item) => {
                     const name = item.unit?.title ?? item.unit?.variant?.name ?? t("checkout:summary.unitsToRent");
-                    const checked = availabilityOf(item.unitId);
-                    const blocked = checked?.available === false;
-                    const removeIds = line.package ? (line.items ?? []).flatMap((entry) => (entry.id ? [entry.id] : [])) : item.id ? [item.id] : [];
+                    const blocked = blockedByUnit.get(item.id ?? item.unitId);
                     return (
-                      <div className={`co-item${blocked ? " co-item--blocked" : ""}`} key={item.unitId}>
+                      <div className={`co-item${blocked ? " co-item--blocked" : ""}`} key={item.id ?? item.unitId}>
                         <ProductArtwork
                           name={item.unit?.variant?.name ?? name}
                           media={mediaOf(item.unitId, item.unit?.media)}
@@ -326,12 +369,12 @@ export function CheckoutPage() {
                           <strong className="co-item__name">{name}</strong>
                           {blocked && (
                             <>
-                              <span className="co-item__booked" role="status">{checked.label}</span>
+                              <span className="co-item__booked" role="status">{blocked.label}</span>
                               <button
                                 type="button"
                                 className="co-item__remove"
                                 disabled={removeItem.isPending}
-                                onClick={() => removeIds.forEach((id) => removeItem.mutate(id))}
+                                onClick={() => blocked.removeIds.forEach((id) => removeItem.mutate(id))}
                               >
                                 {line.package ? t("cart:availability.removePackageBooked") : t("cart:availability.removeBooked")}
                               </button>
@@ -344,6 +387,7 @@ export function CheckoutPage() {
                 </li>
               ))}
             </ul>
+
             {!quote && <p className="co-hint">{t("checkout:summary.quoteHint")}</p>}
             {errorMessage && errorScope === "confirm" && <p className="kt-alert kt-alert--error" role="alert">{errorMessage}</p>}
           </aside>
@@ -364,16 +408,16 @@ export function CheckoutPage() {
             <div><dt>{t("checkout:summary.rental")}</dt><dd>{formatMoney(quote.rentalTotal)}</dd></div>
             <div><dt>{t("checkout:summary.delivery")}</dt><dd>{formatMoney(quote.deliveryFee)}</dd></div>
             <div><dt>{t("checkout:summary.insurance")}</dt><dd>{formatMoney(quote.insuranceTotal)}</dd></div>
-            <div><dt>{t("checkout:summary.technician")}</dt><dd>{formatMoney(quote.technician?.fee)}</dd></div>
+            {quote.technician?.fee && <div><dt>{t("checkout:summary.technician")}</dt><dd>{formatMoney(quote.technician.fee)}</dd></div>}
             <div className="feature-price-total"><dt>{t("checkout:summary.total")}</dt><dd>{formatMoney(quote.totalAmount)}</dd></div>
             <div><dt>{t("checkout:confirm.toolsCount")}</dt><dd>{itemCount}</dd></div>
             <div><dt>{t("checkout:confirm.pickup")}</dt><dd>{new Date(startAt).toLocaleString("ar")}</dd></div>
             <div><dt>{t("checkout:confirm.return")}</dt><dd>{new Date(endAt).toLocaleString("ar")}</dd></div>
             <div><dt>{t("checkout:confirm.payment")}</dt><dd>{paymentMethod === "CASH" ? t("checkout:confirm.paymentCash") : t("checkout:confirm.paymentTest")}</dd></div>
-            {quote.expiresAt && (
-              <div><dt>{t("checkout:confirm.quoteExpires")}</dt><dd>{new Date(quote.expiresAt).toLocaleTimeString("ar")}</dd></div>
-            )}
           </dl>
+        )}
+        {quote && (
+          <p className="kt-dialog__note">{t("checkout:summary.insuranceNote", { insurance: formatMoney(quote.insuranceTotal), rental: formatMoney(quote.rentalTotal) })}</p>
         )}
       </LazyConfirmDialog>
     </FeaturePage>

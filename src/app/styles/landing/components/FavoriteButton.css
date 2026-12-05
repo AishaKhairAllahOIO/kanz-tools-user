@@ -12,7 +12,7 @@
 
 .kt-favorite__filled {
   display: block;
-  color: var(--kt-orange-50);
+  color: var(--kt-heart);
 }
 
 .kt-favorite:focus-visible {
@@ -39,7 +39,7 @@
   height: 5px;
   margin: -2.5px;
   border-radius: 50%;
-  background: var(--kt-orange-50);
+  background: var(--kt-heart);
   opacity: 0;
   animation: kt-sparkle-out 520ms ease-out;
   --kt-angle: 0deg;

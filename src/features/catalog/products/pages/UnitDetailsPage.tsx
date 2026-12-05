@@ -4,6 +4,7 @@ import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { StatePanel } from "@shared/components/StatePanel";
 import { CartIcon } from "@shared/components/icons";
 import { useAddCartLine } from "@features/booking/cart";
+import { useOwnUnitIds } from "@features/provider";
 import { BackButton } from "@shared/components/FeaturePage";
 import { UnitReviews } from "@features/reviews";
 import { formatMoney } from "@shared/utils/formatCurrency";
@@ -18,6 +19,7 @@ export function UnitDetailsPage() {
   const { unitId } = useParams();
   const unitQuery = useCatalogUnit(unitId ?? "");
   const addToCart = useAddCartLine();
+  const isOwn = useOwnUnitIds();
   const unit = unitQuery.data;
   useDocumentTitle(unit?.title ?? t("catalog:unit.details"));
   const available = unit?.operationalStatus ? unit.operationalStatus === "ACTIVE" : true;
@@ -105,14 +107,15 @@ export function UnitDetailsPage() {
                   <button
                     className="kt-btn pd-buybox__add"
                     type="button"
-                    disabled={!unit.id || !available || addToCart.isPending}
+                    disabled={!unit.id || !available || addToCart.isPending || isOwn(unit.id)}
                     onClick={() => unit.id && addToCart.mutate({ lineType: "CUSTOM", items: [{ unitId: unit.id }] })}
                   >
                     <CartIcon width={20} height={20} />
-                    {addToCart.isPending ? t("catalog:unit.adding") : t("catalog:unit.addToCart")}
+                    {isOwn(unit.id) ? t("catalog:card.own") : addToCart.isPending ? t("catalog:unit.adding") : t("catalog:unit.addToCart")}
                   </button>
                 </div>
                 {!available && <p className="kt-alert" role="status">{statusLabel}</p>}
+                {isOwn(unit.id) && <p className="kt-alert" role="note">{t("catalog:unit.own")}</p>}
                 {addToCart.isSuccess && <p className="kt-alert kt-alert--success" role="status">{t("catalog:unit.added")}</p>}
                 {addToCart.isError && <p className="kt-alert" role="alert">{t("catalog:unit.addFailed")}</p>}
               </div>

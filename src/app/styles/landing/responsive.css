@@ -121,6 +121,11 @@
   .kt-packages,
   .kt-tools {
     width: 100%;
+    padding-inline: 0;
+  }
+
+  .kt-packages__inner,
+  .kt-tools__inner {
     padding-inline: var(--kt-gutter);
   }
 

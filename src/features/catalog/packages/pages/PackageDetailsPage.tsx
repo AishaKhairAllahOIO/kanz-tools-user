@@ -5,11 +5,23 @@ import { RetryState } from "@shared/components/RetryState";
 import { BoxIcon, CartIcon, WrenchIcon } from "@shared/components/icons";
 import { useAddCartLine } from "@features/booking/cart";
 import { BackButton } from "@shared/components/FeaturePage";
+import { useMediaSrc } from "@shared/hooks/useMediaSrc";
+import toolFallback from "@assets/catalog/tool-fallback.webp";
 import { ImageGallery } from "@features/catalog/components/ImageGallery";
 import { formatMoney } from "@shared/utils/formatCurrency";
 import { customPackageEditPath } from "../custom/routes/custom.paths";
 import { PACKAGE_PATHS } from "../routes/packages.paths";
 import { usePackage } from "../hooks/usePackage";
+
+/** Photo of a tool inside the package; falls back to a generic tool photo so rows are never empty. */
+function ContentThumb({ image }: { image?: string }) {
+  const src = useMediaSrc(image);
+  return (
+    <span className="pd-contents__icon">
+      <img src={src || (image ? undefined : toolFallback)} alt="" loading="lazy" decoding="async" draggable={false} />
+    </span>
+  );
+}
 import { usePackageToolInfo } from "../hooks/usePackageToolInfo";
 import { useTranslation } from "react-i18next";
 
@@ -74,7 +86,7 @@ export function PackageDetailsPage({ custom = false }: { custom?: boolean } = {}
               <ul className="pd-contents">
                 {lines.map(({ line, info }) => (
                   <li key={line.id ?? line.variantId}>
-                    <span className="pd-contents__icon"><WrenchIcon width={22} height={22} aria-hidden="true" /></span>
+                    <ContentThumb image={info?.image} />
                     <div className="pd-contents__name">
                       <strong>{info?.name || t("catalog:unit.details")}</strong>
                       <span>{t("catalog:detail.qty", { count: line.quantity })}</span>

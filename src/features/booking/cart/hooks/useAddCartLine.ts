@@ -5,6 +5,7 @@ import { useSession } from "@features/auth";
 import { toast } from "@shared/hooks/toast.store";
 import { cartKeys } from "../api/cart.keys";
 import { cartApi } from "../api/cart.api";
+import { announceCartAdded } from "./useCartShake";
 import type { Cart, CartLineInput } from "../types/cart.types";
 import { useTranslation } from "react-i18next";
 
@@ -18,6 +19,7 @@ export function useAddCartLine() {
   const mutation = useMutation({
     mutationFn: (payload: CartLineInput) => cartApi.addLine(payload),
     onMutate: async (payload) => {
+      announceCartAdded();
       await queryClient.cancelQueries({ queryKey: cartKeys.all });
       const snapshot = queryClient.getQueryData<Cart>(cartKeys.detail());
       queryClient.setQueryData<Cart>(cartKeys.detail(), (cart) => ({

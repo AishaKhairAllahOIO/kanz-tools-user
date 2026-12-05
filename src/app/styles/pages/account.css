@@ -881,3 +881,85 @@
 .address-type button, .kt-pdialog--address .address-type button { min-width: 0; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
 .kt-pdialog--address .kt-field input, .kt-pdialog--address .kt-field .kt-select__btn { min-height: 40px; height: 40px; }
 .kt-pdialog--address .kt-select__btn { padding: 0 12px; font-size: 15px; }
+
+/* ── Figma pop-ups (profile 336:3955, add tool 336:3845, add address 341:3849): same compact size, Figma look ── */
+.kt-pdialog { box-shadow: 0 21px 27px rgb(45 92 139 / 26%); }
+.kt-pdialog__field input[readonly] { background: #f2f2f2; color: #111; cursor: default; }
+.kt-pdialog--profile .kt-pdialog__avatar-plus { inset-block-end: -2px; inset-inline-end: -4px; width: 30px; height: 30px; border: 0; color: var(--kt-prime); box-shadow: 0 4px 10px rgb(0 0 0 / 18%); }
+.kt-pdialog--profile .kt-pdialog__avatar-img { border: 3px solid var(--kt-prime); }
+.kt-pdialog--profile .kt-pdialog__body { gap: 8px; padding-top: 16px; }
+.kt-pdialog--profile .kt-pdialog__avatar { margin-block-end: 6px; }
+
+.kt-pdialog--wide .kt-uploader:not(:has(.kt-uploader__thumb)) .kt-uploader__add {
+  gap: 8px;
+  min-height: 84px;
+  border: 1px dashed var(--kt-prime);
+  border-radius: 16px;
+  background: #f2f2f2;
+  color: var(--kt-prime);
+  font-size: 14px;
+  font-weight: 700;
+}
+.kt-pdialog--wide .kt-uploader__add span { border-radius: 10px; background: rgb(251 191 36 / 40%); color: var(--kt-prime); }
+.kt-pdialog--wide .kt-uploader__add:hover:not(:disabled), .kt-pdialog--wide .kt-uploader.is-dragging .kt-uploader__add { border-color: var(--kt-prime); background: #fff7ec; }
+.kt-pdialog--wide .kt-pdialog__field textarea { height: 64px; min-height: 64px; border: 1px solid #cfcfcf; border-radius: 10px; background: #f2f2f2; }
+
+.kt-pdialog--address .area-map-wrap__bar { align-items: center; }
+.kt-pdialog--address .area-map-wrap__bar .kt-btn { height: 38px; min-height: 38px; border: 1px solid #e5e5e5; border-radius: 12px; background: #fff; color: #000; font-size: 15px; }
+.kt-pdialog--address .area-map-wrap__bar .kt-btn:hover:not(:disabled) { border-color: var(--kt-prime); color: var(--kt-prime); }
+.kt-pdialog--address .area-map { border: 1px solid #cfcfcf; }
+.kt-pdialog--address .address-type button { border: 1px solid #cfcfcf; background: #f2f2f2; color: rgb(102 102 102 / 70%); }
+.kt-pdialog--address .address-type button.is-active { border-color: var(--kt-prime); background: #fff4e5; color: #b85f00; font-weight: 700; }
+.kt-pdialog--address .address-form__grid { gap: 8px 12px; }
+
+/* Provider tool cards follow the Figma order card (317:5946): white card, #dce0e5 border, big photo, dark action button. */
+.profile-panel .tool-card { gap: 16px; padding: 16px 32px; border: 1px solid #dce0e5; border-radius: 16px; }
+.profile-panel .tool-card__main { gap: 16px; }
+.profile-panel .tool-card__thumb { width: 96px; height: 96px; border-radius: 12px; background: #ebf6ff; }
+.profile-panel .tool-card__name { font-size: 16px; font-weight: 700; line-height: 1.5; color: #0f172a; }
+.profile-panel .tool-card__meta { font-size: 12px; line-height: 1.5; color: #64748b; }
+.profile-panel .tool-card__view { color: #f2f9ff; font-size: 16px; }
+@media (max-width: 560px) { .profile-panel .tool-card { padding: 16px; } .profile-panel .tool-card__thumb { width: 72px; height: 72px; } }
+
+/* ── Add tile (empty state) and add button (list has items): Figma profile page 317:6080 ── */
+.kt-add-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  width: 100%; min-height: 168px; padding: 16px; border: 2px dashed #dce0e5; border-radius: 16px; background: #fff;
+  color: var(--kt-prime); font: inherit; font-size: 16px; font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.kt-add-tile:hover { border-color: var(--kt-prime); background: #fffaf4; }
+.kt-add-tile:focus-visible { outline: 2px solid var(--kt-focus); outline-offset: 3px; }
+.kt-add-tile__plus { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: rgb(251 191 36 / 40%); color: var(--kt-prime); transition: transform 0.2s; }
+.kt-add-tile:hover .kt-add-tile__plus { transform: scale(1.1); }
+.kt-add-tile__hint { max-width: 520px; font-size: 14px; font-weight: 400; line-height: 1.7; color: #64748b; text-align: center; }
+.kt-add-row { display: flex; justify-content: flex-start; }
+.kt-add-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px;
+  border: 0; border-radius: 12px; background: #ff8d28; color: #fff; font: inherit; font-size: 16px; font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: filter 0.2s, transform 0.2s;
+}
+.kt-add-btn:hover { filter: brightness(0.95); transform: translateY(-1px); }
+.kt-add-btn:focus-visible { outline: 2px solid var(--kt-focus); outline-offset: 3px; }
+
+/* Earnings cards: white, #bfbfbf border, radius 16, label 20px + bold value + soft hint strip. */
+.tools-earnings > div { border: 1px solid #bfbfbf; border-radius: 16px; background: #fff; }
+.profile-panel .tool-card__note--wait { background: #f4f9fd; border-color: #6bc8c7; color: #2f8f8e; }
+/* Progress steps use the Figma teal (#53b3b3) for finished / current steps. */
+.tool-progress__step.is-done:not(:last-child)::before { background: #53b3b3; }
+.tool-progress__step.is-done .tool-progress__dot { background: #fff; border-color: #53b3b3; color: #53b3b3; }
+.tool-progress__step.is-current .tool-progress__dot { border-color: #53b3b3; color: #53b3b3; }
+
+/* Tabs and order filters: tighter gaps, buttons stretch close to the edges */
+.profile-tabs { gap: 4px; padding: 4px; }
+.opanel-filters { flex-wrap: nowrap; gap: 8px; }
+.opanel-filters__btn { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
+@media (max-width: 640px) {
+  .profile-tabs { gap: 2px; }
+  .opanel-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
+
+/* Section header: title + count on the start, add button on the end — one row */
+.kt-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.kt-section-head__summary { margin: 0; color: #6b7a86; font-size: 16px; font-weight: 500; }
+.kt-section-head__summary strong { margin-inline-end: 2px; color: #f5a300; font-size: 24px; font-weight: 800; }

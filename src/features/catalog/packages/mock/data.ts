@@ -1,37 +1,13 @@
 import type { Package } from "../types/package.types";
+import { SEED_PACKAGES } from "@mock/seed/catalog.seed";
 
-export const mockPackages: Package[] = [
-  {
-    id: "50000000-0000-4000-8000-000000000001",
-    name: "باقة تجديد المنزل",
-    description: "الأدوات الأساسية للدهان والتركيب والصيانة المنزلية.",
-    packageType: "CURATED",
-    supportsTechnician: true,
-    technicianFee: "25000.00",
-    items: [
-      { id: "51000000-0000-4000-8000-000000000001", variantId: "70000000-0000-4000-8000-000000000001", quantity: 1 },
-      { id: "51000000-0000-4000-8000-000000000002", variantId: "70000000-0000-4000-8000-000000000002", quantity: 1 },
-    ],
-  },
-  {
-    id: "50000000-0000-4000-8000-000000000002",
-    name: "باقة العناية بالحديقة",
-    description: "معدات عملية لترتيب الحديقة والعناية بها.",
-    packageType: "CURATED",
-    supportsTechnician: false,
-    items: [
-      { id: "51000000-0000-4000-8000-000000000003", variantId: "70000000-0000-4000-8000-000000000004", quantity: 1 },
-    ],
-  },
-  {
-    id: "50000000-0000-4000-8000-000000000003",
-    name: "باقة التنظيف العميق",
-    description: "غسالة ضغط وأدوات مساعدة لتنظيف المساحات الخارجية.",
-    packageType: "CURATED",
-    supportsTechnician: true,
-    technicianFee: "18000.00",
-    items: [
-      { id: "51000000-0000-4000-8000-000000000004", variantId: "70000000-0000-4000-8000-000000000006", quantity: 1 },
-    ],
-  },
-];
+/** Same packages as the demo database; the technician fee matches technician_fee_settings (25,000). */
+export const mockPackages: Package[] = SEED_PACKAGES.map((item) => ({
+  id: item.id,
+  name: item.name,
+  description: item.description,
+  packageType: "CURATED",
+  supportsTechnician: item.technician,
+  ...(item.technician ? { technicianFee: "25000.00" } : {}),
+  items: item.items.map((entry) => ({ id: entry.id, variantId: entry.variantId, quantity: entry.quantity })),
+}));

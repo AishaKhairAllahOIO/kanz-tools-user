@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { BuildingIcon, HomeIcon, PencilIcon, PinIcon, PlusIcon, TrashIcon } from "@shared/components/icons";
+import { BuildingIcon, HomeIcon, PencilIcon, PinIcon, TrashIcon } from "@shared/components/icons";
+import { AddButton, AddTile, SectionHead } from "@shared/components/AddTile";
+import { Pagination } from "@shared/components/Pagination";
+import { usePagination } from "@shared/hooks/usePagination";
 import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { StatePanel } from "@shared/components/StatePanel";
 import { toast } from "@shared/hooks/toast.store";
@@ -78,9 +81,17 @@ export function AddressesPanel() {
   const query = useAddresses();
   const addresses = query.data ?? [];
   const [dialog, setDialog] = useState<{ address?: Address } | null>(null);
+  const paging = usePagination(addresses, 6);
 
   return (
     <div className="addr-panel">
+      {query.isSuccess && (
+        <SectionHead
+          unit={t("profile:address.panel.countUnit")}
+          count={addresses.length}
+          action={addresses.length > 0 && <AddButton label={t("profile:address.panel.add")} onClick={() => setDialog({})} />}
+        />
+      )}
       {query.isPending && <PageSkeleton label={t("profile:address.panel.loading")} count={2} shape="addresses" />}
       {query.isError && (
         <StatePanel
@@ -90,22 +101,15 @@ export function AddressesPanel() {
         />
       )}
       {query.isSuccess && addresses.length === 0 && (
-        <StatePanel
-          variant="empty"
-          icon={<PinIcon />}
-          title={t("profile:address.panel.emptyTitle")}
-          description={t("profile:address.panel.emptyHint")}
-          actions={<button className="kt-btn" type="button" onClick={() => setDialog({})}>{t("profile:address.panel.add")}</button>}
-        />
+        <AddTile label={t("profile:address.panel.add")} onClick={() => setDialog({})} hint={t("profile:address.panel.emptyHint")} />
       )}
       {addresses.length > 0 && (
-        <div className="addr-grid">
-          {addresses.map((address, index) => <AddressTile key={address.id} address={address} index={index} onEdit={() => setDialog({ address })} />)}
-          <button className="addr-add-tile" type="button" onClick={() => setDialog({})}>
-            <span className="addr-add-tile__plus" aria-hidden="true"><PlusIcon width={24} height={24} /></span>
-            {t("profile:address.panel.addNew")}
-          </button>
-        </div>
+        <>
+          <div className="addr-grid" id="addr-list">
+            {paging.pageItems.map((address, index) => <AddressTile key={address.id} address={address} index={(paging.page - 1) * 6 + index} onEdit={() => setDialog({ address })} />)}
+          </div>
+          <Pagination page={paging.page} pageCount={paging.pageCount} onChange={paging.setPage} scrollTarget="#addr-list" />
+        </>
       )}
       <AddressDialog open={dialog !== null} address={dialog?.address} onClose={() => setDialog(null)} />
     </div>

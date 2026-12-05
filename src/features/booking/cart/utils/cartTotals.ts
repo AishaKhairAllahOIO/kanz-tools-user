@@ -31,3 +31,22 @@ export function cartEstimate(items: CartLineItem[], technicianFee?: Money | null
   }
   return total.toFixed(2);
 }
+
+/** Ids of cart items whose unit already appears earlier in the cart (the same unit cannot be rented twice at once). */
+export function duplicateItemIds(items: CartLineItem[]): Set<string> {
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const item of items) {
+    if (seen.has(item.unitId)) {
+      if (item.id) duplicates.add(item.id);
+    } else {
+      seen.add(item.unitId);
+    }
+  }
+  return duplicates;
+}
+
+/** Rough total of a group of items (undefined when any price is unknown). */
+export function itemsEstimate(items: CartLineItem[]): Money | undefined {
+  return cartEstimate(items, null);
+}

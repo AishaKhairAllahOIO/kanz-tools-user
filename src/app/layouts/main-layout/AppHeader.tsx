@@ -9,7 +9,8 @@ import { LANDING_SECTIONS, scrollToSection, useActiveLandingSection } from "./se
 import { PROFILE_PATHS } from "@features/profile/routes/profile.paths";
 import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
 import { PACKAGE_PATHS } from "@features/catalog/packages/routes/packages.paths";
-import { CartBadge } from "@features/booking/cart";
+import { CartBadge, useCartShake } from "@features/booking/cart";
+import { useBellShake } from "@features/notifications/hooks/useBellShake";
 import { NotificationsBadge } from "@features/notifications/components/NotificationsBadge";
 import userIcon from "@assets/header/header-user.svg";
 import cartIcon from "@assets/header/header-cart.svg";
@@ -61,6 +62,9 @@ export function AppHeader() {
   const iconTarget = (target: string) =>
     session ? target : `${AUTH_PATHS.login}?redirect=${encodeURIComponent(target)}`;
 
+  const cartShaking = useCartShake();
+  const bellShaking = useBellShake(Boolean(session));
+
   const iconSlot = (key: IconKey) =>
     `kt-header__icon-slot${activeIcon === key ? " kt-header__icon-slot--current" : ""}`;
 
@@ -99,7 +103,7 @@ export function AppHeader() {
                 <span className="kt-header__icon" style={{ "--kt-icon": `url(${userIcon})` } as CSSProperties} aria-hidden="true" />
               </Link>
               <Link
-                className={iconSlot("notifications")}
+                className={`${iconSlot("notifications")}${bellShaking ? " kt-header__icon-slot--ring" : ""}`}
                 to={iconTarget(NOTIFICATIONS_PATHS.list)}
                 aria-label={HEADER_CONTENT.notifications}
                 aria-current={activeIcon === "notifications" ? "page" : undefined}
@@ -108,7 +112,7 @@ export function AppHeader() {
                 <NotificationsBadge enabled={Boolean(session)} />
               </Link>
               <Link
-                className={iconSlot("cart")}
+                className={`${iconSlot("cart")}${cartShaking ? " kt-header__icon-slot--shake" : ""}`}
                 to={iconTarget(CART_PATHS.cart)}
                 aria-label={HEADER_CONTENT.cart}
                 aria-current={activeIcon === "cart" ? "page" : undefined}

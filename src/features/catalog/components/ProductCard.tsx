@@ -8,12 +8,17 @@ import { FavoriteButton, type FavoriteTarget } from "@features/favorites/compone
 import { BoxIcon, WrenchIcon } from "@shared/components/icons";
 import starPartial from "@assets/landing/cards/star-partial.svg";
 import starFull from "@assets/landing/cards/star-full.svg";
+import toolFallback from "@assets/catalog/tool-fallback.webp";
+import packageFallback from "@assets/catalog/package-fallback.webp";
 import { useMediaSrc } from "@shared/hooks/useMediaSrc";
 import { useInView } from "@shared/hooks/useInView";
 import { formatRating, useCombinedRating } from "@features/reviews";
 import { useTranslation } from "react-i18next";
 
 const PLACEHOLDER_ICON = { package: BoxIcon, tool: WrenchIcon } as const;
+
+/** Shown when a unit / package has no uploaded photo, so cards are never empty. */
+const FALLBACK_PHOTO = { package: packageFallback, tool: toolFallback } as const;
 
 const GHOST_SIZE = 112;
 const DEFAULT_RATING_STARS = 4;
@@ -58,6 +63,8 @@ export interface ProductCardView {
   onRemove?: () => void;
   removeLabel?: string;
   favorite?: FavoriteTarget;
+  /** The signed-in user owns this tool: it cannot be rented by them, so adding to the cart is locked. */
+  locked?: boolean;
   onAdd?: () => void;
   onDropAdd?: () => void;
   busy?: boolean;
@@ -76,10 +83,12 @@ export function ProductCard({ variant, card }: ProductCardProps) {
   const endDrag = useCartDragStore((state) => state.end);
   const { name, summary, image, chips, moreChip, saving, price, priceLabel, deposit } = card;
   const offer = saving || price || deposit;
-  const canDrag = Boolean(card.onDropAdd);
-  const photo = useMediaSrc(image);
+  const canDrag = Boolean(card.onDropAdd) && !card.locked;
+  const uploaded = useMediaSrc(image);
+  const photo = uploaded || (image === undefined || image === "" ? FALLBACK_PHOTO[variant] : undefined);
+  const cutout = card.cutout || (!uploaded && variant === "package");
   const [articleRef, nearViewport] = useInView<HTMLElement>();
-  useTouchCartDrag(articleRef, { onDrop: card.onDropAdd, label: card.name });
+  useTouchCartDrag(articleRef, { onDrop: card.locked ? undefined : card.onDropAdd, label: card.name });
   const live = useCombinedRating(card.ratingUnitIds ?? [], nearViewport);
   const rating = live ? formatRating(live.average) : card.rating;
   const ratingValue = live?.average ?? card.ratingValue ?? DEFAULT_RATING_STARS;
@@ -108,7 +117,7 @@ export function ProductCard({ variant, card }: ProductCardProps) {
     >
       <div className="kt-card__media">
         {photo ? (
-          <img loading="lazy" decoding="async" className={card.cutout ? "kt-card__photo kt-card__photo--cutout" : "kt-card__photo"} src={photo} alt="" draggable={false} />
+          <img loading="lazy" decoding="async" className={cutout ? "kt-card__photo kt-card__photo--cutout" : "kt-card__photo"} src={photo} alt="" draggable={false} />
         ) : (
           <span className="kt-card__placeholder" aria-hidden="true">
             <Placeholder width={56} height={56} />
@@ -171,7 +180,12 @@ export function ProductCard({ variant, card }: ProductCardProps) {
       )}
 
       <div className={`kt-card__actions${card.onRemove ? " kt-card__actions--stack" : ""}`}>
-        {card.onAdd && (
+        {card.onAdd && card.locked && (
+          <button type="button" className="kt-card__button kt-card__button--solid kt-card__button--locked" disabled title={t("catalog:unit.own")}>
+            {t("catalog:card.own")}
+          </button>
+        )}
+        {card.onAdd && !card.locked && (
           <button type="button" className="kt-card__button kt-card__button--solid" disabled={card.busy} onClick={card.onAdd}>
             {CARD_LABELS.addToCart}
           </button>

@@ -1,5 +1,4 @@
 import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { USE_MOCK } from "@app/config/app.config";
 import { reviewsKeys } from "../api/reviews.keys";
 import { reviewsApi } from "../api/reviews.api";
 import { combineRatings, toRatingSummary } from "../utils/rating";
@@ -11,7 +10,7 @@ export function useUnitReviews(unitId: string) {
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => reviewsApi.forUnit(unitId, { cursor: pageParam }),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
-    enabled: Boolean(unitId) && !USE_MOCK,
+    enabled: Boolean(unitId),
   });
 }
 
@@ -20,7 +19,7 @@ export function useCombinedRating(unitIds: readonly string[], enabled = true): R
     queries: unitIds.map((unitId) => ({
       queryKey: reviewsKeys.unitSummary(unitId),
       queryFn: async () => toRatingSummary(await reviewsApi.forUnit(unitId, { pageSize: 1 })),
-      enabled: enabled && Boolean(unitId) && !USE_MOCK,
+      enabled: enabled && Boolean(unitId),
       staleTime: 60_000,
       retry: false,
     })),
@@ -37,7 +36,7 @@ export function useMyReviews(enabled = true) {
       page.items.forEach((review) => review.orderItemId && byItem.set(review.orderItemId, review));
       return byItem;
     },
-    enabled: enabled && !USE_MOCK,
+    enabled: enabled,
   });
 }
 

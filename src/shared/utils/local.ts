@@ -11,10 +11,6 @@ export const NUMBERING_SYSTEM: 'latn' | 'arab' = 'latn';
 
 let currentLanguage: AppLanguage = DEFAULT_LANGUAGE;
 
-export function getLanguage(): AppLanguage {
-  return currentLanguage;
-}
-
 export function setLanguage(language: AppLanguage): void {
   currentLanguage = language;
 }

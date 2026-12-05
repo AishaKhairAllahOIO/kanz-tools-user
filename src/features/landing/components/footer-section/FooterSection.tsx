@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { LazyConfirmDialog } from "@shared/ui/LazyConfirmDialog";
@@ -51,6 +51,41 @@ function FooterLink({ link, className, onLogout }: { link: FooterLinkItem; class
   return <Link className={linkClass} to={FOOTER_TARGETS[link.id] ?? "/"} dir="auto">{link.label}</Link>;
 }
 
+const PHONE_QUERY = "(max-width: 767px)";
+const subscribePhone = (notify: () => void) => {
+  const media = window.matchMedia(PHONE_QUERY);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+};
+const useIsPhone = () =>
+  useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE_QUERY).matches, () => false);
+
+/** A link group: plain heading on desktop, collapsible accordion section on phones. */
+function FooterGroup({ className, title, children }: { className: string; title: string; children: ReactNode }) {
+  const phone = useIsPhone();
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+
+  if (!phone) {
+    return (
+      <nav className={className}>
+        <h2 className="kt-footer__heading" dir="auto">{title}</h2>
+        {children}
+      </nav>
+    );
+  }
+  return (
+    <nav className={`${className} kt-footer__group${open ? " is-open" : ""}`}>
+      <h2 className="kt-footer__heading" dir="auto">
+        <button type="button" className="kt-footer__toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((value) => !value)}>
+          <span>{title}</span>
+        </button>
+      </h2>
+      <div id={panelId} className="kt-footer__panel" hidden={!open}>{children}</div>
+    </nav>
+  );
+}
+
 const afterColon = (text: string) => text.slice(text.indexOf(":") + 1).trim();
 
 export function FooterSection() {
@@ -72,8 +107,7 @@ export function FooterSection() {
     <footer id="landing-about" className="kt-footer">
       <div className="kt-footer__inner">
         <div className="kt-footer__columns">
-          <nav className="kt-footer__col kt-footer__col--help">
-            <h2 className="kt-footer__heading" dir="auto">{help.title}</h2>
+          <FooterGroup className="kt-footer__col kt-footer__col--help" title={help.title}>
             <ul className="kt-footer__list kt-footer__list--help">
               {help.links.map((link, i) => (
                 <li key={link.id} className={`kt-footer__item kt-footer__item--help${i === 3 ? " kt-footer__item--fixed" : ""}`}>
@@ -81,21 +115,19 @@ export function FooterSection() {
                 </li>
               ))}
             </ul>
-          </nav>
+          </FooterGroup>
 
-          <nav className="kt-footer__col kt-footer__col--account">
-            <h2 className="kt-footer__heading" dir="auto">{account.title}</h2>
+          <FooterGroup className="kt-footer__col kt-footer__col--account" title={account.title}>
             <ul className="kt-footer__list kt-footer__list--account">
-              {account.links.map((link) => (
+              {account.links.filter((link) => (session ? link.id !== "login" && link.id !== "register" : link.id !== "logout")).map((link) => (
                 <li key={link.id} className="kt-footer__item kt-footer__item--account">
                   <FooterLink link={link} className="kt-footer__link" onLogout={handleLogout} />
                 </li>
               ))}
             </ul>
-          </nav>
+          </FooterGroup>
 
-          <nav className="kt-footer__col kt-footer__col--services">
-            <h2 className="kt-footer__heading" dir="auto">{services.title}</h2>
+          <FooterGroup className="kt-footer__col kt-footer__col--services" title={services.title}>
             <ul className="kt-footer__list kt-footer__list--grid">
               {services.links.map((link) => (
                 <li key={link.id} className="kt-footer__item kt-footer__item--grid">
@@ -103,10 +135,9 @@ export function FooterSection() {
                 </li>
               ))}
             </ul>
-          </nav>
+          </FooterGroup>
 
-          <nav className="kt-footer__col kt-footer__col--quick">
-            <h2 className="kt-footer__heading" dir="auto">{quickLinks.title}</h2>
+          <FooterGroup className="kt-footer__col kt-footer__col--quick" title={quickLinks.title}>
             <ul className="kt-footer__list kt-footer__list--grid kt-footer__list--quick">
               {quickLinks.links.map((link) => (
                 <li key={link.id} className="kt-footer__item kt-footer__item--grid">
@@ -114,7 +145,7 @@ export function FooterSection() {
                 </li>
               ))}
             </ul>
-          </nav>
+          </FooterGroup>
         </div>
 
         <div className="kt-footer__brand">

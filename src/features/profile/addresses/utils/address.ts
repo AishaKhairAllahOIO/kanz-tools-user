@@ -10,7 +10,3 @@ const TYPE_LABELS: Record<Address["addressType"], string> = {
 export function addressTitle(address: Address): string {
   return address.label || TYPE_LABELS[address.addressType];
 }
-
-export function addressLine(address: Address): string {
-  return [address.city, address.area, address.street].filter(Boolean).join(t("profile:address.lineSeparator"));
-}

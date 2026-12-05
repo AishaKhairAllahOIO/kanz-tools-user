@@ -1,4 +1,4 @@
-import type { InsuranceStatus, OrderItemStatus, OrderStatus, PaymentMethodKind, PaymentStatus } from "../types/order.types";
+import type { InsuranceStatus, OrderStatus, PaymentMethodKind, PaymentStatus } from "../types/order.types";
 import { t } from "@shared/i18n";
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
@@ -39,17 +39,6 @@ export function orderTone(status: OrderStatus): StatusTone {
 }
 
 export const isOrderFinished = (status: OrderStatus) => status === "CLOSED" || status === "CANCELLED";
-
-export const ITEM_STATUS_LABEL: Record<OrderItemStatus, string> = {
-  PENDING: t("orders:status.item.PENDING"),
-  PICKUP_PENDING: t("orders:status.item.PICKUP_PENDING"),
-  IN_TRANSIT: t("orders:status.item.IN_TRANSIT"),
-  DELIVERED: t("orders:status.item.DELIVERED"),
-  RENTED: t("orders:status.item.RENTED"),
-  RETURN_PENDING: t("orders:status.item.RETURN_PENDING"),
-  RETURNED: t("orders:status.item.RETURNED"),
-  CANCELLED: t("orders:status.item.CANCELLED"),
-};
 
 export const INSURANCE_LABEL: Record<InsuranceStatus, string> = {
   PENDING: t("orders:status.insurance.PENDING"),

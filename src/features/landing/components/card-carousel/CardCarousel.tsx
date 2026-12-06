@@ -18,37 +18,33 @@ export function CardCarousel({ children, className = "" }: Props) {
   const last = useRef(0);
   const position = useRef(0);
 
-  const loop = useCallback((now: number) => {
+  const move = useCallback((direction: -1 | 0 | 1) => {
     const el = track.current;
     if (!el) return;
-    const dt = Math.min((now - last.current) / 1000, 0.05);
-    last.current = now;
-    velocity.current += (target.current - velocity.current) * Math.min(1, EASE * dt);
-    if (Math.abs(velocity.current) < 4 && target.current === 0) {
-      velocity.current = 0;
-      frame.current = 0;
-      return;
-    }
-    const max = el.scrollWidth - el.clientWidth;
-    const next = position.current + velocity.current * dt;
-    position.current = Math.max(-max, Math.min(max, next));
-    el.scrollLeft = position.current;
-    frame.current = requestAnimationFrame(loop);
-  }, []);
+    target.current = direction * MAX_SPEED;
+    if (frame.current) return;
 
-  const move = useCallback(
-    (direction: -1 | 0 | 1) => {
-      const el = track.current;
-      if (!el) return;
-      target.current = direction * MAX_SPEED;
-      if (!frame.current) {
-        position.current = el.scrollLeft;
-        last.current = performance.now();
-        frame.current = requestAnimationFrame(loop);
+    position.current = el.scrollLeft;
+    last.current = performance.now();
+
+    const step = (now: number) => {
+      const node = track.current;
+      if (!node) return;
+      const dt = Math.min((now - last.current) / 1000, 0.05);
+      last.current = now;
+      velocity.current += (target.current - velocity.current) * Math.min(1, EASE * dt);
+      if (Math.abs(velocity.current) < 4 && target.current === 0) {
+        velocity.current = 0;
+        frame.current = 0;
+        return;
       }
-    },
-    [loop],
-  );
+      const max = node.scrollWidth - node.clientWidth;
+      position.current = Math.max(-max, Math.min(max, position.current + velocity.current * dt));
+      node.scrollLeft = position.current;
+      frame.current = requestAnimationFrame(step);
+    };
+    frame.current = requestAnimationFrame(step);
+  }, []);
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 

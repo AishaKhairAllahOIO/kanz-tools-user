@@ -331,6 +331,7 @@
 }
 @media (max-width: 719px) {
   .kt-carousel__track { gap: 16px; }
+  .kt-carousel__track { scroll-snap-type: x mandatory; gap: 16px; }
   .kt-carousel__track > *,
-  .kt-carousel__track.kt-card-grid--tool > * { flex-basis: min(78vw, 300px); }
+  .kt-carousel__track.kt-card-grid--tool > * { flex-basis: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
 }

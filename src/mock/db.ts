@@ -4,7 +4,7 @@ import type { OwnUnit, OwnerEarnings, PublicationRequest } from "@features/provi
 import type { UnitReview } from "@features/reviews/types/review.types";
 import type { CustomPackage } from "@features/catalog/packages/custom/types";
 import { SEED_UNITS, SEED_VARIANTS } from "./seed/catalog.seed";
-import { mockMediaId } from "./photos";
+import { mockMediaId } from "@mock/photos";
 
 /**
  * In-memory "database" for mock mode (everything the catalogue seed does not cover). It starts from the same demo

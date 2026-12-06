@@ -191,7 +191,7 @@ export function ProductCard({ variant, card }: ProductCardProps) {
           </button>
         )}
         {card.detailsTo ? (
-          <Link to={card.detailsTo} className={`kt-card__button kt-card__button--outline${card.onAdd ? "" : " kt-card__button--wide"}`}>
+          <Link to={card.detailsTo} aria-label={card.detailsLabel ?? CARD_LABELS.details} className={`kt-card__button kt-card__button--outline${card.onAdd ? "" : " kt-card__button--wide"}`}>
             {card.detailsLabel ?? CARD_LABELS.details}
           </Link>
         ) : (

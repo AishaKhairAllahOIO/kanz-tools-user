@@ -2,6 +2,7 @@ import { availabilityKeys } from "./availability.keys";
 import { useQuery } from "@tanstack/react-query";
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
 import type { ApiSuccess } from "@shared/api/api.types";
+import { USE_MOCK } from "@app/config/app.config";
 import { useSession } from "@features/auth";
 import { t } from "@shared/i18n";
 
@@ -39,6 +40,8 @@ export function useUnitAvailability(unitIds: ReadonlyArray<string | undefined>, 
     enabled: Boolean(session) && valid && ids.length > 0,
     staleTime: 15_000,
     queryFn: async () => {
+      // Mock mode has no server to ask: every unit counts as free (no booked/own badges).
+      if (USE_MOCK) return new Map<string, UnitAvailability>();
       const response = await axiosClient.post<ApiSuccess<{ units: CheckedUnit[] }>>("/availability/check", {
         rentalStart: period!.start,
         rentalEnd: period!.end,
@@ -58,6 +61,7 @@ export function useCartAvailability(enabled: boolean, signature: string) {
     enabled: Boolean(session) && enabled,
     staleTime: 15_000,
     queryFn: async () => {
+      if (USE_MOCK) return new Map<string, UnitAvailability>();
       const response = await axiosClient.get<ApiSuccess<{ units: CheckedUnit[] }>>("/availability/cart");
       return new Map(unwrap(response).units.map((unit) => [unit.unitId, toAvailability(unit)]));
     },

@@ -1,3 +1,4 @@
+import { toLatinDigits } from "@shared/utils/local";
 import { CATALOG_ENDPOINTS } from "./catalog.endpoints";
 import { axiosClient, unwrap } from "@shared/api/AxiosClient";
 import type { ApiSuccess } from "@shared/api/api.types";
@@ -93,13 +94,13 @@ export function mapUnit(raw: RawUnit): CatalogUnit {
     ? {
         id: raw.variant.id,
         productId: raw.variant.productId,
-        name: raw.variant.name,
+        name: toLatinDigits(raw.variant.name),
         specifications: raw.variant.specifications ?? undefined,
       }
     : undefined;
   return {
     id: raw.id,
-    title: raw.title ?? raw.variant?.name ?? raw.product?.name ?? undefined,
+    title: toLatinDigits(raw.title ?? raw.variant?.name ?? raw.product?.name),
     description: raw.description ?? undefined,
     approvalStatus: raw.approvalStatus,
     operationalStatus: raw.operationalStatus,
@@ -110,7 +111,7 @@ export function mapUnit(raw: RawUnit): CatalogUnit {
     product: raw.product
       ? {
           id: raw.product.id,
-          name: raw.product.name,
+          name: toLatinDigits(raw.product.name),
           categoryId: raw.product.categoryId,
           description: raw.product.description ?? null,
           brand: raw.product.brand ?? null,

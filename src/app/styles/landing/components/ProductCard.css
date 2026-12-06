@@ -325,13 +325,13 @@
   .kt-carousel__edge--left { left: 0; background: linear-gradient(to right, rgba(255, 255, 255, 0.55), transparent); }
   .kt-carousel__edge--right { right: 0; background: linear-gradient(to left, rgba(255, 255, 255, 0.55), transparent); }
 }
+/* Snap only for touch: with a mouse the edge-hover scrolling moves the row itself and snapping would fight it. */
 @media (hover: none), (pointer: coarse) {
   .kt-carousel__track { scroll-snap-type: x mandatory; }
-  .kt-carousel__track > * { scroll-snap-align: center; }
+  .kt-carousel__track > * { scroll-snap-align: center; scroll-snap-stop: always; }
 }
 @media (max-width: 719px) {
   .kt-carousel__track { gap: 16px; }
-  .kt-carousel__track { scroll-snap-type: x mandatory; gap: 16px; }
   .kt-carousel__track > *,
-  .kt-carousel__track.kt-card-grid--tool > * { flex-basis: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+  .kt-carousel__track.kt-card-grid--tool > * { flex-basis: 100%; }
 }

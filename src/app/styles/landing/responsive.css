@@ -742,8 +742,8 @@
 .kt-reviews__dots,
 .kt-reviews__nav { display: none; }
 @media (max-width: 719px) {
-  .kt-reviews__nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 12px; direction: rtl; }
-  .kt-reviews__dots { display: flex; justify-content: center; gap: 8px; }
+  .kt-reviews__nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 12px; direction: ltr; }
+  .kt-reviews__dots { display: flex; justify-content: center; gap: 8px; direction: rtl; }
   .kt-reviews__arrow {
     display: flex;
     align-items: center;
@@ -770,4 +770,133 @@
   }
   .kt-reviews__dot.is-active { width: 22px; border-radius: 4px; background: var(--kt-prime, #ff8b00); }
   .kt-reviews__dot:focus-visible { outline: 2px solid var(--kt-focus, #2563eb); outline-offset: 3px; }
+}
+
+/* Review cards read right-to-left. */
+@media (max-width: 719px) {
+  .kt-review { direction: rtl; }
+  .kt-review__quote-slot { width: 100%; padding-inline: 8px; }
+  .kt-review__quote { width: 100%; direction: rtl; text-align: right; font-size: 18px; }
+}
+
+/* FAQ: the question starts at the right edge (RTL), the chevron stays on the left. */
+@media (max-width: 1023px) {
+  .kt-faq__question-slot { justify-content: flex-end; padding: 6px 4px; }
+  .kt-faq__question,
+  .kt-faq__item--2 .kt-faq__question { direction: rtl; text-align: right; line-height: 1.35; }
+}
+
+/* Match Figma (432:12842) after side-by-side check: step text sizes/alignment and the hero button order. */
+@media (max-width: 719px) {
+  .kt-hero__actions { direction: ltr; flex-direction: row; }
+
+  .kt-steps { background: #dce6f7; }
+  .kt-steps > .kt-steps__card,
+  .kt-steps > .kt-steps__card:not(.kt-steps__card--first):not(.kt-steps__card--second) {
+    height: auto;
+    min-height: 74px;
+    padding: 16px 62px 16px 16px;
+    gap: 4px;
+    border: 1px solid #fff;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+  .kt-steps__title-slot,
+  .kt-steps__description-slot,
+  .kt-steps__description-slot--center,
+  .kt-steps__description-slot--end { justify-content: flex-end; }
+  .kt-steps__title { font-size: 14px; line-height: 20px; color: #16202a; text-align: right; direction: rtl; }
+  .kt-steps__description { font-size: 16px; line-height: 1; color: #64748b; text-align: right; direction: rtl; }
+}
+
+/* Landing carousels on mobile: condensed cards (image, name, rating, add-to-cart + details chevron), per Figma 432:12842. */
+@media (max-width: 719px) {
+  .kt-carousel__track .kt-card { min-height: 0; gap: 12px; }
+  .kt-carousel__track .kt-card__summary,
+  .kt-carousel__track .kt-card__includes,
+  .kt-carousel__track .kt-card__offer { display: none; }
+  .kt-carousel__track .kt-card__actions { flex-wrap: nowrap; gap: 8px; align-items: center; }
+  .kt-carousel__track .kt-card__actions .kt-card__button--solid { flex: 1 1 auto; }
+  .kt-carousel__track .kt-card__actions .kt-card__button--outline {
+    flex: 0 0 32px;
+    width: 32px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 0;
+    position: relative;
+  }
+  .kt-carousel__track .kt-card__actions .kt-card__button--outline::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    border-left: 2px solid #16202a;
+    border-bottom: 2px solid #16202a;
+    transform: translate(-30%, -50%) rotate(45deg);
+  }
+}
+
+/* Mobile bottom wave (Figma 432:13116): light-blue band with a white bowl on top, drawn behind the features block. */
+@media (max-width: 719px) {
+  .kt-landing__canvas > .kt-wave { display: none; }
+  .kt-features { position: relative; isolation: isolate; margin-top: 67px; padding-top: 67px; }
+  .kt-features::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    bottom: 0;
+    left: -10px;
+    right: -10px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 416 508' preserveAspectRatio='none'%3E%3Cpath d='M0 0C90 150 150 208 207 208C280 208 350 120 416 0V508H0Z' fill='%23A9C7EB'/%3E%3C/svg%3E") center top / 100% 100% no-repeat;
+  }
+}
+
+/* "More tools… at lower cost" banner on mobile: its own 375×266 layout (Figma 432:13065) instead of the scaled-down desktop one. */
+@media (max-width: 719px) {
+  .kt-banner--tools { width: calc(100% - 32px); margin-inline: auto; aspect-ratio: 375 / 266; }
+  .kt-banner--tools .kt-banner__stage { --u: calc(100cqw / 375); border-radius: calc(6 * var(--u)); background: linear-gradient(91.8deg, #214586 17.085%, #0b1830 98.913%); }
+  .kt-banner--tools .kt-banner__stage > :nth-child(1) { left: calc(-192 * var(--u)); top: calc(-26 * var(--u)); width: calc(479 * var(--u)); height: calc(428 * var(--u)); }
+  .kt-banner--tools .kt-banner__stage > :nth-child(2) { left: calc(-254 * var(--u)); top: calc(-36 * var(--u)); width: calc(499 * var(--u)); height: calc(448 * var(--u)); }
+  .kt-banner--tools .kt-banner__stage > :nth-child(3) { left: calc(-51 * var(--u)); top: calc(114 * var(--u)); width: calc(263 * var(--u)); height: calc(176 * var(--u)); }
+  .kt-banner--tools .kt-banner__rule { left: calc(304 * var(--u)); top: calc(9 * var(--u)); width: 1px; height: calc(36 * var(--u)); }
+  .kt-banner--tools .kt-banner__logo { left: calc(323 * var(--u)); top: calc(7 * var(--u)); width: calc(44 * var(--u)); height: calc(40 * var(--u)); }
+  .kt-banner--tools .kt-bt--tagline { left: calc(285 * var(--u)); top: calc(27 * var(--u)); font-size: calc(12 * var(--u)); }
+  .kt-banner--tools .kt-bt--title2 { left: calc(367 * var(--u)); font-size: calc(14 * var(--u)); line-height: calc(20 * var(--u)); }
+  .kt-banner--tools .kt-bt--title2:nth-child(7) { top: calc(89 * var(--u)); }
+  .kt-banner--tools .kt-bt--title2:nth-child(8) { top: calc(117 * var(--u)); }
+  .kt-banner--tools .kt-bt--lead {
+    left: calc(367 * var(--u));
+    top: calc(163 * var(--u));
+    width: calc(134 * var(--u));
+    font-size: calc(12 * var(--u));
+    line-height: calc(20 * var(--u));
+    white-space: normal;
+  }
+  .kt-banner--tools .kt-banner__cta { left: calc(275 * var(--u)); top: calc(215 * var(--u)); width: calc(92 * var(--u)); height: calc(44 * var(--u)); font-size: calc(16 * var(--u)); font-weight: 700; }
+}
+
+/* Footer brand block on mobile: logo, tagline, contact and socials hug the right edge, as in Figma (432:13139). */
+@media (max-width: 767px) {
+  .kt-footer__brand,
+  .kt-footer__brand-head,
+  .kt-footer__contact,
+  .kt-footer__contact-list { align-items: flex-end; text-align: right; }
+  .kt-footer__tagline,
+  .kt-footer__contact-title,
+  .kt-footer__contact-text { text-align: right; }
+  .kt-footer__contact-row,
+  .kt-footer__contact-row--full,
+  .kt-footer__contact-row--end { justify-content: flex-end; }
+  .kt-footer__social { justify-content: flex-end; }
+}
+
+/* Steps cards fill the same 16px side margins as the banner and product cards. */
+@media (max-width: 719px) {
+  .kt-steps > .kt-steps__card,
+  .kt-steps > .kt-steps__card:not(.kt-steps__card--first):not(.kt-steps__card--second) { width: 100%; max-width: none; margin-inline: 0; }
 }

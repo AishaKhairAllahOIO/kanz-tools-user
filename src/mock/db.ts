@@ -116,20 +116,20 @@ export const orderSummaries = (): OrderSummary[] =>
 export const notifications: AppNotification[] = [
   { id: "n0000000-0000-4000-8000-000000000001", title: "تم استلام طلبك", body: "استلمنا طلبك ORD-266237 ونجهّز الأدوات للتوصيل.", notificationType: "ORDER", referenceType: "ORDER", referenceId: orders[0].id, isRead: false, createdAt: "2026-12-05T10:31:00.000Z" },
   { id: "n0000000-0000-4000-8000-000000000002", title: "أداتك قيد الإيجار", body: "تم تسليم باقة الحديقة، نتمنى لك تجربة موفقة.", notificationType: "ORDER", referenceType: "ORDER", referenceId: orders[1].id, isRead: false, createdAt: "2026-11-28T09:46:00.000Z" },
-  { id: "n0000000-0000-4000-8000-000000000003", title: "تمت مراجعة أداتك", body: "تمت الموافقة على نشر «مثقاب ١٠ مم - ملكي» وهي الآن ظاهرة للمستأجرين.", notificationType: "PUBLICATION", referenceType: null, referenceId: null, isRead: true, createdAt: "2026-11-30T12:00:00.000Z" },
+  { id: "n0000000-0000-4000-8000-000000000003", title: "تمت مراجعة أداتك", body: "تمت الموافقة على نشر «مثقاب 10 مم - ملكي» وهي الآن ظاهرة للمستأجرين.", notificationType: "PUBLICATION", referenceType: null, referenceId: null, isRead: true, createdAt: "2026-11-30T12:00:00.000Z" },
   { id: "n0000000-0000-4000-8000-000000000004", title: "تم إغلاق طلبك", body: "أُغلق الطلب ORD-9B31C4 وأُعيد مبلغ التأمين كاملًا.", notificationType: "ORDER", referenceType: "ORDER", referenceId: orders[2].id, isRead: true, createdAt: "2026-11-17T09:01:00.000Z" },
 ];
 
 const ownMedia = (slug: string) => [{ id: mockMediaId(slug, 0) }, { id: mockMediaId(slug, 1) }];
 
 export const ownUnits: OwnUnit[] = [
-  { id: "f1000000-0000-4000-8000-000000000001", title: "مثقاب ١٠ مم - ملكي", description: "جاهز للإيجار مع حقيبة.", rentalPrice: "41000.00", approvalStatus: "APPROVED", operationalStatus: "ACTIVE", shipmentStatus: "RECEIVED", conditionGrade: "EXCELLENT", variant: { name: "مثقاب ١٠ مم" }, media: ownMedia("drill") },
-  { id: "f1000000-0000-4000-8000-000000000002", title: "منشار دائري - ملكي", description: "منشار بحالة جيدة.", rentalPrice: "52000.00", approvalStatus: "APPROVED", operationalStatus: "ACTIVE", shipmentStatus: "IN_TRANSIT", conditionGrade: "GOOD", variant: { name: "منشار دائري ١٨٥ مم" }, media: ownMedia("circular-saw") },
-  { id: "f1000000-0000-4000-8000-000000000003", title: "سلم ألمنيوم - ملكي", description: "سلم ٤ أمتار.", rentalPrice: "30000.00", approvalStatus: "PENDING_REVIEW", operationalStatus: "ACTIVE", shipmentStatus: "NOT_APPROVED", conditionGrade: "GOOD", variant: { name: "سقالة ٤ أمتار" }, media: ownMedia("ladder") },
+  { id: "f1000000-0000-4000-8000-000000000001", title: "مثقاب 10 مم - ملكي", description: "جاهز للإيجار مع حقيبة.", rentalPrice: "41000.00", approvalStatus: "APPROVED", operationalStatus: "ACTIVE", shipmentStatus: "RECEIVED", conditionGrade: "EXCELLENT", variant: { name: "مثقاب 10 مم" }, media: ownMedia("drill") },
+  { id: "f1000000-0000-4000-8000-000000000002", title: "منشار دائري - ملكي", description: "منشار بحالة جيدة.", rentalPrice: "52000.00", approvalStatus: "APPROVED", operationalStatus: "ACTIVE", shipmentStatus: "IN_TRANSIT", conditionGrade: "GOOD", variant: { name: "منشار دائري 185 مم" }, media: ownMedia("circular-saw") },
+  { id: "f1000000-0000-4000-8000-000000000003", title: "سلم ألمنيوم - ملكي", description: "سلم 4 أمتار.", rentalPrice: "30000.00", approvalStatus: "PENDING_REVIEW", operationalStatus: "ACTIVE", shipmentStatus: "NOT_APPROVED", conditionGrade: "GOOD", variant: { name: "سقالة 4 أمتار" }, media: ownMedia("ladder") },
 ];
 
 export const publicationRequests: PublicationRequest[] = [
-  { id: "p0000000-0000-4000-8000-000000000001", title: "سلم ألمنيوم - ملكي", description: "سلم ٤ أمتار.", conditionGrade: "GOOD", rentalPrice: "30000.00", status: "PENDING", rejectionReason: null, unitId: ownUnits[2].id, createdAt: "2026-12-03T10:00:00.000Z", mediaIds: [mockMediaId("ladder", 0)] },
+  { id: "p0000000-0000-4000-8000-000000000001", title: "سلم ألمنيوم - ملكي", description: "سلم 4 أمتار.", conditionGrade: "GOOD", rentalPrice: "30000.00", status: "PENDING", rejectionReason: null, unitId: ownUnits[2].id, createdAt: "2026-12-03T10:00:00.000Z", mediaIds: [mockMediaId("ladder", 0)] },
   { id: "p0000000-0000-4000-8000-000000000002", title: "مكنسة صناعية - ملكي", description: null, conditionGrade: "FAIR", rentalPrice: "22000.00", status: "REJECTED", rejectionReason: "الصور غير واضحة، يرجى رفع صور أوضح.", unitId: null, createdAt: "2026-12-01T10:00:00.000Z", mediaIds: [mockMediaId("vacuum", 0)] },
   { id: "p0000000-0000-4000-8000-000000000003", title: "منشار دائري - ملكي", description: "منشار بحالة جيدة.", conditionGrade: "GOOD", rentalPrice: "52000.00", status: "APPROVED", rejectionReason: null, unitId: ownUnits[1].id, createdAt: "2026-11-29T10:00:00.000Z", mediaIds: [mockMediaId("circular-saw", 0)] },
 ];

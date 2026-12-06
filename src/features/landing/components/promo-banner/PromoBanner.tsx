@@ -147,7 +147,7 @@ function ToolsBanner() {
           <img width={540} height={482} src={shapeB} alt="" loading="lazy" decoding="async" />
         </div>
         <div className="kt-b kt-b--center" style={box(-163, 45, 627, 418)}>
-          <img width={1536} height={1024} className="kt-banner__photo" src={toolsPhoto} alt="" loading="lazy" decoding="async" />
+          <img width={1200} height={800} className="kt-banner__photo" src={toolsPhoto} alt="" loading="lazy" decoding="async" />
         </div>
 
         <span className="kt-b kt-banner__rule" style={box(973, 22, 1, 53)} aria-hidden="true" />

@@ -91,8 +91,8 @@ export function TestimonialsSection() {
       </div>
 
       <div className="kt-reviews__nav">
-        <button type="button" className="kt-reviews__arrow kt-reviews__arrow--prev" aria-label="السابق" disabled={active === 0} onClick={() => goTo(active - 1)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" transform="scale(-1 1) translate(-24 0)" /></svg>
+        <button type="button" className="kt-reviews__arrow kt-reviews__arrow--next" aria-label="التالي" disabled={active === cards.length - 1} onClick={() => goTo(active + 1)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
         </button>
       <div className="kt-reviews__dots" role="tablist" aria-label={title}>
         {cards.map((card, index) => (
@@ -107,7 +107,7 @@ export function TestimonialsSection() {
           />
         ))}
       </div>
-        <button type="button" className="kt-reviews__arrow kt-reviews__arrow--next" aria-label="التالي" disabled={active === cards.length - 1} onClick={() => goTo(active + 1)}>
+        <button type="button" className="kt-reviews__arrow kt-reviews__arrow--prev" aria-label="السابق" disabled={active === 0} onClick={() => goTo(active - 1)}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
         </button>
       </div>

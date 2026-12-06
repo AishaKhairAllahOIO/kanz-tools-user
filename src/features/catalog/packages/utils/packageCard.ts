@@ -1,3 +1,4 @@
+import { toLatinDigits } from "@shared/utils/local";
 import type { Package } from "../types/package.types";
 import type { ProductCardView } from "@features/catalog/components/ProductCard";
 import { t } from "@shared/i18n";
@@ -35,7 +36,7 @@ export function packageToCard(item: Package, tools?: ReadonlyMap<string, Package
   return {
     id: item.id ?? item.name ?? "",
     favorite: item.id ? { kind: "package", id: item.id } : undefined,
-    name: item.name ?? "",
+    name: toLatinDigits(item.name ?? ""),
     image,
     ratingUnitIds: ratingUnitIds.length ? ratingUnitIds : undefined,
     summary: item.description || (toolsCount ? t("catalog:packages.toolsCount", { count: toolsCount }) : undefined),

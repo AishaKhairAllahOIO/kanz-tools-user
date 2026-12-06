@@ -30,3 +30,18 @@ export function applyLanguage(language: AppLanguage): void {
   document.documentElement.lang = language;
   document.documentElement.dir = DIRECTION[language];
 }
+
+const INDIC_DIGITS = /[٠-٩۰-۹٫٬]/g;
+
+/** Text written by the backend/admins may contain Arabic-Indic digits (٠-٩). The app shows Latin digits everywhere (NUMBERING_SYSTEM). */
+export function toLatinDigits(text: string): string;
+export function toLatinDigits(text: string | undefined | null): string | undefined;
+export function toLatinDigits(text: string | undefined | null): string | undefined {
+  if (text == null) return undefined;
+  return text.replace(INDIC_DIGITS, (char) => {
+    const code = char.charCodeAt(0);
+    if (code === 0x66b) return ".";
+    if (code === 0x66c) return ",";
+    return String(code >= 0x6f0 ? code - 0x6f0 : code - 0x660);
+  });
+}

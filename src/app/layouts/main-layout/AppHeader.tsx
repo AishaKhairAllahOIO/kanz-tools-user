@@ -86,12 +86,18 @@ export function AppHeader() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
+  // Any scroll gesture (wheel, touch drag, keyboard scroll) closes the drawer instead of being locked.
   useEffect(() => {
     if (!menuOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const close = () => setOpenAt(null);
+    const opts = { passive: true } as const;
+    window.addEventListener("wheel", close, opts);
+    window.addEventListener("touchmove", close, opts);
+    window.addEventListener("scroll", close, opts);
     return () => {
-      document.body.style.overflow = previous;
+      window.removeEventListener("wheel", close);
+      window.removeEventListener("touchmove", close);
+      window.removeEventListener("scroll", close);
     };
   }, [menuOpen]);
 

@@ -388,7 +388,9 @@
   76% { transform: scale(1.05) rotate(-3deg); }
   100% { transform: scale(1) rotate(0); }
 }
-@media (prefers-reduced-motion: reduce) { .kt-header__icon-slot--shake { animation: none; } }
+/* Reduced motion keeps the feedback, but as a gentle pulse instead of a swing. */
+@media (prefers-reduced-motion: reduce) { .kt-header__icon-slot--shake { animation: kt-cart-pulse 0.5s ease-out; } }
+@keyframes kt-cart-pulse { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.2); } }
 
 /* Bell rings when a new notification arrives. */
 .kt-header__icon-slot--ring { animation: kt-bell-ring 0.9s ease-in-out; transform-origin: 50% 10%; }
@@ -402,7 +404,7 @@
   70% { transform: rotate(7deg); }
   85% { transform: rotate(-3deg); }
 }
-@media (prefers-reduced-motion: reduce) { .kt-header__icon-slot--ring { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .kt-header__icon-slot--ring { animation: kt-cart-pulse 0.6s ease-out; } }
 
 /* Touch targets: every clickable header element is at least 44x44 (the icons keep their drawn size). */
 .kt-header__icon-slot { min-width: 44px; min-height: 44px; }

@@ -127,7 +127,6 @@
   background: var(--color-primary-base);
 }
 @keyframes kt-dropzone-in { from { opacity: 0; transform: translateY(12px); } }
-@media (hover: none) { .kt-dropzone { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .kt-dropzone { animation: none; transition: none; }
 }

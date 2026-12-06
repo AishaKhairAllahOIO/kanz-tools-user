@@ -963,3 +963,12 @@
 .kt-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .kt-section-head__summary { margin: 0; color: #6b7a86; font-size: 16px; font-weight: 500; }
 .kt-section-head__summary strong { margin-inline-end: 2px; color: #f5a300; font-size: 24px; font-weight: 800; }
+
+/* Profile on phones: tidy two-column tab grid (last tab full width) and centred hero buttons. */
+@media (max-width: 640px) {
+  .profile-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; overflow: visible; }
+  .profile-tab { flex: none; width: 100%; justify-content: center; padding: 12px 10px; }
+  .profile-tab:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .profile-hero__actions { justify-content: center; }
+  .profile-hero__edit { flex: 0 1 240px; justify-content: center; }
+}

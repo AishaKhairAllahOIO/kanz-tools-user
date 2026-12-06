@@ -2,7 +2,7 @@ import { NOTIFICATIONS_ENDPOINTS } from "../api/notifications.endpoints";
 import { axiosClient } from "@shared/api/AxiosClient";
 
 const env = import.meta.env;
-const SW_URL = "/firebase-messaging-sw.js";
+const SW_URL = `${import.meta.env.BASE_URL}firebase-messaging-sw.js`;
 const TOKEN_KEY = "kt.push.token";
 
 const firebaseConfig = {

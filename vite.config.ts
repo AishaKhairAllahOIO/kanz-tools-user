@@ -18,6 +18,8 @@ export default defineConfig(({ mode }) => {
   const photosAlias = useMock ? [] : [{ find: /^@mock\/photos$/, replacement: path.resolve(root, 'src/mock/photos.empty.ts') }]
 
   return {
+  // GitHub Pages serves the app under /<repo>/, set VITE_BASE there; everywhere else it stays "/".
+  base: process.env.VITE_BASE ?? '/',
   plugins: [react()],
   resolve: {
     alias: [...photosAlias, ...Object.entries(aliases).map(([find, replacement]) => ({ find, replacement }))],

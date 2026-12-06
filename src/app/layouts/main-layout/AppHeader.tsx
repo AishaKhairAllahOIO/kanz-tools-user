@@ -216,7 +216,7 @@ export function AppHeader() {
           )}
 
         <Link className="kt-header__logo" to={LANDING_PATHS.home} aria-label={HEADER_CONTENT.logo}>
-          <img src="/kanz-tools.svg" alt="" />
+          <img src={`${import.meta.env.BASE_URL}kanz-tools.svg`} alt="" />
         </Link>
       </div>
     </header>

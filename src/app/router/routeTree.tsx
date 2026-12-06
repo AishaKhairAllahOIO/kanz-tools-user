@@ -41,4 +41,4 @@ export const routeTree = createBrowserRouter([
       },
     ],
   },
-]);
+], { basename: import.meta.env.BASE_URL });

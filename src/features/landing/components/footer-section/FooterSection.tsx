@@ -10,13 +10,13 @@ import { AUTH_PATHS } from "@features/auth/routes/auth.paths";
 import { PACKAGE_PATHS } from "@features/catalog/packages/routes/packages.paths";
 import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
 import { PROFILE_PATHS } from "@features/profile/routes/profile.paths";
-import logo from "@assets/shared/kanz-logo.svg";
-import mailIcon from "@assets/landing/footer/mail.svg";
-import phoneIcon from "@assets/landing/footer/phone.svg";
-import pinIcon from "@assets/landing/footer/map-pin.svg";
-import linkedinIcon from "@assets/landing/footer/linkedin.svg";
-import facebookIcon from "@assets/landing/footer/facebook.svg";
-import instagramIcon from "@assets/landing/footer/instagram.svg";
+import logo from "@assets/icons/brand/kanz-logo.svg";
+import mailIcon from "@assets/icons/landing-footer/mail.svg";
+import phoneIcon from "@assets/icons/landing-footer/phone.svg";
+import pinIcon from "@assets/icons/landing-footer/map-pin.svg";
+import linkedinIcon from "@assets/icons/landing-footer/linkedin.svg";
+import facebookIcon from "@assets/icons/landing-footer/facebook.svg";
+import instagramIcon from "@assets/icons/landing-footer/instagram.svg";
 
 const FOOTER_TARGETS: Record<string, string> = {
   faq: INFO_PATHS.faq,
@@ -151,7 +151,7 @@ export function FooterSection() {
         <div className="kt-footer__brand">
           <div className="kt-footer__brand-head">
             <Link to="/" className="kt-footer__logo-link" aria-label={brand.name}>
-              <img loading="lazy" decoding="async" className="kt-footer__logo" src={logo} alt="" />
+              <img width={364} height={315} loading="lazy" decoding="async" className="kt-footer__logo" src={logo} alt="" />
             </Link>
             <p className="kt-footer__tagline" dir="auto">{brand.tagline}</p>
           </div>
@@ -161,17 +161,17 @@ export function FooterSection() {
             <ul className="kt-footer__contact-list">
               <li className="kt-footer__contact-row kt-footer__contact-row--full">
                 <a className="kt-footer__contact-text kt-footer__contact-link" href={`mailto:${afterColon(contact.email)}`} dir="auto">{contact.email}</a>
-                <img loading="lazy" decoding="async" className="kt-footer__contact-icon" src={mailIcon} alt="" />
+                <img width={18} height={18} loading="lazy" decoding="async" className="kt-footer__contact-icon" src={mailIcon} alt="" />
               </li>
               <li className="kt-footer__contact-row">
                 <a className="kt-footer__contact-text kt-footer__contact-link" href={`tel:${afterColon(contact.phone)}`} dir="auto">{contact.phone}</a>
                 <span className="kt-footer__phone-icon">
-                  <img loading="lazy" decoding="async" src={phoneIcon} alt="" />
+                  <img width={17} height={17} loading="lazy" decoding="async" src={phoneIcon} alt="" />
                 </span>
               </li>
               <li className="kt-footer__contact-row kt-footer__contact-row--end">
                 <a className="kt-footer__contact-text kt-footer__contact-link" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(contact.address)}`} target="_blank" rel="noopener noreferrer" dir="auto">{contact.address}</a>
-                <img loading="lazy" decoding="async" className="kt-footer__contact-icon" src={pinIcon} alt="" />
+                <img width={18} height={18} loading="lazy" decoding="async" className="kt-footer__contact-icon" src={pinIcon} alt="" />
               </li>
             </ul>
           </div>

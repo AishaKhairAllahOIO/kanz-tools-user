@@ -1,10 +1,10 @@
 import { TESTIMONIALS_CONTENT } from "@features/landing/utils/landing.content";
 import { StarRating } from "@shared/ui/StarRating";
-import avatarNour from "@assets/landing/reviews/avatar-nour.webp";
-import avatarTareqWide from "@assets/landing/reviews/avatar-tareq-wide.webp";
-import avatarTareq from "@assets/landing/reviews/avatar-tareq.webp";
-import starHalf from "@assets/landing/reviews/star-half.svg";
-import starFull from "@assets/landing/reviews/star-full.svg";
+import avatarNour from "@assets/images/landing/reviews/avatar-nour.webp";
+import avatarTareqWide from "@assets/images/landing/reviews/avatar-tareq-wide.webp";
+import avatarTareq from "@assets/images/landing/reviews/avatar-tareq.webp";
+import starHalf from "@assets/icons/landing-reviews/star-half.svg";
+import starFull from "@assets/icons/landing-reviews/star-full.svg";
 
 type Testimonial = (typeof TESTIMONIALS_CONTENT.cards)[number];
 
@@ -23,7 +23,7 @@ function TestimonialCard({ card }: { card: Testimonial }) {
         <div className="kt-review__profile">
           <div className="kt-review__avatar-slot">
             <span className="kt-review__avatar">
-              <img loading="lazy" decoding="async" src={AVATARS[card.avatar]} alt="" />
+              <img width={215} height={215} loading="lazy" decoding="async" src={AVATARS[card.avatar]} alt="" />
             </span>
           </div>
           <p className="kt-review__name" dir="auto">

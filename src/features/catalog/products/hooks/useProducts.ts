@@ -10,5 +10,7 @@ export function useProducts(params: ProductsParams = {}, options: { enabled?: bo
     queryKey: productsKeys.list(params),
     queryFn: () => productsApi.getAll(params),
     enabled: options.enabled ?? true,
+    // Keep showing the previous results while a new filter/search loads (no flash of an empty list).
+    placeholderData: (previous) => previous,
   });
 }

@@ -704,3 +704,6 @@
   }
 
 }
+/* Images carry width/height attributes (reserves space, no layout shift); `height: auto` keeps the ratio when CSS only sets a width.
+   :where() has zero specificity, so any component rule that sets a height still wins. */
+:where(img[width][height]) { height: auto; }

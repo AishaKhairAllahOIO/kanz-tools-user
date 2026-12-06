@@ -11,6 +11,8 @@ export function useOrders(status?: OrderStatus) {
     queryFn: ({ pageParam }): Promise<OrderPage> =>
       ordersApi.list({ cursor: pageParam, status }),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
+    // Switching the status filter keeps the previous list on screen until the new one arrives.
+    placeholderData: (previous) => previous,
   });
 }
 

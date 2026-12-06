@@ -1,4 +1,4 @@
-const photos = import.meta.glob<string>("/src/assets/landing/cards/photo-*.{webp,png}", {
+const photos = import.meta.glob<string>("/src/assets/images/landing/cards/photo-*.{webp,png}", {
   eager: true,
   import: "default",
 });

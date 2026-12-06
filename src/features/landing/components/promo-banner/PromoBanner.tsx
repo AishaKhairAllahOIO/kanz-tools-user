@@ -2,15 +2,14 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { BANNERS_CONTENT, type BannerSegment } from "@features/landing/utils/landing.content";
 import { PRODUCT_PATHS } from "@features/catalog/products/routes/products.paths";
-import toolsPhoto from "@assets/landing/hero/tools.webp";
-import sparks from "@assets/landing/banners/banner-sparks.webp";
-import grinder from "@assets/landing/banners/banner-grinder.webp";
-import jigsaw from "@assets/landing/banners/banner-jigsaw.webp";
-import drillTop from "@assets/landing/banners/banner-drill-top.webp";
-import hammerBottom from "@assets/landing/banners/banner-hammer-bottom.webp";
-import shapeA from "@assets/landing/banners/banner-shape-a.svg";
-import shapeB from "@assets/landing/banners/banner-shape-b.svg";
-import logo from "@assets/landing/banners/banner-logo.svg";
+import toolsPhoto from "@assets/images/landing/hero/tools.webp";
+import grinder from "@assets/images/landing/banners/banner-grinder.webp";
+import jigsaw from "@assets/images/landing/banners/banner-jigsaw.webp";
+import drillTop from "@assets/images/landing/banners/banner-drill-top.webp";
+import hammerBottom from "@assets/images/landing/banners/banner-hammer-bottom.webp";
+import shapeA from "@assets/icons/landing-banners/banner-shape-a.svg";
+import shapeB from "@assets/icons/landing-banners/banner-shape-b.svg";
+import logo from "@assets/icons/landing-banners/banner-logo.svg";
 
 const SPEED_MS = 26;
 const START_DELAY_MS = 350;
@@ -106,17 +105,11 @@ function RentBanner() {
   return (
     <section ref={ref} className="kt-banner kt-banner--rent" data-typed={done || undefined} data-reveal aria-label={BANNERS_CONTENT.cta}>
       <div className="kt-banner__stage">
-        <div className="kt-b kt-b--blend" style={box(837, -186, 494.852, 531.841)}>
-          <img className="kt-banner__sparks kt-banner__sparks--tilt" src={sparks} alt="" loading="lazy" decoding="async" />
-        </div>
-        <div className="kt-b kt-b--blend" style={box(0, -108, 300, 375)}>
-          <img className="kt-banner__sparks" src={sparks} alt="" loading="lazy" decoding="async" />
-        </div>
         <div className="kt-b kt-b--center" style={box(-3, 119, 198.053, 106.392)}>
-          <img className="kt-banner__tool kt-banner__tool--grinder" src={grinder} alt="" loading="lazy" decoding="async" />
+          <img width={420} height={215} className="kt-banner__tool kt-banner__tool--grinder" src={grinder} alt="" loading="lazy" decoding="async" />
         </div>
         <div className="kt-b kt-b--center" style={box(109, -26, 186.991, 164.171)}>
-          <img className="kt-banner__tool kt-banner__tool--jigsaw" src={jigsaw} alt="" loading="lazy" decoding="async" />
+          <img width={340} height={255} className="kt-banner__tool kt-banner__tool--jigsaw" src={jigsaw} alt="" loading="lazy" decoding="async" />
         </div>
 
         <Typed segments={rent.title} offset={offsets[0]} count={count} done={done} className="kt-bt--title" style={text(1133, 41, 40)} />
@@ -127,10 +120,10 @@ function RentBanner() {
 
       <div className="kt-banner__over" aria-hidden="true">
         <div className="kt-b kt-b--center" style={box(246.5, -98, 258.738, 265.576)}>
-          <img className="kt-banner__tool kt-banner__tool--drill" src={drillTop} alt="" loading="lazy" decoding="async" />
+          <img width={520} height={462} className="kt-banner__tool kt-banner__tool--drill" src={drillTop} alt="" loading="lazy" decoding="async" />
         </div>
         <div className="kt-b kt-b--center" style={box(220.5, 168, 283.655, 191.236)}>
-          <img className="kt-banner__tool kt-banner__tool--hammer" src={hammerBottom} alt="" loading="lazy" decoding="async" />
+          <img width={520} height={346} className="kt-banner__tool kt-banner__tool--hammer" src={hammerBottom} alt="" loading="lazy" decoding="async" />
         </div>
       </div>
     </section>
@@ -148,17 +141,17 @@ function ToolsBanner() {
     <section ref={ref} className="kt-banner kt-banner--tools" data-typed={done || undefined} data-reveal aria-label={BANNERS_CONTENT.cta}>
       <div className="kt-banner__stage">
         <div className="kt-b kt-b--shape" style={box(-21, -53, 538.5, 481)}>
-          <img src={shapeA} alt="" loading="lazy" decoding="async" />
+          <img width={540} height={482} src={shapeA} alt="" loading="lazy" decoding="async" />
         </div>
         <div className="kt-b kt-b--shape" style={box(-103, -53, 538.5, 481)}>
-          <img src={shapeB} alt="" loading="lazy" decoding="async" />
+          <img width={540} height={482} src={shapeB} alt="" loading="lazy" decoding="async" />
         </div>
         <div className="kt-b kt-b--center" style={box(-163, 45, 627, 418)}>
-          <img className="kt-banner__photo" src={toolsPhoto} alt="" loading="lazy" decoding="async" />
+          <img width={1536} height={1024} className="kt-banner__photo" src={toolsPhoto} alt="" loading="lazy" decoding="async" />
         </div>
 
         <span className="kt-b kt-banner__rule" style={box(973, 22, 1, 53)} aria-hidden="true" />
-        <img className="kt-b kt-banner__logo" style={box(1050, 18.63, 78, 59.53)} src={logo} alt="" loading="lazy" decoding="async" />
+        <img width={78} height={60} className="kt-b kt-banner__logo" style={box(1050, 18.63, 78, 59.53)} src={logo} alt="" loading="lazy" decoding="async" />
 
         <Typed segments={tools.tagline} offset={offsets[0]} count={count} done={done} className="kt-bt--tagline" style={text(952, 47.5, 20)} />
         <Typed segments={tools.titleLines[0]} offset={offsets[1]} count={count} done={done} className="kt-bt--title2" style={text(1128, 125.5, 36)} />

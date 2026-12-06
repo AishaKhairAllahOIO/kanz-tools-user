@@ -6,10 +6,10 @@ import { useTouchCartDrag } from "@features/booking/cart/hooks/useTouchCartDrag"
 import { CARD_LABELS } from "@features/landing";
 import { FavoriteButton, type FavoriteTarget } from "@features/favorites/components/FavoriteButton";
 import { BoxIcon, WrenchIcon } from "@shared/components/icons";
-import starPartial from "@assets/landing/cards/star-partial.svg";
-import starFull from "@assets/landing/cards/star-full.svg";
-import toolFallback from "@assets/catalog/tool-fallback.webp";
-import packageFallback from "@assets/catalog/package-fallback.webp";
+import starPartial from "@assets/icons/landing-cards/star-partial.svg";
+import starFull from "@assets/icons/landing-cards/star-full.svg";
+import toolFallback from "@assets/images/catalog/tool-fallback.webp";
+import packageFallback from "@assets/images/catalog/package-fallback.webp";
 import { useMediaSrc } from "@shared/hooks/useMediaSrc";
 import { useInView } from "@shared/hooks/useInView";
 import { formatRating, useCombinedRating } from "@features/reviews";

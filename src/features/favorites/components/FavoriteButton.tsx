@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import heartIcon from "@assets/landing/cards/heart.svg";
+import heartIcon from "@assets/icons/landing-cards/heart.svg";
 import { toggleFavorite, useIsFavorite, type FavoriteKind } from "../store/favorites.store";
 
 export interface FavoriteTarget {

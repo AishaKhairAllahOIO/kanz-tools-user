@@ -1,3 +1,4 @@
+import { CardCarousel } from "../card-carousel/CardCarousel";
 import { Link, useNavigate } from "react-router";
 import { TOOL_PHOTO } from "@features/landing/utils/cardPhotos";
 import { POPULAR_TOOLS_CONTENT } from "@features/landing/utils/landing.content";
@@ -43,11 +44,11 @@ export function PopularToolsSection() {
           </Link>
         </div>
 
-        <div className="kt-card-grid kt-card-grid--tool" data-reveal-group>
+        <CardCarousel className="kt-card-grid--tool">
           {views.map((card) => (
             <ProductCard key={card.id} variant="tool" card={card} />
           ))}
-        </div>
+        </CardCarousel>
       </div>
     </section>
   );

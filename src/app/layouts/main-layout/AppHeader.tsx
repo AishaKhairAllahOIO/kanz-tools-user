@@ -1,5 +1,7 @@
-import type { CSSProperties, MouseEvent } from "react";
+import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router";
+import { MenuIcon, type MenuIconName } from "./MobileMenuIcons";
 import { useSession } from "@features/auth";
 import { LANDING_PATHS } from "@features/landing/routes/landing.paths";
 import { AUTH_PATHS } from "@features/auth/routes/auth.paths";
@@ -12,8 +14,8 @@ import { PACKAGE_PATHS } from "@features/catalog/packages/routes/packages.paths"
 import { CartBadge, useCartShake } from "@features/booking/cart";
 import { useBellShake } from "@features/notifications/hooks/useBellShake";
 import { NotificationsBadge } from "@features/notifications/components/NotificationsBadge";
-import userIcon from "@assets/header/header-user.svg";
-import cartIcon from "@assets/header/header-cart.svg";
+import userIcon from "@assets/icons/header/header-user.svg";
+import cartIcon from "@assets/icons/header/header-cart.svg";
 import { useTranslation } from "react-i18next";
 import { t as translate } from "@shared/i18n";
 
@@ -31,6 +33,17 @@ const NAV_LINKS = [
   { section: "packages", label: translate("layout:nav.packages") },
   { section: "home", label: translate("layout:nav.home") },
 ] as const;
+
+type DrawerItem = { icon: MenuIconName; label: string; section?: keyof typeof LANDING_SECTIONS; to?: string };
+
+const DRAWER_ITEMS: readonly DrawerItem[] = [
+  { icon: "home", label: translate("layout:nav.home"), section: "home" },
+  { icon: "packages", label: translate("layout:nav.packages"), section: "packages" },
+  { icon: "tools", label: translate("layout:nav.products"), section: "catalog" },
+  { icon: "profile", label: HEADER_CONTENT.profile, to: PROFILE_PATHS.account },
+  { icon: "notifications", label: HEADER_CONTENT.notifications, to: NOTIFICATIONS_PATHS.list },
+  { icon: "about", label: translate("layout:nav.about"), section: "about" },
+];
 
 const CATALOG_PREFIXES = ["/products", "/variants", "/units", "/categories"];
 const PACKAGES_PREFIXES = ["/packages"];
@@ -61,6 +74,26 @@ export function AppHeader() {
 
   const iconTarget = (target: string) =>
     session ? target : `${AUTH_PATHS.login}?redirect=${encodeURIComponent(target)}`;
+
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const menuOpen = openAt === pathname;
+  const setMenuOpen = (open: boolean | ((v: boolean) => boolean)) =>
+    setOpenAt((prev) => ((typeof open === "function" ? open(prev === pathname) : open) ? pathname : null));
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenAt(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [menuOpen]);
 
   const cartShaking = useCartShake();
   const bellShaking = useBellShake(Boolean(session));
@@ -93,7 +126,19 @@ export function AppHeader() {
                 {HEADER_CONTENT.login}
               </Link>
             )}
-            <div className="kt-header__icons">
+            {session && (
+              <button
+                type="button"
+                className="kt-header__burger"
+                aria-label={t("layout:header.menu", { defaultValue: "القائمة" })}
+                aria-expanded={menuOpen}
+                aria-controls="kt-mobile-menu"
+                onClick={() => setMenuOpen((v) => !v)}
+              >
+                <span aria-hidden="true" />
+              </button>
+            )}
+            <div className={`kt-header__icons${session ? "" : " kt-header__icons--guest"}`}>
               <Link
                 className={iconSlot("profile")}
                 to={iconTarget(PROFILE_PATHS.account)}
@@ -142,6 +187,27 @@ export function AppHeader() {
             })}
           </nav>
         </div>
+
+        {session && menuOpen &&
+          createPortal(
+            <div className="kt-scope kt-drawer-wrap">
+              <button type="button" className="kt-header__scrim" aria-label={t("layout:header.close", { defaultValue: "إغلاق" })} onClick={() => setMenuOpen(false)} />
+              <nav id="kt-mobile-menu" className="kt-header__drawer" aria-label={t("layout:header.mainNav")}>
+                {DRAWER_ITEMS.map((item) => (
+                  <Link
+                    key={item.icon}
+                    className="kt-header__drawer-item"
+                    to={item.section ? getNavTarget(item.section) : (item.to ?? "/")}
+                    onClick={(event) => item.section && goToSection(event, item.section)}
+                  >
+                    <MenuIcon name={item.icon} />
+                    <span>{item.label}</span>
+                  </Link>
+                ))}
+              </nav>
+            </div>,
+            document.body,
+          )}
 
         <Link className="kt-header__logo" to={LANDING_PATHS.home} aria-label={HEADER_CONTENT.logo}>
           <img src="/kanz-tools.svg" alt="" />

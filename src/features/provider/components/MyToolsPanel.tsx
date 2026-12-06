@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AddButton, AddTile, SectionHead } from "@shared/components/AddTile";
 import { Pagination } from "@shared/components/Pagination";
 import { usePagination } from "@shared/hooks/usePagination";
-import toolFallback from "@assets/catalog/tool-fallback.webp";
+import toolFallback from "@assets/images/catalog/tool-fallback.webp";
 import { Link } from "react-router";
 import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { StatePanel } from "@shared/components/StatePanel";

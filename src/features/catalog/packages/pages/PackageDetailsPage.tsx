@@ -6,7 +6,7 @@ import { BoxIcon, CartIcon, WrenchIcon } from "@shared/components/icons";
 import { useAddCartLine } from "@features/booking/cart";
 import { BackButton } from "@shared/components/FeaturePage";
 import { useMediaSrc } from "@shared/hooks/useMediaSrc";
-import toolFallback from "@assets/catalog/tool-fallback.webp";
+import toolFallback from "@assets/images/catalog/tool-fallback.webp";
 import { ImageGallery } from "@features/catalog/components/ImageGallery";
 import { formatMoney } from "@shared/utils/formatCurrency";
 import { customPackageEditPath } from "../custom/routes/custom.paths";

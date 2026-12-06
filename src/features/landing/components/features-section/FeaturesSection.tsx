@@ -1,7 +1,7 @@
 import { FEATURES_CONTENT } from "@features/landing/utils/landing.content";
-import supportIcon from "@assets/landing/features/support.svg";
-import walletIcon from "@assets/landing/features/wallet.svg";
-import verifiedIcon from "@assets/landing/features/verified.svg";
+import supportIcon from "@assets/icons/landing-features/support.svg";
+import walletIcon from "@assets/icons/landing-features/wallet.svg";
+import verifiedIcon from "@assets/icons/landing-features/verified.svg";
 
 export function FeaturesSection() {
   const { support, price, trusted } = FEATURES_CONTENT;
@@ -31,7 +31,7 @@ export function FeaturesSection() {
             </p>
           </div>
           <span className="kt-features__icon-box">
-            <img loading="lazy" decoding="async" src={walletIcon} alt="" />
+            <img width={32} height={31} loading="lazy" decoding="async" src={walletIcon} alt="" />
           </span>
         </div>
       </article>

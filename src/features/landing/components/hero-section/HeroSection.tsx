@@ -2,12 +2,12 @@ import { Link } from "react-router";
 import { HERO_CONTENT } from "@features/landing/utils/landing.content";
 import { TypewriterTitle } from "./TypewriterTitle";
 import { typingDuration } from "./typing";
-import toolsImage from "@assets/landing/hero/tools.webp";
-import shadowWide from "@assets/landing/hero/shadow-wide.svg";
-import shadowLong from "@assets/landing/hero/shadow-long.svg";
-import iconPrice from "@assets/landing/hero/icon-price.svg";
-import iconTrusted from "@assets/landing/hero/icon-trusted.svg";
-import iconSupport from "@assets/landing/hero/icon-support.svg";
+import toolsImage from "@assets/images/landing/hero/tools.webp";
+import shadowWide from "@assets/icons/landing-hero/shadow-wide.svg";
+import shadowLong from "@assets/icons/landing-hero/shadow-long.svg";
+import iconPrice from "@assets/icons/landing-hero/icon-price.svg";
+import iconTrusted from "@assets/icons/landing-hero/icon-trusted.svg";
+import iconSupport from "@assets/icons/landing-hero/icon-support.svg";
 
 type ShadowProps = { variant: "wide" | "long-back" | "long-front"; src: string };
 
@@ -66,7 +66,7 @@ export function HeroSection() {
                 {badges.price}
               </span>
               <span className="kt-badge__icon kt-badge__icon--price">
-                <img src={iconPrice} alt="" />
+                <img width={9} height={9} src={iconPrice} alt="" />
               </span>
             </div>
           </div>

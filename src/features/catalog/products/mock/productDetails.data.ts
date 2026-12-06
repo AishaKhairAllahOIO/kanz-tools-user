@@ -2,7 +2,7 @@ import type { CatalogUnit, ProductDetails } from "../types/product.types";
 import { SEED_PRODUCTS, SEED_UNITS, SEED_VARIANTS, SEED_CATEGORIES } from "@mock/seed/catalog.seed";
 import { mockPhotos } from "@mock/photos";
 
-/** Products, variants and units mirror the demo database (seeds/catalog-demo.sql), photos come from src/assets/mock-photos. */
+/** Products, variants and units mirror the demo database (seeds/catalog-demo.sql), photos come from src/assets/images/mock-photos. */
 export const mockProductDetails: ProductDetails[] = SEED_PRODUCTS.map((product) => ({
   id: product.id,
   categoryId: product.categoryId,

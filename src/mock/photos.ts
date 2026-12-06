@@ -1,10 +1,10 @@
 /**
- * Demo photos bundled with the app (src/assets/mock-photos). They stand in for the images the backend serves from
+ * Demo photos bundled with the app (src/assets/images/mock-photos). They stand in for the images the backend serves from
  * /api/v1/media/:id, so mock mode shows real pictures without any server.
  *
  * File naming: <slug>.webp (main) and <slug>-1 … <slug>-4.webp (extra angles), e.g. drill.webp, drill-2.webp.
  */
-const files = import.meta.glob("../assets/mock-photos/*.webp", { eager: true, import: "default" }) as Record<string, string>;
+const files = import.meta.glob("../assets/images/mock-photos/*.webp", { eager: true, import: "default" }) as Record<string, string>;
 
 const bySlug = new Map<string, string>();
 for (const [path, url] of Object.entries(files)) {
@@ -12,7 +12,9 @@ for (const [path, url] of Object.entries(files)) {
   if (slug) bySlug.set(slug, url);
 }
 
-export const MOCK_MEDIA_PREFIX = "mock-photo:";
+import { MOCK_MEDIA_PREFIX } from "./mediaPrefix";
+
+export { MOCK_MEDIA_PREFIX };
 
 /** Media id for a photo file, e.g. mockMediaId("drill", 2) → "mock-photo:drill-2". */
 export function mockMediaId(slug: string, index = 0): string {

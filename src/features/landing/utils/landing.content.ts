@@ -28,7 +28,7 @@ export const STEPS_CONTENT = {
   },
 } as const;
 
-export const LANDING_ROW_SIZE = 3;
+export const LANDING_ROW_SIZE = 5;
 
 export const CARD_LABELS = {
   details: t("landing:card.details"),

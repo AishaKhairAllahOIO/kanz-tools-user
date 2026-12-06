@@ -4,7 +4,9 @@ import { PageSkeleton } from "@shared/components/PageSkeleton";
 import { StatePanel } from "@shared/components/StatePanel";
 import { CartIcon } from "@shared/components/icons";
 import { useAddCartLine } from "@features/booking/cart";
-import { useOwnUnitIds } from "@features/provider";
+import { useOwnUnitIds, useOwnUnitPhotos } from "@features/provider";
+import { PRIVATE_MEDIA_PREFIX } from "@shared/hooks/useMediaSrc";
+import toolFallback from "@assets/images/catalog/tool-fallback.webp";
 import { BackButton } from "@shared/components/FeaturePage";
 import { UnitReviews } from "@features/reviews";
 import { formatMoney } from "@shared/utils/formatCurrency";
@@ -26,7 +28,12 @@ export function UnitDetailsPage() {
   const price = unit ? dailyPrice(unit) : undefined;
   const product = unit?.product;
   const specifications = Object.entries(unit?.variant?.specifications ?? {});
-  const images = (unit?.media ?? []).filter((item) => item.mediaType === "IMAGE" && item.url);
+  const catalogImages = (unit?.media ?? []).filter((item) => item.mediaType === "IMAGE" && item.url);
+  // The catalogue may return no photo for a provider-owned unit; the owner's own endpoints still have it.
+  const ownPhotoIds = useOwnUnitPhotos(unit?.id, Boolean(unit) && catalogImages.length === 0);
+  const images = catalogImages.length > 0
+    ? catalogImages
+    : ownPhotoIds.map((id) => ({ id, url: `${PRIVATE_MEDIA_PREFIX}${id}`, mediaType: "IMAGE" as const }));
   const description = unit?.description ?? product?.description;
   const condition = conditionLabel(unit?.conditionGrade);
   const statusLabel = available ? t("catalog:unit.available") : t("catalog:unit.unavailable");
@@ -65,6 +72,7 @@ export function UnitDetailsPage() {
           <ImageGallery
             name={unit.variant?.name ?? unit.title ?? ""}
             images={images.map((image, index) => ({ id: image.id ?? `${index}`, url: image.url ?? "" }))}
+            fallback={<div className="product-artwork"><img src={toolFallback} alt={unit.variant?.name ?? unit.title ?? ""} decoding="async" /></div>}
           />
 
           <div className="pd-body">

@@ -1,3 +1,4 @@
+import { CardCarousel } from "../card-carousel/CardCarousel";
 import { Link, useNavigate } from "react-router";
 import { PACKAGE_PHOTO } from "@features/landing/utils/cardPhotos";
 import { LANDING_ROW_SIZE, PACKAGES_CONTENT } from "@features/landing/utils/landing.content";
@@ -41,11 +42,11 @@ export function PackagesSection() {
           </Link>
         </div>
 
-        <div className="kt-card-grid kt-card-grid--package" data-reveal-group>
+        <CardCarousel className="kt-card-grid--package">
           {views.map((card) => (
             <ProductCard key={card.id} variant="package" card={card} />
           ))}
-        </div>
+        </CardCarousel>
       </div>
     </section>
   );

@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import { API_ORIGIN } from "@shared/media/media.utils";
+import { fetchPrivateImage } from "@shared/media/media.api";
+
+/** `media-id:<uuid>` points at an image that needs the signed-in user's token (owner-only media), loaded through the API client. */
+export const PRIVATE_MEDIA_PREFIX = "media-id:";
 
 const blobCache = new Map<string, Promise<string>>();
 
@@ -12,7 +16,9 @@ const blobCache = new Map<string, Promise<string>>();
 function loadBlob(url: string): Promise<string> {
   let cached = blobCache.get(url);
   if (!cached) {
-    cached = fetch(url, { mode: "cors", credentials: "omit" })
+    cached = url.startsWith(PRIVATE_MEDIA_PREFIX)
+      ? fetchPrivateImage(url.slice(PRIVATE_MEDIA_PREFIX.length))
+      : fetch(url, { mode: "cors", credentials: "omit" })
       .then((response) => {
         if (!response.ok) throw new Error(`image ${response.status}`);
         return response.blob();
@@ -25,7 +31,7 @@ function loadBlob(url: string): Promise<string> {
 }
 
 export function useMediaSrc(url?: string | null): string | undefined {
-  const needsBlob = Boolean(url && url.startsWith(`${API_ORIGIN}/`));
+  const needsBlob = Boolean(url && (url.startsWith(`${API_ORIGIN}/`) || url.startsWith(PRIVATE_MEDIA_PREFIX)));
   const [loaded, setLoaded] = useState<{ url: string; blob: string } | null>(null);
 
   useEffect(() => {

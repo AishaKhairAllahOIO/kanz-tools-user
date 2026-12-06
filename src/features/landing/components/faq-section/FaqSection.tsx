@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FAQ_CONTENT } from "@features/landing/utils/landing.content";
-import chevron from "@assets/landing/faq/chevron.svg";
+import chevron from "@assets/icons/landing-faq/chevron.svg";
 
 export function FaqSection() {
   const { title, items } = FAQ_CONTENT;

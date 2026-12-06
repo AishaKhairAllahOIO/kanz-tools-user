@@ -100,7 +100,7 @@ Restart `npm run dev` after changing `.env`. Demo login: phone `+963912345678`, 
 
 Each real API module is wrapped with `selectApi(real, loadMock)`, so with `VITE_USE_MOCK=false` the mock code is never loaded.
 
-**Photos.** Demo photos live in `src/assets/mock-photos/` (WebP, 640px) and are bundled by Vite. Naming: `<slug>.webp` is the main photo and `<slug>-1.webp` … `<slug>-4.webp` are extra angles (slugs: drill, hammer-drill, angle-grinder, circular-saw, lawn-mower, hedge-trimmer, scaffold, concrete-mixer, laser-level, pressure-washer, vacuum, ladder, tool-kit). Sources and licences are in `src/assets/mock-photos/CREDITS.md`. Media ids in mock mode look like `mock-photo:drill-2`.
+**Photos.** Demo photos live in `src/assets/images/mock-photos/` (WebP, 640px) and are bundled by Vite. Naming: `<slug>.webp` is the main photo and `<slug>-1.webp` … `<slug>-4.webp` are extra angles (slugs: drill, hammer-drill, angle-grinder, circular-saw, lawn-mower, hedge-trimmer, scaffold, concrete-mixer, laser-level, pressure-washer, vacuum, ladder, tool-kit). Sources and licences are in `src/assets/images/mock-photos/CREDITS.md`. Media ids in mock mode look like `mock-photo:drill-2`.
 
 **Limits.** Changes (new orders, reviews, favorites edits, new tools) live in memory and reset on page reload. To add a tool, add its unit to `catalog.seed.ts` and drop its photos in `mock-photos/`.
 

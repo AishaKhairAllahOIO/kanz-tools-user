@@ -4,7 +4,7 @@ import { AppHeader } from "../main-layout/AppHeader";
 import { AuthHeading } from "@features/auth";
 import { AUTH_SCREENS } from "@features/auth/routes";
 import { useDocumentTitle } from "@shared/hooks/useDocumentTitle";
-import logo from "@assets/shared/kanz-logo.svg";
+import logo from "@assets/icons/brand/kanz-logo.svg";
 
 export function AuthLayout() {
   const { t } = useTranslation("auth");

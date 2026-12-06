@@ -1,7 +1,7 @@
 import { STEPS_CONTENT } from "@features/landing/utils/landing.content";
-import badgeThree from "@assets/landing/steps/badge-3.svg";
-import badgeTwo from "@assets/landing/steps/badge-2.svg";
-import badgeOne from "@assets/landing/steps/badge-1.svg";
+import badgeThree from "@assets/icons/landing-steps/badge-3.svg";
+import badgeTwo from "@assets/icons/landing-steps/badge-2.svg";
+import badgeOne from "@assets/icons/landing-steps/badge-1.svg";
 
 export function StepsSection() {
   const { useAndReturn, book, pick } = STEPS_CONTENT;
@@ -15,7 +15,7 @@ export function StepsSection() {
               {useAndReturn.title}
             </h2>
           </div>
-          <img loading="lazy" decoding="async" className="kt-steps__badge-art" src={badgeThree} alt="" />
+          <img width={75} height={69} loading="lazy" decoding="async" className="kt-steps__badge-art" src={badgeThree} alt="" />
         </div>
         <div className="kt-steps__description-slot kt-steps__description-slot--center">
           <p className="kt-steps__description" dir="auto">
@@ -32,7 +32,7 @@ export function StepsSection() {
             </h2>
           </div>
           <div className="kt-steps__badge kt-steps__badge--two">
-            <img loading="lazy" decoding="async" src={badgeTwo} alt="" />
+            <img width={56} height={52} loading="lazy" decoding="async" src={badgeTwo} alt="" />
             <span className="kt-steps__badge-number">{book.number}</span>
           </div>
         </div>
@@ -51,7 +51,7 @@ export function StepsSection() {
             </h2>
           </div>
           <div className="kt-steps__badge kt-steps__badge--one">
-            <img loading="lazy" decoding="async" src={badgeOne} alt="" />
+            <img width={56} height={53} loading="lazy" decoding="async" src={badgeOne} alt="" />
             <span className="kt-steps__badge-number">{pick.number}</span>
           </div>
         </div>

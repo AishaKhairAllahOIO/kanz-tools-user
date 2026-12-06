@@ -48,6 +48,7 @@ export function UnitDetailsPage() {
       {unitQuery.isError && (
         <StatePanel
           variant="error"
+          level={1}
           title={t("catalog:unit.loadFailed")}
           description={t("catalog:unit.loadFailedHint")}
           actions={(

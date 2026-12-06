@@ -41,7 +41,7 @@ export function ProfileHero({ profile, onEdit }: { profile: ProfileUser; onEdit:
           </button>
         </div>
         <div className="profile-hero__info">
-          <h2 className="profile-hero__name">{profile.fullName}</h2>
+          <h3 className="profile-hero__name">{profile.fullName}</h3>
           <button
             type="button"
             className={`profile-hero__phone${copied ? " is-copied" : ""}`}

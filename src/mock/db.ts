@@ -105,7 +105,13 @@ export const orders: OrderDetail[] = [
 ];
 
 export const orderSummaries = (): OrderSummary[] =>
-  orders.map(({ lines: _lines, history: _history, payment: _payment, ...summary }) => summary);
+  orders.map((detail): OrderSummary => {
+    const summary: Record<string, unknown> = { ...detail };
+    delete summary.lines;
+    delete summary.history;
+    delete summary.payment;
+    return summary as unknown as OrderSummary;
+  });
 
 export const notifications: AppNotification[] = [
   { id: "n0000000-0000-4000-8000-000000000001", title: "تم استلام طلبك", body: "استلمنا طلبك ORD-266237 ونجهّز الأدوات للتوصيل.", notificationType: "ORDER", referenceType: "ORDER", referenceId: orders[0].id, isRead: false, createdAt: "2026-12-05T10:31:00.000Z" },

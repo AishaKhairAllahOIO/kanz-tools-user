@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { LazyConfirmDialog } from "@shared/ui/LazyConfirmDialog";
 import { FeaturePage } from "@shared/components/FeaturePage";
@@ -52,7 +52,7 @@ export function CartPage() {
     allItems.length > 0,
     allItems.map((item) => `${item.id}:${item.startAt}:${item.endAt}`).join("|"),
   );
-  const duplicates = useMemo(() => duplicateItemIds(allItems), [allItems]);
+  const duplicates = duplicateItemIds(allItems);
   const blockedLabel = (item: (typeof allItems)[number]) => {
     const checked = availabilityOf(item.unitId);
     if (checked?.available === false) return checked.label;

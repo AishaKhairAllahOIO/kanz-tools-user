@@ -403,3 +403,12 @@
   85% { transform: rotate(-3deg); }
 }
 @media (prefers-reduced-motion: reduce) { .kt-header__icon-slot--ring { animation: none; } }
+
+/* Touch targets: every clickable header element is at least 44x44 (the icons keep their drawn size). */
+.kt-header__icon-slot { min-width: 44px; min-height: 44px; }
+.kt-header__icons { gap: 8px; }
+.kt-header__logo { min-width: 44px; min-height: 44px; }
+.kt-header__nav-item { min-height: 44px; }
+@media (max-width: 1023px) {
+  .kt-header__icons { gap: 0; }
+}

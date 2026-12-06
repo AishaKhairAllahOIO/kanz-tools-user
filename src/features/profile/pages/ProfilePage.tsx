@@ -62,7 +62,7 @@ export function ProfilePage() {
 
       {profile && (
         <div className="profile-page">
-          <h1 className="profile-page__title">{t("profile:page.title")}</h1>
+          <h2 className="profile-page__title">{t("profile:page.title")}</h2>
           <ProfileHero profile={profile} onEdit={() => setEditing(true)} />
 
           <div className="profile-tabs" role="tablist" aria-label={t("profile:page.sections")}>
